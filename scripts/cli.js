@@ -161,6 +161,15 @@ const commands = [
 			}),
 	},
 	{
+		name: "bookmarks",
+		desc: "同步 Chrome 书签 → 博客导航",
+		usage: "pnpm cli bookmarks [--dry-run]",
+		run: (args) =>
+			spawn("node", [resolve(__dirname, "同步书签", "index.js"), ...args], {
+				stdio: "inherit",
+			}),
+	},
+	{
 		name: "dev",
 		desc: "启动本地开发服务器",
 		usage: "pnpm cli dev",
