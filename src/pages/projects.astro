@@ -1,7 +1,7 @@
 ---
+import { getCollection } from "astro:content";
 import fs from "node:fs";
 import path from "node:path";
-import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 import PageTitle from "@/components/common/PageTitle.astro";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
@@ -201,7 +201,12 @@ function getCategoryMeta(folder: string) {
 	if (slash > 0) {
 		const parent = getCategoryMeta(folder.slice(0, slash));
 		if (parent.order !== 99) {
-			return { display, order: parent.order + 0.1, icon: parent.icon, tagline: "" };
+			return {
+				display,
+				order: parent.order + 0.1,
+				icon: parent.icon,
+				tagline: "",
+			};
 		}
 	}
 
