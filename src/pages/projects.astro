@@ -1,7 +1,5 @@
 ---
 import { getCollection } from "astro:content";
-import fs from "node:fs";
-import path from "node:path";
 import { Icon } from "astro-icon/components";
 import PageTitle from "@/components/common/PageTitle.astro";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
@@ -164,24 +162,6 @@ const CATEGORY_META: Record<
 const normalizeCatKey = (name: string) =>
 	name.toLowerCase().replace(/\s+/g, "-");
 
-/**
- * 磁盘上的真实文件夹名。
- * entry id 会把大写字母转小写（API开放平台 → api开放平台），显示时得用真名。
- */
-const realCategoryNames = new Map<string, string>();
-{
-	const walk = (dir: string, rel: string) => {
-		if (!fs.existsSync(dir)) return;
-		for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
-			if (!item.isDirectory()) continue;
-			const next = rel ? `${rel}/${item.name}` : item.name;
-			realCategoryNames.set(normalizeCatKey(next), next);
-			walk(path.join(dir, item.name), next);
-		}
-	};
-	walk(path.join(process.cwd(), "src", "content", "导航"), "");
-}
-
 /** 从 entry id 取分类：id 形如「我的网站/xxx.md」或「xxx.md」 */
 function getFolderCategory(id: string): string {
 	const normalized = id.replace(/\\/g, "/").replace(/\.(md|mdx)$/i, "");
@@ -194,23 +174,12 @@ function getCategoryMeta(folder: string) {
 	for (const [k, v] of Object.entries(CATEGORY_META)) {
 		if (normalizeCatKey(k) === key) return v;
 	}
-
-	// 子分类（Chrome 书签的子文件夹同步而来）：显示成「父 · 子」，紧跟在父分类后面
-	const display = (realCategoryNames.get(key) ?? folder).replace(/\//g, " · ");
-	const slash = folder.lastIndexOf("/");
-	if (slash > 0) {
-		const parent = getCategoryMeta(folder.slice(0, slash));
-		if (parent.order !== 99) {
-			return {
-				display,
-				order: parent.order + 0.1,
-				icon: parent.icon,
-				tagline: "",
-			};
-		}
-	}
-
-	return { display, order: 99, icon: "material-symbols:link", tagline: "" };
+	return {
+		display: folder,
+		order: 99,
+		icon: "material-symbols:link",
+		tagline: "",
+	};
 }
 
 // 按分类分组

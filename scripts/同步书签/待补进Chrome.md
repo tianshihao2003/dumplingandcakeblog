@@ -64,3 +64,8 @@
 - [ ] 聚合数据API — https://www.juhe.cn/
 - [ ] 小小API — https://xxapi.cn/
 - [ ] UapisAPI — https://uapis.cn/
+
+## 博客里同 URL 重复的条目（建议删一份）
+
+- https://github.com/ageerle/ruoyi-ai → 收藏/github.com.md、收藏/httpsgithub.comageerleruoyi-ai.md
+- https://baxsu7o100e.feishu.cn/wiki/undzwrlsliuvxzkij65cloornjh → 黑马网页/‍​⁢ ⁢​⁤​⁡⁤​⁤ ⁤⁢⁢​​‬ ‌⁡⁣‍ ⁣‍‌ ⁣⁢⁡⁣⁡⁣‍⁤​⁡⁡⁢⁢​⁤‍‌​⁣⁣⁣基础班vibcodi.md、黑马网页/基础班vibcoding飞书云文档.md

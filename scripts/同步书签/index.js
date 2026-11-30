@@ -11,8 +11,8 @@
  *   Chrome/User Data/Default/Bookmarks         本地书签
  *
  * 规则：
- *   书签栏的每一层文件夹都是一级分类：常用网站 → 常用网站/工具网站
- *   顶层文件夹里的直接书签属于该文件夹分类
+ *   书签栏的顶层文件夹 = 导航分类
+ *   一级文件夹下的子文件夹 = 该分类里条目的 tags（多层就多几个 tag）
  *   直接放在书签栏上的散链不收录（没有分类，多半是临时搜索页）
  *   已存在于导航里的同 URL 条目一律跳过，不动手写的内容
  *   脚本只更新/删除自己生成的文件（记录在 .manifest.json）
@@ -57,7 +57,12 @@ const readJson = (file) => {
 	}
 };
 
-const hashOf = (text) => crypto.createHash("sha1").update(text).digest("hex").slice(0, 16);
+const hashOf = (text) =>
+	crypto
+		.createHash("sha1")
+		.update(text.replace(/\r\n/g, "\n"))
+		.digest("hex")
+		.slice(0, 16);
 
 // 兼容旧版 manifest（值直接是路径字符串）
 const entryOf = (value) => {
@@ -104,20 +109,13 @@ function faviconOf(raw) {
 	}
 }
 
-function mdContent({ name, url, icon }) {
+function mdContent({ name, url, icon, tags }) {
 	const lines = ["---", `name: ${JSON.stringify(name)}`, `url: ${JSON.stringify(url)}`];
 	if (icon) lines.push(`icon: ${JSON.stringify(icon)}`);
+	if (tags?.length) lines.push(`tags: ${JSON.stringify(tags)}`);
 	lines.push("---", "");
 	return lines.join("\n");
 }
-
-// 文件夹路径逐段清洗，保留层级（子文件夹 = 分类 / 子分类）
-const safeCategory = (folderPath) =>
-	folderPath
-		.split("/")
-		.map(fileSafe)
-		.filter(Boolean)
-		.join("/") || "未分类";
 
 // 分类里已有同名文件（手写条目）时，用域名/序号让开，绝不覆盖别人的文件
 function uniqueRel(item, base) {
@@ -150,9 +148,9 @@ function bookmarkBars() {
 }
 
 function collectBookmarks() {
-	const items = new Map(); // urlKey -> { url, name, category }
+	const items = new Map(); // urlKey -> { url, name, category, tags }
 
-	const add = (node, folderPath) => {
+	const add = (node, category, tags) => {
 		if (node.type === "url") {
 			const url = (node.url || "").trim();
 			if (!/^https?:\/\//i.test(url)) return; // chrome://、javascript: 之类跳过
@@ -161,21 +159,31 @@ function collectBookmarks() {
 			items.set(key, {
 				url,
 				name: (node.name || url).trim(),
-				category: safeCategory(folderPath),
+				category: fileSafe(category) || "未分类",
+				tags: [...new Set(tags.map(fileSafe).filter(Boolean))],
 			});
 			return;
 		}
 		if (node.type === "folder") {
-			// 每一层文件夹都进分类路径：常用网站/工具网站
-			const next = folderPath ? `${folderPath}/${node.name}` : node.name;
-			for (const child of node.children || []) add(child, next);
+			for (const child of node.children || []) add(child, category, tags);
 		}
 	};
 
-	// 只同步书签栏里分了类的（文件夹及其子文件夹），散落在栏上的链接不收录
+	// 只同步书签栏里分了类的；一级文件夹 = 分类，下面的子文件夹链 = tags
 	for (const bar of bookmarkBars()) {
 		for (const child of bar.children || []) {
-			if (child.type === "folder") add(child, "");
+			if (child.type !== "folder") continue;
+			const category = fileSafe(child.name);
+
+			const walk = (node, tags) => {
+				for (const item of node.children || []) {
+					if (item.type === "url") add(item, category, tags);
+					else if (item.type === "folder")
+						walk(item, [...tags, fileSafe(item.name)]);
+				}
+			};
+
+			walk(child, []);
 		}
 	}
 	return items;
@@ -288,13 +296,20 @@ for (const [key, item] of bookmarks) {
 		// 文件名里混了零宽字符或直接是网址时，换成干净的名字
 		const baseIsClean = fileSafe(oldBase) === oldBase && !/^https?/i.test(oldBase);
 		const base = baseIsClean ? oldBase : fileNameBase(item);
-		const samePlace = oldRel === `${item.category}/${base}.md`;
-		const rel = samePlace ? oldRel : uniqueRel(item, base);
+		const targetRel = `${item.category}/${base}.md`;
+		const targetAbs = path.join(NAV_DIR, targetRel);
+		// 同步盘可能把换分类前的旧副本放回来；同 URL 的副本直接接管，不再另起名字
+		const targetIsSameUrl =
+			targetRel !== oldRel &&
+			fs.existsSync(targetAbs) &&
+			urlKey(readEntry(targetAbs).url) === key;
+		const rel =
+			oldRel === targetRel || targetIsSameUrl ? targetRel : uniqueRel(item, base);
 
 		nextManifest[key] = { file: rel, hash: hashOf(content) };
 		usedFiles.add(rel);
 		if (rel !== oldRel) usedFiles.delete(oldRel);
-		if (rel === oldRel && oldContent === content) continue;
+		if (rel === oldRel && oldContent.replace(/\r\n/g, "\n") === content) continue;
 
 		stat.update++;
 		samples.update.push(`${item.category}/${item.name}`);

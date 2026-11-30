@@ -142,8 +142,8 @@ python scripts/下载音乐/extract-lrc.py ./downloads/ --overwrite
 ### 同步书签/index.js — Chrome 书签同步到导航
 
 读本机 Chrome 的 `AccountBookmarks`（账号同步）和 `Bookmarks`（本地），
-把书签栏里的每一层文件夹都当作导航分类（顶层文件夹和子文件夹都算），生成 md 到
-`src/content/导航/<分类路径>/`，导航页会出现「常用网站/工具网站」这样的分区。
+把书签栏里的**顶层文件夹当作导航分类**，子文件夹名写成条目的 tags（多层就多个 tag），
+生成 md 到 `src/content/导航/<分类>/`。
 
 ```bash
 pnpm cli bookmarks            # 实际写入
