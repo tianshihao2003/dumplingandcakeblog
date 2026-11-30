@@ -141,20 +141,19 @@ python scripts/下载音乐/extract-lrc.py ./downloads/ --overwrite
 
 ### 同步书签/index.js — Chrome 书签同步到导航
 
-读本机 Chrome 的 `AccountBookmarks`（账号同步）和 `Bookmarks`（本地），
-把书签栏里的**顶层文件夹当作导航分类**，子文件夹名写成条目的 tags（多层就多个 tag），
-生成 md 到 `src/content/导航/<分类>/`。
+读本机 Chrome 的 `AccountBookmarks`（账号里的）和 `Bookmarks`（仅本机），
+把书签栏里的**顶层文件夹当作导航分类**，子文件夹名写成条目的 tags（多层就多个 tag）。
+**Chrome 是唯一数据源，博客导航是它的镜像**。
 
 ```bash
 pnpm cli bookmarks            # 实际写入
-pnpm cli bookmarks --dry-run  # 只看会新增/更新/删除多少
+pnpm cli bookmarks --dry-run  # 只看会新增/更新/移动/删除多少
 ```
 
+- Chrome 新增 → 博客新增；改名 / 换文件夹 / 换子文件夹 → 博客跟着改；删除 → 博客删除。
 - 只收录书签栏里**分了类**的链接；散在栏上的散链和「其他书签/移动设备书签」不同步。
-- 导航里已经有同 URL 的手写条目时直接跳过，不会覆盖。
-- 脚本自己生成的文件记录在 `同步书签/.manifest.json`（带内容哈希）：书签改名/换文件夹会更新并移动文件，
-  书签删了会连带删掉对应 md；手写文件永远不会被删。
-- 生成的文件你在博客里手改过（改名、补描述、换图标），脚本就不再覆盖它；Chrome 里删了也会保留并转为手写条目。
-- 每次运行会写 `同步书签/待补进Chrome.md`：博客有、Chrome 没有的地址清单，补进 Chrome 后自动消失。
-- 图标走 `https://favicon.im/<host>`，描述留空，之后可以在导航页手动补。
+- 博客里的 `description` 和自定义 `icon` 会保留，其余字段（名称、分类、tags）以 Chrome 为准。
+- 在博客里改名字没用，下次同步会被 Chrome 覆盖；要改就在 Chrome 书签管理器里改。
+- 一次要删掉超过一半的导航条目时会直接中止，防止 Chrome 书签文件没同步完导致全删。
+- 图标默认 `https://favicon.im/<host>`；描述留空，可以在博客里补，之后不会被覆盖。
 - 分类的显示名/排序仍由 `src/pages/projects.astro#CATEGORY_META` 决定，新分类没登记就排在最后。

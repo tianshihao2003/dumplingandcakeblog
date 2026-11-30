@@ -1,10 +1,6 @@
 ---
-name: 小小API
-url: https://xxapi.cn/
-icon: https://xxapi.cn/favicon.ico
-description: 小小API
-tags:
-  - 免费
+name: "小小API"
+url: "https://xxapi.cn/"
+icon: "https://xxapi.cn/favicon.ico"
+description: "小小API"
 ---
-
-小小API

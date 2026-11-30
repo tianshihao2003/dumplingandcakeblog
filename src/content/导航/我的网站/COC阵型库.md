@@ -1,10 +1,6 @@
 ---
-name: COC阵型库
-url: https://coc.tsh520.cn/
-icon: https://coc.tsh520.cn/favicon.png
-description: 部落冲突国际服，你陪我浪迹天涯，我给你一片天下部落专属阵型库
-tags:
-  - 站点
+name: "COC阵型库"
+url: "https://coc.tsh520.cn/"
+icon: "https://coc.tsh520.cn/favicon.png"
+description: "部落冲突国际服，你陪我浪迹天涯，我给你一片天下部落专属阵型库"
 ---
-
-
