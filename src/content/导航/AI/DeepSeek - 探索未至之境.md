@@ -1,5 +1,5 @@
 ---
-name: "DeepSeek - 探索未至之境"
+name: "DeepSeek"
 url: "https://chat.deepseek.com/"
 icon: "https://favicon.im/chat.deepseek.com"
 ---
