@@ -19,7 +19,11 @@
     "rename-images": "node scripts/rename-images.mjs",
     "import-wallpapers": "node scripts/import-wallpapers.mjs",
     "compress-images": "node scripts/compress-images.mjs",
-    "compress-images:dry": "node scripts/compress-images.mjs --dry-run"
+    "compress-images:dry": "node scripts/compress-images.mjs --dry-run",
+    "sync": "node scripts/sync-content.mjs",
+    "sync:clean": "node scripts/sync-content.mjs --clean",
+    "images": "node scripts/upload-images.mjs",
+    "images:dry": "node scripts/upload-images.mjs --dry-run"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",

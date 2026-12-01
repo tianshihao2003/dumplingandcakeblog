@@ -106,3 +106,7 @@ src/content/*
 !src/content/更新日志/
 # 下面这些只留本地（私人 / 草稿），不上传：
 # src/content/学习笔记、临时收集、notes、笔记本归档、.trash
+
+# ACL �޸����ߵ���ʱ����
+.acl-recovery/
+.dsh-acl-recovery/

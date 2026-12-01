@@ -3,7 +3,7 @@ title: Windows 终端美化指南
 published: 2026-11-19
 tags:
   - 美化
-image: assets/Windows终端美化指南/file-20261119153317523.png
+image: https://img.tsh520.cn/file/blog/article/9Rttnmm7.webp
 description: ""
 ---
 
