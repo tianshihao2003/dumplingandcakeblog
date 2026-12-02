@@ -53,7 +53,7 @@ DeepSeek 是纯文本，看不了图。Muse Spark 1.2 直接支持多模态，**
 
 > 下图是 OpenCode Go 订阅后各模型的「每 5 小时请求数 使用限制」实测对比，Muse Spark 1.2 Contributor 一骑绝尘：
 
-![每 5 小时请求数 使用限制 - Go 订阅各模型用量对比，Muse Spark 1.2 Contributor 45,300 次](https://img.tsh520.cn/file/blog/article/file-20260819212653442.png)
+![每 5 小时请求数 使用限制 - Go 订阅各模型用量对比，Muse Spark 1.2 Contributor 45,300 次](https://img.tsh520.cn/file/blog/article/zS20NN7c.webp)
 
 一句话：**如果你之前是因为 DeepSeek V4 Flash 的“随便用”才开的 Go，现在直接无缝切到 Muse Spark 1.2 就行，体验只升不降。**
 

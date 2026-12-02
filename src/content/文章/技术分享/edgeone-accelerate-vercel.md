@@ -21,9 +21,9 @@ Vercel 部署网站很方便，但**国内访问速度一直是个老大难问�
 这篇文章分享我实际验证可行的方案：**源站域名分离法**——给 Vercel 一个"源站域名"，用户访问的域名走 EdgeOne 加速。
 
 先看加速前后的效果对比：
-![572](https://img.tsh520.cn/file/blog/article/file-20260810012722787.png)
+![572](https://img.tsh520.cn/file/blog/article/TT9pFOnC.webp)
 📷 插图 1：加速前的加载速度截图（Vercel 直连） 
-![568](https://img.tsh520.cn/file/blog/article/file-20260810012736464.png)
+![568](https://img.tsh520.cn/file/blog/article/l4fIO6Jd.webp)
 📷 插图 2：加速后的加载速度截图（EdgeOne 加速） 
 
 ## 原理：为什么不能直接套

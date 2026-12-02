@@ -59,7 +59,7 @@ flowchart LR
 # 一、开启图床 WebDAV
 
 WebDAV 是图床项目自带的功能，默认关闭，需要先在后台开启。
-![500](https://img.tsh520.cn/file/blog/article/file-20260808143459416.png)
+![500](https://img.tsh520.cn/file/blog/article/QFGzlVe7.webp)
 
 ## 1. 登录图床后台
 
@@ -99,7 +99,7 @@ https://imgbed.xxx.com/dav
 
 ## 2. 新建站点
 
-![528](https://img.tsh520.cn/file/blog/article/file-20260808143709804.png)
+![528](https://img.tsh520.cn/file/blog/article/lxdTQUDn.webp)
 打开 WinSCP，点击「新建站点」，填写：
 
 | 配置项 | 内容 |
@@ -121,7 +121,7 @@ https://imgbed.xxx.com/dav
 ## 3. 登录
 
 点击「登录」，看到的就是图床文件的目录树：
-![551](https://img.tsh520.cn/file/blog/article/file-20260808143857196.png)
+![551](https://img.tsh520.cn/file/blog/article/XVZnyM4z.webp)
 目录结构和你图片链接的路径完全一致，按日期归类。
 
 ## 4. 全量同步到本地
