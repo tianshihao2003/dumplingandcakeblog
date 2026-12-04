@@ -14,6 +14,8 @@
 | `pnpm check` | astro check（类型 + 诊断）；比重跑 build 快，大改动时先用它兜底 |
 | `pnpm type-check` | tsc --noEmit 类型检查 |
 | `pnpm lint` / `pnpm format` | Biome 检查自动修复 / 格式化（针对 ./src） |
+| `pnpm sync` / `pnpm sync:clean` | 从 Obsidian 库 `blog/` 复制内容到 `src/content`（`--clean` 删除目标多余文件） |
+| `pnpm images` / `pnpm images:dry` | 把 `src/content` 副本里的本地图压 WebP 并上传图床、回写正文（失败退化为本地 WebP） |
 | `pnpm new-post` | 交互式新建文章（scripts/新建文章） |
 | `pnpm icons` | 重新生成图标（scripts/生成图标，build 自动前置执行） |
 | `pnpm compress-images` | 压缩图片（`--dry-run` 预检）；另有 rename-images / import-wallpapers 图片脚本 |
@@ -50,7 +52,7 @@
 ```
 src/
 ├── assets/images/       # 头像、封面等构建时图片
-├── components/          # 按功能域组织的组件（137 个文件）
+├── components/          # 按功能域组织的组件（140 个文件）
 │   ├── analytics/       # GA, Clarity, Umami (3)
 │   ├── comment/         # 评论系统：index + 5 种后端 + 2 个弹窗组件（Waline 树形回复 pid/rid/at + 表情 :item: 标记，昵称/邮箱必填） (9)
 │   ├── common/          # 跨域共享基础组件 (17)
@@ -59,28 +61,30 @@ src/
 │   ├── layout/          # 布局组件：Navbar, Footer, SideBar, HomeHero... (23)
 │   ├── misc/            # License, RelatedPosts, SharePoster (3)
 │   ├── moments/         # 动态卡片与评论弹窗
-│   ├── pages/           # 页面级组件：bangumi, books（Bookshelf/BookCard：3D 书本卡片 + 影视页同款胶囊筛选（分类+读过/在读/想读）+ ClientPagination 分页 8/6 本每页，SSR 隐藏非首页防闪烁）, movies-games, music (10)
+│   ├── pages/           # 页面级组件：album（AlbumCard/PhotoCard）, bangumi, books（Bookshelf/BookCard：3D 书本卡片 + 影视页同款胶囊筛选（分类+读过/在读/想读）+ ClientPagination 分页 8/6 本每页，SSR 隐藏非首页防闪烁）, movies-games, music (13)
 │   └── widget/          # 侧栏 Widget (27)
-├── config/              # 站点配置（27 个 .ts，index.ts barrel export）
+├── config/              # 站点配置（30 个 .ts，index.ts barrel export；含 albumConfig.ts）
 ├── constants/           # 常量：页面尺寸、主题模式、图标、链接预设
-├── content/             # Astro Content Collections（11 个集合；集合键名 posts/spec/moments/bangumi/places/album/daohang/ziyuan/friends/tombstones/changelog —— **键名是英文，不随磁盘目录改名，getCollection() 一律用键名**）
-│   ├── 文章/ 页面/ 动态/ 影视/ 足迹/ 相册/ 导航/ 资源/ 更新日志/   # 对应集合键 posts/spec/moments/bangumi/places/album/daohang/ziyuan/changelog
+├── content/             # Astro Content Collections（10 个集合；集合键名 posts/spec/moments/bangumi/places/daohang/ziyuan/friends/tombstones/changelog —— **键名是英文，不随磁盘目录改名，getCollection() 一律用键名**）
+│   ├── 文章/ 页面/ 动态/ 影视/ 足迹/ 导航/ 资源/ 更新日志/   # 对应集合键 posts/spec/moments/bangumi/places/daohang/ziyuan/changelog
+│   ├── 相册/            # ⚠️ 2026-12-03 起不在集合内：相册改为 public/gallery/<文件夹名>/（见 §5.12）
 │   ├── 页面/            # spec 集合：about.mdx 为组件化 Q&A，friends.md / guestbook.md 分别渲染进 /friends/ 与 /life/guestbook/ 下方正文
 │   ├── 友链/            # friends 集合；子目录 友链/墓碑/ 为 tombstones 集合（friends 的 glob 已加 `!墓碑/**` 排除，否则墓碑文件会被 friends 集合收进去导致 zod 校验失败）
 │   └── 笔记本归档/      # ⚠️ 不在任何集合内（2026-10-20 笔记功能下线）：私人笔记 78 篇 + 7 个 _index.json，已写入 .gitignore，只留在本地 Obsidian 库，**不进 git、不参与构建**
-│   # ⚠️ src/content 本身还是一个独立 git 仓库（私人内容备份，内含 .git）→ 详见第 23 节
-├── i18n/                # 界面文案（2026-10-20 起单语言：只有 zh_CN，369 个翻译键）
+│   # ⚠️ src/content 是 `pnpm sync` 从 Obsidian 库 blog/ 复制来的副本（不是仓库）→ 详见第 23 节
+├── i18n/                # 界面文案（2026-10-20 起单语言：只有 zh_CN，410 个翻译键）
 │   └── languages/       # zh_CN.ts
-├── layouts/             # Layout.astro (591行), MainGridLayout.astro (305行)
+├── layouts/             # Layout.astro (602行), MainGridLayout.astro (335行)
 ├── content/notes/       # Obsidian 笔记（不发布；2026-10-08 从 src/notes 并入，Obsidian 库根 = src/content）
-├── pages/               # 路由（34 个文件；admin 后台已删除，勿重建）
-│   ├── api/             # JSON API (2)：calendar.json.ts, home-stats.json.ts
-│   ├── album/ bangumi/ books/ categories/ life/ moments/ posts/ // moments/[slug] 已删除
+├── pages/               # 路由（36 个文件；admin 后台已删除，勿重建）
+│   ├── api/             # JSON API (3)：calendar.json.ts, home-stats.json.ts, knowledge-graph.json.ts
+│   ├── album/           # /album/ 列表 + /album/[album]/ 详情（2026-12-03 本地图片相册）
+│   ├── bangumi/ books/ categories/ life/ moments/ posts/ // moments/[slug] 已删除
 │   └── 404, about, archive, apps, changelog, circle, debug-urls, friends,
 │       guestbook, movies-games/, music, projects, search,
 │       sponsor, rss, robots.txt, og
-├── plugins/             # 自定义 remark/rehype 插件 (10)
-├── styles/              # CSS 样式（74 个文件，含 about 技术栈/时间线/更新日志图谱）
+├── plugins/             # 自定义 remark/rehype 插件 (11)
+├── styles/              # CSS 样式（82 个文件，含 about 技术栈/时间线/更新日志图谱）
 │   ├── tokens/          # 设计令牌：colors, breakpoints, animation, z-index
 │   ├── base/            # reset, utilities
 │   ├── components/      # 组件样式
@@ -90,12 +94,13 @@ src/
 │   ├── transitions/     # Swup 过渡动画
 │   └── vendor/          # 第三方覆盖
 ├── types/               # TypeScript 类型：config.ts, bangumi.ts, guestbook-chat.ts
-└── utils/               # 工具函数（41 个文件，含 changelog.ts / tag-graph 控制器 / tts-text 正文提取等）
+└── utils/               # 工具函数（60 个文件，含 changelog.ts / tag-graph 控制器 / tts-text 正文提取等）
+    ├── graph/           # 四层知识图谱：geometry/mindmap/playback/renderer/scene/simulation/types
     ├── 8 个控制器模块   # 见第 10 节
-    └── 33 个业务工具    # content-utils, category-tree（文件夹即分类，多级 `a/b` 推导 + CategoryNode 树）, date-utils, image-utils, url-utils, tts-text（朗读正文提取）...
+    └── 业务工具         # content-utils, category-tree（文件夹即分类，多级 `a/b` 推导 + CategoryNode 树）, date-utils, image-utils, url-utils, gallery-utils（本地相册扫描）, tts-text（朗读正文提取）...
 
 # 根目录其他重要文件
-.pages.yml                # PagesCMS 后台配置（9 集合声明，见第 19 节）
+.pages.yml                # PagesCMS 后台配置（8 集合声明，见第 19 节；相册已移出）
 .claude/settings.json     # 命令白名单（分类器不可用时不卡 Bash）
 pagefind.yml              # Pagefind 索引排除配置（katex、搜索面板等）
 scripts/                  # 开发脚本：12 个中文命名脚本目录（生成图标/新建文章/生成摘要/生成封面/转WebP/添加导航/下载影视/下载音乐/回填友链字段/友链截图/友链状态检测/TTS服务）+ cli.js、vision.mjs（图片识别）、compress-images.mjs、rename-images.mjs、import-wallpapers.mjs、check-svelte-warnings.mjs（脚本清单见第 0 节；生成封面 见第 2 节「文章封面生成」；TTS服务 为 edge-tts 朗读服务，部署产物，教程见 docs/deploy-edge-tts.md）
@@ -124,8 +129,12 @@ docs/                     # 部署文档（deploy-pagescms-vercel.md 等）+ ssh
 **`src/assets/images/`**（需 Astro 优化的小图）：
 - `avatars/` 首页头像池；`backgrounds/desktop|mobile/` 背景图池；`avatar.webp`/`avatar2.webp` 上/下班头像；`cover.avif` 封面兜底；`firefly.png` 导航 Logo
 
+**`public/gallery/<相册名>/`**（2026-12-03 新增，相册专用）：
+- 一个文件夹 = 一个相册，**文件夹名即相册 id**（URL 为 `/album/<文件夹名>/`），图片直接放本地，构建期扫描，不走图床
+- 这是「禁止中文目录」的**唯一例外**（站长要求按中文相册名分文件夹）；文件名仍建议 `01.webp` 这类数字编号
+
 **硬性规则**：
-- 目录英文小写 kebab-case 按功能分组；**禁止拼音/中文目录、顶层散放文件**
+- 目录英文小写 kebab-case 按功能分组；**禁止拼音/中文目录、顶层散放文件**（`public/gallery/` 除外）
 - 文件名英文小写+连字符，**禁止空格、括号、拼音**
 - 转 webp 后删原始 png/jpg；新增图片必须进对应功能目录
 - 移动/重命名图片必须同步改全部引用，grep 旧路径验证零残留
@@ -182,7 +191,7 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 
 ### 3.5 Content Collections
 
-11 个集合定义在 `src/content.config.ts`，使用 Zod schema 校验：
+10 个集合定义在 `src/content.config.ts`，使用 Zod schema 校验：
 
 | 集合 | 用途 |
 |------|------|
@@ -191,12 +200,13 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 | moments | 说说/动态 |
 | bangumi | 番组/书籍/音乐/游戏追踪 |
 | places | 生活记录（足迹） |
-| album | 相册（2026-08 全量图床化：统一 `imgbedFolder: "blog/album/<相册名>"` 动态加载，photos 静态列表已废弃） |
 | daohang | 导航链接 |
 | ziyuan | 资源/公告 |
 | friends | 友链（added 添加日期 + group 分组 friend\|other，2026-08 区块化改版：新朋友/我的朋友们/更多伙伴） |
 | tombstones | 友链墓碑（title/avatar/note，2026-08 新增，纪念下线友链） |
 | changelog | 更新日志 |
+
+> **相册已脱离 content 集合（2026-12-03）**：改为「`public/gallery/<文件夹名>/` 放本地图片 + `src/config/albumConfig.ts` 可选元数据」，页面按文件夹自动发现，不再读 `src/content/相册/`、不再请求图床。详见 §5.12。
 
 > 友链页支撑系统（2026-08）：`.github/workflows/friend-status.yml`（每天 5:17 检测友链延迟 → public/friends-status.json，四档 fast/ok/slow/down）与 `friend-screenshots.yml`（每周日 3:23 全量补漏 + push main 变更 `src/content/friends/**` 时自动触发，Playwright 截图 → public/assets/friends-shots/{contentId}.webp，伪装真实浏览器 + load 后等字体就绪、网络空闲（6s 超时兜底）与 2s 缓冲，失败 3 次尝试）。前端 fetch 状态 JSON 注入徽标，无 JSON/无截图时优雅降级（卡片退化为纯头像卡）。改 friends 集合结构时注意同步这两个脚本（正则读 frontmatter）。**截图文件名必须是全小写**（Astro glob loader 的 entry id 为全小写 slug，脚本已按 `md 文件名.toLowerCase()` 输出；含大写的 webp 在 Windows dev 误判存在导致 404，线上 Linux 则直接退化）。
 
@@ -584,23 +594,19 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 - 当前隐藏 304 篇：编程学习/{JavaWeb学习笔记,Python学习笔记,LangChain学习笔记,MySQL学习笔记,JavaWebAI} + Java笔记本 + 学习路线 + **已弃用**（17 篇，2026-10-22 追加：内容过时，站长只想在归档页留档）。
 - ⚠️ 往这个数组加东西前先想清楚：**归档页永远看得到**（`archive.astro` 没包 excludeHiddenNotes，是刻意保留的回溯入口）。要连归档一起拿掉，得同时改 `archive.astro` 的调用点。
 
-### 5.12 相册页（/album/）整面照片墙（2026-09-30）
+### 5.12 相册（/album/，2026-12-03 按明仔 my-blog 重构）
 
-- **一个页面装所有照片**：11 个相册（约 238 张）全部走图床 `imgbedFolder`，客户端并行拉每个文件夹的
-  `/api/manage/list`（Bearer Token，见 `.env` 的 PUBLIC_IMAGEBED_URL / PUBLIC_IMAGEBED_API_TOKEN），
-  铺进 CSS columns 瀑布流（5/4/3/2 列）。单相册页 `/album/<id>/` 与 `BounceCards` **已删除**。
-- **顶部筛选条**：搜索 + 计数 + 清空（第 1 行）、相册名（第 2 行，选中 = 主题色 + 2px 下划线）。
-  **按要求不吸顶**（position: static）。标签行已按要求删除，只留相册名。
-- **图片上不放任何文字**；相册名/日期/地点只在灯箱说明里用（地点取自相册 md 的 `location`）。
-- 灯箱是页内自研的（跨整面墙切换、键盘左右/Esc、触摸滑动）。
-- ⚠️ **本页 `<style>` 必须是 `is:global`**：照片由 JS 动态创建，Astro 默认作用域样式（选择器带
-  `data-astro-cid`）套不到它们身上，`.alb-photo.is-hide` 会直接失效（站长报的「点相册图不变」就是这个）。
-  规则都带 `alb-` 前缀，全局也不会外溢。**以后凡是「SSR 只出容器、内容由 JS 建」的页面都要注意这条。**
-- ⚠️ 改完 `.astro` 样式在 dev 看不到效果 = Vite 样式模块缓存（见 §5.10 末尾那条），重写文件即可；
-  真假以 `pnpm build` 产物为准。
-- 布局：`album-list` 已在 `NO_SIDEBAR_PAGE_TYPES` 里，宽度 4/5 与 sticky 无关的规则写在
-  `no-sidebar-pages.css` 的 album 段。
+**模型：local-first，文件夹即相册。** 旧的图床相册（`imgbedFolder` + `/api/manage/list`）已整体废弃。
 
+- **放图**：`public/gallery/<文件夹名>/`，支持 jpg/jpeg/png/webp/avif/gif；**文件夹名就是相册 id**，详情页 URL 为 `/album/<文件夹名>/`。文件夹里没图就不会出现在列表、也不会生成详情页。
+- **元数据（可选）**：`src/config/albumConfig.ts` 的 `albums[]`，字段 `id / name / description / date / location / tags / cover`。未登记的文件夹也能自动发现，名称缺省用文件夹名。`cover` 缺省取 `cover.*`，再缺省取第一张。
+- **页面**：列表 `src/pages/album/index.astro`（卡片 + 标签胶囊筛选），详情 `src/pages/album/[album].astro`（模糊封面背景 + 三列瀑布流）。组件在 `src/components/pages/album/`，样式在 `src/styles/pages/album.css` 与 `album-detail.css`（由页面 import，§4.3）。
+- **动效/性能（照搬明仔）**：构建期用 `sharp` 读宽高写进 `aspect-ratio` → 图片加载前后不跳动；图片加载完成前显示占位图标、`decode()` 后淡入；详情页背景是封面压成 480px 模糊 WebP 内联 data URI；GSAP 懒加载 + IntersectionObserver 做滚动入场，首屏照片直接定格完成态；`prefers-reduced-motion` 下全部关闭。
+- **详情页控制器**：`src/utils/album-detail-controller.ts`。⚠️ 它由 `Layout.astro` 的初始化链调用并监听 `swup:content:replaced`，**不能只在详情页里写 `<script>` 注册**——Astro 打包后的模块脚本在 Swup 换页时不会重新执行，从列表点进详情会完全没有动画/加载态。
+- **灯箱**：照片用 `data-fancybox="album-<id>"`，交给已有的 `FancyboxManager`（content:replace 时自动重绑）。
+- **布局**：`album-list` 与 `album` 都在 `NO_SIDEBAR_PAGE_TYPES`（`MainGridLayout.astro`）；宽度与 `overflow: clip` 规则在 `no-sidebar-pages.css` 各自的 album 段。
+- ⚠️ 文件夹名可以中文（URL 会编码）；`scanAlbumPhotos` 会 `encodeURIComponent`，背景图读取时再 `decodeURIComponent`。新增图片后**重启/刷新 dev** 即可，页面在构建期扫描目录，不需要改代码。
+- 旧的 8 个相册 md 仍在 Obsidian 库（`src/content/相册/`），但已从站点集合与 `.gitignore` 放行名单移除，**不参与构建**；需要时把图放进 `public/gallery/<同名文件夹>/` 并保留 `albumConfig` 元数据即可恢复。
 ### 5.11 影视与游戏页（/movies-games/）左栏筛选（2026-09-30）
 
 页面自包含在 `src/pages/movies-games/index.astro`（数据来自 bangumi 集合里 anime/game/real 三类，78 条），布局 CSS 追加在 `src/styles/features/movies-games.css` 末尾。
@@ -1117,7 +1123,7 @@ EdgeOne Pages（GitHub 集成自动构建：pnpm build → dist/，需配 13 个
 ```
 
 - **源站域名分离**：Vercel 绑定 `cms-origin.tsh520.cn`（DNS → vercel.app），用户域名 `cms.tsh520.cn` 走 EdgeOne（回源 Host = cms-origin）——Vercel 的域名验证机制要求 DNS 持续指向它，不能直接套 CDN
-- **配置声明**：仓库根目录 `.pages.yml` 声明 9 个内容集合（posts 按分类拆 13 个集合、moments/friends/daohang/album/ziyuan 拆 2/places 1、tombstones 2026-08 新增；notebooks 2026-10-20 随笔记功能下线一并删除），字段与 `src/content.config.ts` 的 zod 对齐
+- **配置声明**：仓库根目录 `.pages.yml` 声明 8 个内容集合（posts 按分类拆 13 个集合、moments/friends/daohang/ziyuan 拆 2/places 1、tombstones 2026-08 新增；notebooks 2026-10-20 随笔记功能下线删除；album 2026-12-03 改为本地图片模型后移出），字段与 `src/content.config.ts` 的 zod 对齐
 - **自定义字段**：imgbed（图床上传，走服务端代理）+ amap-geocode（高德坐标，保存时展开为 lat/lng）——在 pagescms 仓库（`E:\GithubProgect\MyRunProject\pagescms`）的 `fields/custom/` 定义，注册在 `fields/registry.ts`
 - **凭证**：Vercel 环境变量（GITHUB_APP_*、IMAGEBED_*、AMAP_KEY 等）；图床/高德代理路由在 pagescms 的 `app/api/` 下（凭证服务端持有）
 - **朗读服务**：EdgeOne Pages 构建环境变量新增 `PUBLIC_TTS_SERVER`（第 13 个，指向自建 edge-tts 服务，部署见 `docs/deploy-edge-tts.md`）；留空时文章朗读自动降级浏览器系统语音
@@ -1188,8 +1194,8 @@ description: 一句话概括（显示在列表页）
 ## 23. 内容目录的双仓库模型（新增 2026-10-26）
 
 > ⚠️ **2026-11-28 起模型已变更**：Obsidian 库整体搬到 `B:` 盘，博客内容单独放进库内的 `blog/`，
-> 博客仓的 `src/content` 现在是指向 `blog/` 的 junction，不再是库根。以下 23 节正文保留为历史，
-> 当前规则以 **§23.1** 为准。
+> 2026-12-01 起 `src/content` 改为 `pnpm sync` 从 `blog/` **复制**出来的真实目录（不再是 junction），
+> 且它本身也不再是独立 git 仓库。以下 23 节正文保留为历史，当前规则以 **§23.1** 为准。
 
 `src/content/` 既是 Obsidian 库根，**本身又是一个独立 git 仓库**（私人内容备份），
 所以这里是「仓库套仓库」。两个仓库对「新文件夹」的态度正好相反：
@@ -1262,44 +1268,40 @@ git check-ignore -v --no-index ".obsidian/plugins/x/data.json.bak-xxx"  # 有输
 B:\Obsidian Vault Collection\Obsidian Vault content\   ← Obsidian 库根（content-backup 私有仓库）
 ├── .git\                      备份仓（obsidian-git 每 30 分钟 commit，自动 push）
 ├── .obsidian\
-├── blog\                      博客内容（10 个集合目录）
-│   ├── 文章\ 页面\ 动态\ 影视\ 足迹\ 相册\ 导航\ 资源\ 友链\（含 墓碑）\ 更新日志\
-├── 学习笔记\ 本地笔记\ 工作\ 公众号\ 临时收集\ …（博客不跟踪）
+├── blog\                      博客内容源（9 个集合目录 + 相册旧 md + 公众号等）
+│   ├── 文章\ 页面\ 动态\ 影视\ 足迹\ 导航\ 资源\ 友链\（含 墓碑）\ 更新日志\
+│   └── 相册\ 公众号\ …        不在集合内，博客不跟踪
+├── 学习笔记\ 本地笔记\ 工作\ 临时收集\ …（博客不跟踪）
 └── AGENTS.md                  库级规范
 
 E:\GithubProgect\MyRunProject\dumplingandcakeblog\     ← 博客主仓（公开）
-└── src\content\  →（junction）→ B:\…\blog\            只看得见 blog/ 的 10 个目录
+└── src\content\  ← `pnpm sync` 复制自 B:\…\blog\     真实目录（2026-12-01 起不是 junction）
 ```
 
 | | 博客主仓 | 备份仓（`B:\…\Obsidian Vault content\.git`） |
 |---|---|---|
-| 能看到的内容 | 仅 `src\content\` 下 10 个集合目录（700 个文件） | 整个 Obsidian 库（含 blog、学习笔记、`.obsidian`） |
-| 路径规则 | 根 `.gitignore`：`src/content/*` 全忽略 + 10 条 `!src/content/xx/` 放行（未变） | `.git/info/exclude` 黑名单 |
+| 能看到的内容 | 仅 `src\content\` 下放行的 9 个集合目录（约 800 个文件） | 整个 Obsidian 库（含 blog、学习笔记、`.obsidian`） |
+| 路径规则 | 根 `.gitignore`：`src/content/*` 全忽略 + 9 条 `!src/content/xx/` 放行 | `.git/info/exclude` 黑名单 |
 | 新增公开集 | `.gitignore` 加放行 + `content.config.ts` + 路由 + `.pages.yml` | 自动全量备份，无需改动 |
 
 **新铁律：**
 
-1. `src/content` 是 **junction**，不是真实目录。它指向 `B:\…\Obsidian Vault content\blog`；
-   想改博客内容，去 Obsidian 的 `blog/` 下改，或通过 `src/content/...` 改（同一份文件）。
-2. **禁止在 `src\content`（即 `blog/`）下放 `.gitignore`**：博客主仓会读它，导致集合目录被整体忽略。
-3. **命令作用域**：在 `dumplingandcakeblog\` 里 `git` 是博客主仓；在 `B:\…\Obsidian Vault content\` 里
-   是备份仓；在 `src\content\` 里跑 git 只会看到 junction 指向的 blog 内容，`git status` 属于博客主仓。
-4. **B 盘盘符或路径变化时**：junction 会失效，博客仓会瞬间看到 700 个删除。
-   **不要提交**，先重建链接：
-   ```powershell
-   cmd /c rmdir "E:\GithubProgect\MyRunProject\dumplingandcakeblog\src\content"
-   cmd /c mklink /J "…\src\content" "B:\Obsidian Vault Collection\Obsidian Vault content\blog"
-   ```
-5. **禁止在博客仓根跑 `git clean -xdf`**：风险范围虽然缩小到 `blog/`，但仍会删掉
-   `assets/` 里未被跟踪的图片。
-6. 库根的 `AGENTS.md` **不再位于 `src/content/AGENTS.md`**；它只在
+1. `src/content` 是 **副本**，由 `pnpm sync` 从 `B:\…\Obsidian Vault content\blog` 复制。
+   想改博客内容，改 Obsidian 库里的 `blog/`，再 `pnpm sync` 同步过来。
+2. **禁止在 `src\content`（即复制出来的 `blog/`）下放 `.gitignore`**：博客主仓会读它，导致集合目录被整体忽略。
+3. **命令作用域**：在 `dumplingandcakeblog\` 里 `git` 是博客主仓；在 `B:\…\Obsidian Vault content\`
+   里才是备份仓；`src\content\` 只是副本，在里面跑 git 仍属于博客主仓。
+4. **直接删 `src/content` 里的内容没有用**：下次 `pnpm sync` 会从库里恢复。
+   要下线内容请改 Obsidian 库或改集合定义。
+5. **禁止在博客仓根跑 `git clean -xdf`**：会删掉 `public/gallery/`、`assets/` 里未被跟踪的图片。
+6. 库根的 `AGENTS.md` **不在 `src/content/AGENTS.md`**；它只在
    `B:\…\Obsidian Vault content\AGENTS.md`。
 
 **验证：**
 
 ```powershell
-# 链接指向
-(Get-Item "src\content" -Force).Target        # 应为 …\Obsidian Vault content\blog
+# 确认是真实目录（不是链接）
+(Get-Item "src\content" -Force).LinkType      # 应为空
 
 # 集合跟踪、非集合忽略
 git check-ignore -v "src/content/文章/技术分享/x.md"       # 无输出 = 跟踪

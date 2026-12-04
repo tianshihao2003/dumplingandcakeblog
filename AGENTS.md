@@ -7,7 +7,7 @@
 ## 开工前
 
 - 写/改内容（文章、动态、友链、更新日志、导航……）先读库根的 **`B:\Obsidian Vault Collection\Obsidian Vault content\AGENTS.md`**：那里的 schema / 字段坑比代码坑更容易静默搞坏页面。⚠️ 该文件只在本地库（备份仓）里，**主仓不跟踪**，新 clone 可能没有。
-- `src/content` 是指向 `B:\…\Obsidian Vault content\blog` 的 **junction**；博客内容实际住在库里的 `blog/`，不再等于库根（2026-11-28 解耦，见 CLAUDE.md §23.1）。
+- `src/content` 是 `pnpm sync` 从 `B:\Obsidian Vault Collection\Obsidian Vault content\blog` **复制出来的副本**（2026-12-01 起，不再是 junction，也不是独立 git 仓库）。发文章流程：Obsidian 改稿 → `pnpm sync`（必要时 `pnpm sync:clean`）→ `pnpm images` 图床化 → 回仓库根 commit。
 - 在 `src/content/` 里跑的 `pnpm` 一定失败（没有 package.json）；所有命令回仓库根执行。
 - 技术栈：Astro 7.1.6 + Svelte 5（runes）+ Tailwind v4，**无 `tailwind.config.js`**，勿照 Astro 6 / Tailwind 3 文档操作。
 - pnpm 9.14 是唯一包管理器（`preinstall` only-allow 强制），Node ≥ 22。
@@ -15,7 +15,8 @@
 
 ## 数据结构
 
-- 内容集合共 **11 个**，定义在 `src/content.config.ts`：`posts` `spec` `moments` `bangumi` `places` `album` `daohang` `ziyuan` `friends` `tombstones` `changelog`。**集合键名是英文、磁盘目录是中文，两边都不许改名**，代码里一律 `getCollection("posts")`。
+- 内容集合共 **10 个**，定义在 `src/content.config.ts`：`posts` `spec` `moments` `bangumi` `places` `daohang` `ziyuan` `friends` `tombstones` `changelog`。**集合键名是英文、磁盘目录是中文，两边都不许改名**，代码里一律 `getCollection("posts")`。
+- 相册（2026-12-03 起）**不在 content 集合**：图片放 `public/gallery/<文件夹名>/`（文件夹名=相册 id），元数据在 `src/config/albumConfig.ts`，页面自动扫描；旧的 `src/content/相册/` 与图床 `imgbedFolder` 已废弃。
 - 分类 = 文件夹路径（`文章/技术分享/x.md` → 分类「技术分享」）；frontmatter `category` 已废弃，写了也会被忽略。
 - 新增公开集合要三处一起改：`src/content.config.ts` + 根 `.gitignore` 加 `!src/content/目录/` + `.pages.yml`（后台字段必须与 zod 对齐，未声明字段在后台保存时被丢弃）。
 - 组件按功能域放 `src/components/<域>/`（about / analytics / comment / common / controls / features / layout / misc / moments / pages / seo / widget），**禁止根目录平铺**；样式只能经 `src/styles/main.css` 引入。
@@ -38,13 +39,15 @@
 - **日常小改不必 build**，只有推送 main 前 / 完成模块才跑（三档分级见 CLAUDE §18.1；改集合、schema、`src/config/`、`main.css` 即使看起来小也算高档）。
 - 无测试框架：验证 = dev 实测 + 结构性改动 `pnpm check` + 推送前 `pnpm build`。
 - 没 `.env` 也能跑，但 `PUBLIC_*`（Waline、Umami、高德、图床、TTS）缺失会**静默降级**，照 `.env.example` 建。
+- 内容同步/图床：`pnpm sync`（`--clean` 删目标多余文件）、`pnpm images`（`--dry-run` 只统计）。
 - 其它：`pnpm new-post`、`pnpm cli cover|desc`、`pnpm icons`、`pnpm compress-images`（`--dry-run` 预检）。
 - `pnpm cli media` / `music` 本身是 Python 脚本，那是正常工具；但**禁止用 Python 脚本读写/替换仓库文件**（曾改坏文件），要写脚本用 Node。
 
-## 双仓库：`src/content/`
+## 内容副本：`src/content/`
 
-- `src/content/` 自身是独立 git 仓库（私有备份 `content-backup`，obsidian-git 每 30 分钟自动 commit）。在它里面 `git status` / `commit` 操作的是备份仓，**不会发布**；发布要回仓库根提交推送。
+- 私有备份仓在 Obsidian 库根 `B:\Obsidian Vault Collection\Obsidian Vault content\`（obsidian-git 自动 commit），**不是** `src/content`。`src/content` 只是 `blog/` 的复制副本，发布仍要回博客仓根提交推送。
 - 主仓 `.gitignore` 先 `src/content/*` 全忽略，再逐条 `!src/content/xx/` 放行。**新增公开集合必须补一行放行**，否则本地 dev 正常、线上永远缺内容。
+- `src/content` 是副本：直接删这里的内容，下次 `pnpm sync` 会从库里恢复；要下线内容请改库或改集合。
 - **绝不在 `src/content/` 下新建 `.gitignore`**：主仓会一并读取，把整个集合目录忽略掉，新文章静默提交不上去。备份仓规则只能写 `.git/info/exclude`。
 - 验证：`git check-ignore -v --no-index "src/content/文章/某分类/x.md"`（无输出 = 会跟踪）；新建目录应为「有输出 = 忽略」。
 - 主仓里 `文章/**` 常有一批 `M` 但 `git diff` 为空 = Windows CRLF 噪声，别提交、也别顺手「修」。
