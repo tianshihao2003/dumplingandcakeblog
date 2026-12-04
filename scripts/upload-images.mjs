@@ -13,11 +13,13 @@ import sharp from "sharp";
 
 const root = path.resolve(import.meta.dirname, "..");
 const contentDir = path.join(root, "src", "content");
+const publicDir = path.join(root, "public");
 const cacheFile = path.join(root, "scripts", ".imagebed-cache.json");
 const dryRun = process.argv.includes("--dry-run");
 const MAX_WIDTH = 1600;
 const IMAGE_EXT = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif"]);
-const MD_IMG = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
+// 允许路径里有空格和成对括号，例如 ![](assets/MySQL 安装/a.png)、![](pic (1).png)
+const MD_IMG = /!\[([^\]]*)\]\(\s*([^()]*(?:\([^()]*\)[^()]*)*?)\s*\)/g;
 
 function loadEnv() {
 	const file = path.join(root, ".env");
@@ -75,7 +77,7 @@ async function login() {
 	cookie = `admin_session=${match[1]}`;
 }
 
-async function upload(buffer, fileName) {
+async function upload(buffer, fileName, mime = "image/webp") {
 	if (!cookie) await login();
 	const params = new URLSearchParams({
 		uploadFolder: bedFolder,
@@ -83,7 +85,7 @@ async function upload(buffer, fileName) {
 		returnFormat: "default",
 	});
 	const form = new FormData();
-	form.append("file", new Blob([buffer], { type: "image/webp" }), fileName);
+	form.append("file", new Blob([buffer], { type: mime }), fileName);
 
 	let res = await fetch(`${bedUrl}/upload?${params}`, {
 		method: "POST",
@@ -93,7 +95,7 @@ async function upload(buffer, fileName) {
 	if (res.status === 401) {
 		await login();
 		const retry = new FormData();
-		retry.append("file", new Blob([buffer], { type: "image/webp" }), fileName);
+		retry.append("file", new Blob([buffer], { type: mime }), fileName);
 		res = await fetch(`${bedUrl}/upload?${params}`, {
 			method: "POST",
 			headers: { Cookie: cookie },
@@ -111,13 +113,18 @@ function encodeUrl(url) {
 	return url.replace(/%/g, "%25").replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29");
 }
 
+// 把 ![alt](<url> "title") 里的 url 和 title 拆开
+function splitUrl(raw) {
+	let url = raw.trim();
+	if (url.startsWith("<") && url.endsWith(">")) url = url.slice(1, -1).trim();
+	const title = url.match(/\s+(?:"[^"]*"|'[^']*')$/);
+	if (title) url = url.slice(0, -title[0].length).trim();
+	return { url, title: title ? title[0] : "" };
+}
+
 async function optimize(absFile, url) {
 	const ext = path.extname(absFile).toLowerCase();
 	if (!IMAGE_EXT.has(ext)) return { url, local: false };
-	if (ext === ".webp" || ext === ".avif") {
-		stats.skipped++;
-		return { url, local: false };
-	}
 
 	const buffer = await readFile(absFile);
 	const hash = createHash("sha256").update(buffer).digest("hex");
@@ -127,6 +134,26 @@ async function optimize(absFile, url) {
 		stats.cached++;
 		removableOriginals.add(absFile);
 		return { url: cache[hash], local: false };
+	}
+
+	// 已经是 WebP/AVIF 的不再二次编码，原样上传；传不上去就保持本地
+	if (ext === ".webp" || ext === ".avif") {
+		stats.skipped++;
+		if (canUpload && !dryRun) {
+			try {
+				const mime = ext === ".avif" ? "image/avif" : "image/webp";
+				const remote = await upload(buffer, path.basename(absFile), mime);
+				cache[hash] = remote;
+				writeFileSync(cacheFile, `${JSON.stringify(cache, null, "\t")}\n`);
+				stats.uploaded++;
+				removableOriginals.add(absFile);
+				return { url: remote, local: false };
+			} catch (error) {
+				console.log(`  [图床失败] ${path.basename(absFile)}: ${error.message}`);
+				stats.failed++;
+			}
+		}
+		return { url, local: false };
 	}
 
 	let webp;
@@ -167,13 +194,21 @@ async function optimize(absFile, url) {
 }
 
 async function resolveImage(mdFile, url) {
-	if (/^(?:https?:)?\/\//i.test(url) || /^(?:data|mailto):/i.test(url) || url.startsWith("/")) {
+	if (/^(?:https?:)?\/\//i.test(url) || /^(?:data|mailto):/i.test(url)) {
 		return { url, local: false };
 	}
 	let clean = url.split(/[?#]/)[0];
 	try {
 		clean = decodeURIComponent(clean);
 	} catch {}
+
+	// 根路径：public/ 里真实存在的静态资源不动；content 里有同名图才换成图床
+	if (url.startsWith("/")) {
+		if (existsSync(path.join(publicDir, clean))) return { url, local: false };
+		const hits = byName.get(path.basename(clean));
+		if (hits?.length) return optimize(hits[0], url);
+		return { url, local: false };
+	}
 
 	const direct = path.resolve(path.dirname(mdFile), clean);
 	if (existsSync(direct)) return optimize(direct, url);
@@ -207,10 +242,12 @@ for (const mdFile of mdFiles) {
 	}
 
 	for (const match of [...text.matchAll(MD_IMG)]) {
-		const [whole, alt, url] = match;
+		const [whole, alt, raw] = match;
+		const { url, title } = splitUrl(raw);
+		if (!url) continue;
 		const result = await resolveImage(mdFile, url);
 		if (result.url !== url) {
-			text = text.replace(whole, `![${alt}](${result.url})`);
+			text = text.replace(whole, `![${alt}](${result.url}${title})`);
 			changed = true;
 		}
 	}
