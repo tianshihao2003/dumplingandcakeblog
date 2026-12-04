@@ -558,6 +558,7 @@ const siteLang = lang.replace("_", "-");
   import { initThemeListener } from "@/utils/setting-utils";
   import { initIconLoader } from "@/utils/icon-loader";
   import { initPageLoader } from "@/utils/page-loader-controller.js";
+  import { registerAlbumDetail } from "@/utils/album-detail-controller";
 
   // Immediate initialization (before DOMContentLoaded)
   initPanelCloseHandlers();
@@ -589,6 +590,7 @@ const siteLang = lang.replace("_", "-");
     initThemeListener();
     initIconLoader();
     initPageLoader();
+    registerAlbumDetail();
     applyHomeLayoutOnLoad();
   }
 

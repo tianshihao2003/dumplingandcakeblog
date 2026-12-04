@@ -1,0 +1,79 @@
+---
+import Icon from "@/components/common/Icon.astro";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import { url } from "@/utils/url-utils";
+
+interface Props {
+	id: string;
+	name: string;
+	cover: string;
+	description?: string;
+	date?: string;
+	location?: string;
+	tags?: string[];
+	photoCount: number;
+}
+
+const { id, name, cover, date, location, tags, photoCount } = Astro.props;
+
+function truncateLocation(loc: string | undefined, maxChars = 4): string {
+	if (!loc) return "";
+	if (loc.length <= maxChars) return loc;
+	return `${loc.slice(0, maxChars)}...`;
+}
+
+const displayLocation = truncateLocation(location);
+---
+
+<a
+  href={url(`/album/${encodeURIComponent(id)}/`)}
+  data-gallery-album
+  data-gallery-tags={tags?.join(",") || ""}
+  class="album-card group"
+  aria-label={`${name} · ${photoCount} ${i18n(I18nKey.albumPhotos)}`}
+>
+  <div class="album-card-imgbox">
+    {cover ? (
+      <img
+        src={cover}
+        alt={name}
+        class="album-card-img"
+        loading="lazy"
+        decoding="async"
+        width="400"
+        height="300"
+      />
+    ) : (
+      <div class="album-card-fallback">
+        <Icon name="material-symbols:photo-library" width="48" height="48" aria-hidden="true" />
+      </div>
+    )}
+
+    <div class="album-card-badge">
+      {photoCount} {i18n(I18nKey.albumPhotos)}
+    </div>
+
+    {tags && tags.length > 0 && (
+      <div class="album-card-tags-overlay">
+        {tags.slice(0, 4).map((tag) => (
+          <span class="album-card-tag-overlay">{tag}</span>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <div class="album-card-details">
+    <h3 class="album-card-title">{name}</h3>
+
+    <div class="album-card-meta">
+      {date && <span>{date}</span>}
+      {displayLocation && (
+        <span class="album-card-location">
+          <Icon name="material-symbols:location-on-rounded" width="12" height="12" aria-hidden="true" />
+          {displayLocation}
+        </span>
+      )}
+    </div>
+  </div>
+</a>

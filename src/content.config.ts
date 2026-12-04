@@ -2,15 +2,6 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
-const publicOrRemoteImage = z.string().refine((value) => {
-	return (
-		value.startsWith("/") ||
-		value.startsWith("http://") ||
-		value.startsWith("https://") ||
-		value.startsWith("data:")
-	);
-});
-
 const postsCollection = defineCollection({
 	loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/文章" }),
 	schema: z.object({
@@ -149,36 +140,9 @@ const placesCollection = defineCollection({
 // 内容已移至 src/content/笔记本归档/（.gitignore 内，仅留在本地 Obsidian 库）
 // 若要恢复，先恢复本集合定义 + src/pages/life/notebooks/ 路由 + navBarConfig 入口
 
-const albumCollection = defineCollection({
-	loader: glob({ pattern: "**/*.{md,mdx,json}", base: "./src/content/相册" }),
-	schema: ({ image }) => {
-		const albumImage = publicOrRemoteImage.or(image()).or(z.string());
-
-		return z.object({
-			title: z.string(),
-			subtitle: z.string().optional().default(""),
-			cover: albumImage.optional(),
-			date: z.coerce.date(),
-			location: z.string().optional().default(""),
-			photos: z
-				.array(
-					albumImage.or(
-						z.object({
-							src: z.string(),
-							alt: z.string().optional(),
-							caption: z.string().optional(),
-						}),
-					),
-				)
-				.optional()
-				.default([]),
-			tags: z.array(z.string()).optional().default([]),
-			draft: z.boolean().optional().default(false),
-			// 图床文件夹路径，设置后从 CloudFlare ImgBed 动态加载图片
-			imgbedFolder: z.string().optional().default(""),
-		});
-	},
-});
+// album（相册）集合已于 2026-12-03 移除：
+// 相册改为「public/gallery/<文件夹名>/ + src/config/albumConfig.ts」的本地图片模型，
+// 不再使用 content 集合与图床（imgbedFolder）。旧 md 仍留在 Obsidian 库中，但站点不再读取。
 
 const ziyuanCollection = defineCollection({
 	loader: glob({ pattern: "**/*.md", base: "./src/content/资源" }),
@@ -271,7 +235,6 @@ export const collections = {
 	moments: momentsCollection,
 	bangumi: bangumiCollection,
 	places: placesCollection,
-	album: albumCollection,
 	daohang: daohangCollection,
 	ziyuan: ziyuanCollection,
 	friends: friendsCollection,

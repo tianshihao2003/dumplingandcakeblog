@@ -467,6 +467,12 @@ enum I18nKey {
 	ttsFallback = "ttsFallback",
 	ttsNoServer = "ttsNoServer",
 	ttsTruncated = "ttsTruncated",
+
+	// 相册（2026-12-03 按明仔 my-blog 重构，只展示本地图片）
+	albumPhotos = "albumPhotos",
+	albumImageFailed = "albumImageFailed",
+	albumNoAlbums = "albumNoAlbums",
+	albumBackToAlbums = "albumBackToAlbums",
 }
 
 export default I18nKey;

@@ -835,6 +835,23 @@ export type BackgroundWallpaperConfig = {
 	};
 };
 
+// 相册配置
+// 图片放在 public/gallery/<文件夹名>/ 下，文件夹名就是相册 id；
+// folder 里没有图片的相册不会出现在页面上，也不会生成详情页。
+export type AlbumEntryConfig = {
+	id: string; // 相册 id，必须与 public/gallery/ 下的文件夹名一致
+	name?: string; // 显示名称，缺省用文件夹名
+	description?: string; // 相册描述
+	date?: string; // 日期 YYYY-MM-DD，用于排序
+	location?: string; // 拍摄地点
+	tags?: string[]; // 标签，用于顶部筛选
+	cover?: string; // 手动指定封面（public 路径或外链），缺省取 cover.* 或第一张
+};
+
+export type AlbumConfig = {
+	albums: AlbumEntryConfig[]; // 可选的相册元数据；未登记的文件夹也能自动显示
+};
+
 // 广告栏配置
 export type AdConfig = {
 	title?: string; // 广告栏标题

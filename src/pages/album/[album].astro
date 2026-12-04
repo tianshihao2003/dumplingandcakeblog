@@ -1,0 +1,118 @@
+---
+import type { GetStaticPaths } from "astro";
+import Icon from "@/components/common/Icon.astro";
+import PhotoCard from "@/components/pages/album/PhotoCard.astro";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import type { GalleryAlbum } from "@/utils/gallery-utils";
+import {
+	buildAlbumBackground,
+	getAlbums,
+	scanAlbumPhotos,
+} from "@/utils/gallery-utils";
+import "@/styles/pages/album-detail.css";
+
+export const getStaticPaths = (async () => {
+	const albums = await getAlbums();
+	return albums.map((album) => ({
+		params: { album: album.id },
+		props: { album },
+	}));
+}) satisfies GetStaticPaths;
+
+interface Props {
+	album: GalleryAlbum;
+}
+
+const { album } = Astro.props;
+const photos = await scanAlbumPhotos(album.id);
+const backgroundImage = photos[0]
+	? await buildAlbumBackground(album.id, photos[0])
+	: "";
+---
+
+<MainGridLayout
+	title={album.name}
+	description={album.description || `相册：${album.name}`}
+	setOGTypeArticle={false}
+>
+	<article class="album-detail" data-album-detail>
+		{backgroundImage && (
+			<div class="album-detail__backdrop" aria-hidden="true">
+				<img
+					src={backgroundImage}
+					alt=""
+					width={photos[0].width}
+					height={photos[0].height}
+					loading="eager"
+					fetchpriority="high"
+					decoding="async"
+				/>
+			</div>
+		)}
+
+		<header class="album-detail__hero">
+			<nav class="album-detail__breadcrumb" aria-label="面包屑">
+				<a href="/album/" class="album-detail__back">
+					<Icon name="material-symbols:arrow-back-rounded" width="16" height="16" aria-hidden="true" />
+					<span>{i18n(I18nKey.albumBackToAlbums)}</span>
+				</a>
+				<span class="album-detail__breadcrumb-separator" aria-hidden="true">/</span>
+				<span class="album-detail__breadcrumb-current" aria-current="page">{album.name}</span>
+			</nav>
+
+			<h1 class="album-detail__title">{album.name}</h1>
+
+			<div class="album-detail__info">
+				<div class="album-detail__stats">
+					{album.date && (
+						<span class="album-detail__stat">
+							<Icon name="material-symbols:calendar-today-rounded" width="15" height="15" aria-hidden="true" />
+							<time datetime={album.date}>{album.date}</time>
+						</span>
+					)}
+					{album.location && (
+						<span class="album-detail__stat">
+							<Icon name="material-symbols:location-on-rounded" width="15" height="15" aria-hidden="true" />
+							<span>{album.location}</span>
+						</span>
+					)}
+					<span class="album-detail__stat">
+						<Icon name="material-symbols:photo-library" width="15" height="15" aria-hidden="true" />
+						<span>{photos.length} {i18n(I18nKey.albumPhotos)}</span>
+					</span>
+				</div>
+
+				{album.tags && album.tags.length > 0 && (
+					<div class="album-detail__tags">
+						{album.tags.map((tag) => (
+							<span class="album-detail__tag">{tag}</span>
+						))}
+					</div>
+				)}
+
+				{album.description && <p class="album-detail__desc">{album.description}</p>}
+			</div>
+		</header>
+
+		<div class="album-detail__stage">
+			{photos.length > 0 ? (
+				<div class="gallery-detail__photos">
+					{photos.map((photo, index) => (
+						<PhotoCard
+							photo={photo}
+							albumId={album.id}
+							alt={`${album.name} · ${index + 1} / ${photos.length}`}
+						/>
+					))}
+				</div>
+			) : (
+				<div class="album-detail__empty">
+					<Icon name="material-symbols:photo-library" width="64" height="64" aria-hidden="true" />
+					<p>暂无照片</p>
+				</div>
+			)}
+		</div>
+	</article>
+</MainGridLayout>

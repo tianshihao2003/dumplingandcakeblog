@@ -462,70 +462,9 @@ content:
     label: 📦 其他内容
     type: group
     items:
-      - name: album
-        label: 🖼️ 相册
-        type: collection
-        path: src/content/相册
-        format: yaml-frontmatter
-        filename:
-          template: "{year}-{month}-{day}-{primary}.md"
-          field: create
-        view:
-          primary: title
-          fields: [title, date, tags, draft]
-          sort: ["date desc"]
-        fields:
-          - name: title
-            label: 相册名
-            type: string
-            required: true
-
-          - name: subtitle
-            label: 副标题
-            type: string
-
-          - name: cover
-            label: 封面图
-            type: string
-
-          - name: date
-            label: 日期
-            type: date
-            required: true
-            options:
-              time: false
-              format: yyyy-MM-dd
-
-          - name: location
-            label: 地点
-            type: string
-
-          - name: tags
-            label: 标签
-            type: string
-            list: true
-
-          - name: draft
-            label: 草稿
-            type: boolean
-            default: false
-
-          - name: imgbedFolder
-            label: 图床文件夹
-            type: string
-            description: 填"blog/album/xxx"后从 CloudFlare ImgBed 动态加载图片
-
-          - name: photos
-            label: 照片列表
-            type: imgbed
-            list: true
-            options:
-              media: false
-            description: 照片 URL 列表（优先使用图床）
-
-          - name: body
-            label: 描述
-            type: text
+      # 相册（album）已于 2026-12-03 改为本地图片模型：
+      # 图片放 public/gallery/<文件夹名>/，元数据在 src/config/albumConfig.ts，
+      # 不再由 PagesCMS 管理。
 
       - name: daohang
         label: 🧭 导航链接
