@@ -8,7 +8,7 @@ image: https://img.tsh520.cn/file/blog/post-covers/tech-17-bt-astrbot-napcat-qq.
 description: ""
 ---
 此文章转载为这位大佬：[THW](https://blog.tianhw.top/posts/bt-astrbot-napcat/#%E7%99%BB%E5%BD%95-astrbot)
-![697](assets/使用宝塔面板部署AstrBot与NapCat实现QQ机器人/astrbot.webp)
+![697](https://img.tsh520.cn/file/blog/article/arkEpSHF.webp)
 
 > [!note] Note
 > NOTE
@@ -59,7 +59,7 @@ AstrBot 与 NapCat 通过 **OneBot v11 协议** 协同工作：
 	| 端口映射 | `6199:6199` （反向 WS） `6185:6185` （WebUI） |
 3. 点击 **创建** ，等待容器启动完成。
 
-![AstrBot 容器创建](assets/使用宝塔面板部署AstrBot与NapCat实现QQ机器人/Snipaste_2026-01-24_22-37-39.webp)
+![AstrBot 容器创建](https://img.tsh520.cn/file/blog/article/nkXGQSYV.webp)
 
 ### NapCat
 

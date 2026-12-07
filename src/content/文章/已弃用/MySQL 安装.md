@@ -14,13 +14,13 @@ description: MySQL数据库在Windows系统上的下载、配置文件编写、�
 
 Windows 上安装 MySQL 相对来说会较为简单，最新版本可以在 [MySQL 下载](https://dev.mysql.com/downloads/mysql/) 中下载中查看(**更详细安装： [Windows 上安装 MySQL](https://www.runoob.com/w3cnote/windows10-mysql-installer.html)**)。
 
-![](assets/MySQL 安装/330405-20160709174318905-664331194.png)
+![](https://img.tsh520.cn/file/blog/article/GxFMnimb.webp)
 
-![](assets/MySQL 安装/20DBD7BA-A653-4AE3-887E-2A16E6EBB2E3.png)
+![](https://img.tsh520.cn/file/blog/article/HYAPtIWb.webp)
 
 点击 **Download** 按钮进入下载页面，点击下图中的 **No thanks, just start my download.** 就可立即下载：
 
-![](assets/MySQL 安装/330405-20160709174941374-1821908969.png)
+![](https://img.tsh520.cn/file/blog/article/Olw0jQRl.webp)
 
 下载完后，我们将 zip 包解压到相应的目录，这里我将解压后的文件夹放在 **C:\\web\\mysql-8.0.11** 下。
 

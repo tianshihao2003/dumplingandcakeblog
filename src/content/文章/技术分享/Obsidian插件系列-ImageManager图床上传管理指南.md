@@ -83,8 +83,8 @@ description: 自制 Obsidian 插件 Image Manager 的完整使用文档——笔
 笔记里的链接会被自动替换成图床真实地址，例如：
 
 ```markdown
-上传前：![](assets/p001_1.webp)
-上传后：![](assets/Obsidian插件系列-ImageManager图床上传管理指南/p001_1.webp)
+上传前：![](https://img.tsh520.cn/file/blog/article/NDQWj2VQ.webp)
+上传后：![](https://img.tsh520.cn/file/blog/article/NDQWj2VQ.webp)
 ```
 
 ## 三、批量上传整个文件夹

@@ -411,4 +411,4 @@ pid-file=/var/run/mysqld/mysqld.pid
 
 Gif 图演示：
 
-![](assets/MySQL 管理/mysql-admin-1.gif)
+![](https://img.tsh520.cn/file/blog/article/0VuicT2q.webp)
