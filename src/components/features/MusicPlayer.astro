@@ -324,6 +324,22 @@ const widgetId =
         ui.totalTime.innerText = '0:00';
     }
 
+    var deferredPlaylist = null;
+    var deferredIndex = 0;
+    var playlistOpen = false;
+
+    function queuePlaylist(playlist, currentIndex) {
+        deferredPlaylist = playlist;
+        deferredIndex = currentIndex;
+        if (playlistOpen) flushPlaylist();
+    }
+
+    function flushPlaylist() {
+        if (!deferredPlaylist) return;
+        renderPlaylist(deferredPlaylist, deferredIndex);
+        deferredPlaylist = null;
+    }
+
     function renderPlaylist(playlist, currentIndex) {
         ui.playlistContainer.innerHTML = '';
         playlist.forEach(function (track, idx) {
@@ -441,7 +457,7 @@ const widgetId =
             return;
         }
 
-        renderPlaylist(s.playlist, s.currentIndex);
+        queuePlaylist(s.playlist, s.currentIndex);
         if (s.track) updateTrackUI(s.track);
         updatePlayStateUI(s.isPlaying);
         updateModeUI(s.playMode);
@@ -480,7 +496,7 @@ const widgetId =
         var d = e.detail;
         setLoading(false);
         if (d.playlist.length > 0) {
-            renderPlaylist(d.playlist, 0);
+            queuePlaylist(d.playlist, 0);
             updateModeUI(d.playMode);
             updateVolumeUI(d.volume, d.isMuted);
         } else {
@@ -580,6 +596,7 @@ const widgetId =
     ui.btnDrawer.addEventListener('click', function () {
         var isOpen = ui.playlistDrawer.style.gridTemplateRows === '1fr';
         if (isOpen) {
+            playlistOpen = false;
             ui.playlistDrawer.style.gridTemplateRows = '0fr';
             ui.playlistDrawer.classList.remove('opacity-100');
             ui.playlistDrawer.classList.add('opacity-0');
@@ -594,6 +611,8 @@ const widgetId =
             ui.btnLrc.classList.add('text-neutral-400');
 
             ui.playlistDrawer.style.gridTemplateRows = '1fr';
+            playlistOpen = true;
+            flushPlaylist();
             ui.playlistDrawer.classList.add('opacity-100');
             ui.playlistDrawer.classList.remove('opacity-0');
             ui.btnDrawer.classList.remove('text-neutral-400');

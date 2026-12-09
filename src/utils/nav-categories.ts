@@ -98,9 +98,13 @@ export async function getNavCategoryLinks(
 export async function resolveNavLinks(
 	links: (NavBarLink | LinkPreset)[],
 ): Promise<NavBarLink[]> {
-	const mapped = links.map((item) =>
-		typeof item === "number" ? LinkPresets[item] : item,
-	);
+	const resolveOne = (item: NavBarLink | LinkPreset): NavBarLink => {
+		const link = typeof item === "number" ? LinkPresets[item] : item;
+		return link.children && link.children.length > 0
+			? { ...link, children: link.children.map(resolveOne) }
+			: link;
+	};
+	const mapped = links.map(resolveOne);
 
 	// 没有动态项就早退，省一次 getCollection
 	if (!mapped.some((item) => item.dynamicSource === "post-categories")) {

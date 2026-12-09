@@ -39,7 +39,7 @@ const sponsorMethods = sponsorConfig.methods
 	.filter((method) => method.enabled && method.qrCode)
 	.slice(0, 3);
 const statsBackground = await buildCoverImage({
-	image: homeConfig.hero.backgroundImage || "",
+	image: homeConfig.hero.photo.main.image || "",
 	widths: [288, 576],
 	sizes: "18rem",
 });

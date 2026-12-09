@@ -1,0 +1,207 @@
+---
+import { homeConfig } from "@/config";
+
+const guide = homeConfig.hero.guideSticker;
+---
+
+{
+	guide && guide.image && (
+		<aside class="hero-guide-sticker" data-hero-guide-sticker>
+			<div
+				class="home-hero__dialogue-anchor"
+				data-hero-guide-anchor
+			>
+				<p
+					class="home-hero__dialogue-bubble"
+					data-hero-guide-bubble
+					data-open="false"
+					aria-live="polite"
+				/>
+				<figure class="home-hero__sticker" data-hero-guide-figure>
+					<img
+						class="home-hero__sticker-image"
+						src={guide.image}
+						alt={guide.alt}
+						width="320"
+						height="320"
+						loading="lazy"
+						decoding="async"
+					/>
+				</figure>
+				<button
+					class="home-hero__dialogue-trigger"
+					type="button"
+					data-hero-guide-trigger
+					aria-label="团子引导"
+					data-lines={JSON.stringify(guide.lines)}
+				/>
+			</div>
+		</aside>
+	)
+}
+
+<script>
+	import { definePageIsland } from "@/utils/swup-lifecycle";
+
+	// 与第三屏 home-hero-dialogue.ts 完全同一套回弹参数
+	const BOUNCE_KEYFRAMES: Keyframe[] = [
+		{ offset: 0, transform: "scale(1.07, 0.9)" },
+		{ offset: 0.18, transform: "scale(1.16, 0.8)" },
+		{ offset: 0.42, transform: "scale(0.92, 1.08)" },
+		{ offset: 0.62, transform: "scale(1.06, 0.94)" },
+		{ offset: 0.82, transform: "scale(0.98, 1.02)" },
+		{ offset: 1, transform: "scale(1, 1)" },
+	];
+	const BOUNCE_DURATION = 560;
+	const BOUNCE_EASING = "cubic-bezier(0.36, 0.9, 0.32, 1)";
+	const BUBBLE_POP_KEYFRAMES: Keyframe[] = [
+		{ opacity: 0, scale: 0.55 },
+		{ opacity: 1, scale: 1 },
+	];
+
+	function mountHeroGuideSticker() {
+		const root = document.querySelector<HTMLElement>(
+			"[data-hero-guide-sticker]",
+		);
+		const anchor = root?.querySelector<HTMLElement>(
+			"[data-hero-guide-anchor]",
+		);
+		const bubble = root?.querySelector<HTMLElement>(
+			"[data-hero-guide-bubble]",
+		);
+		const sticker = root?.querySelector<HTMLElement>(
+			"[data-hero-guide-figure]",
+		);
+		const trigger = root?.querySelector<HTMLElement>(
+			"[data-hero-guide-trigger]",
+		);
+		const hero = root?.closest<HTMLElement>(".home-hero");
+		if (!root || !anchor || !bubble || !sticker || !trigger) return;
+		if (root.dataset.bound === "true") return;
+		root.dataset.bound = "true";
+
+		let lines: string[] = [];
+		try {
+			const parsed: unknown = JSON.parse(trigger.dataset.lines ?? "[]");
+			if (Array.isArray(parsed)) {
+				lines = parsed.filter(
+					(line): line is string =>
+						typeof line === "string" && line.length > 0,
+				);
+			}
+		} catch {
+			lines = [];
+		}
+		if (lines.length === 0) return;
+
+		const reducedMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)",
+		);
+		let pressed = false;
+		let shownLine = -1;
+		let stage = 0;
+
+		const bounce = () => {
+			if (!reducedMotion.matches) {
+				sticker.animate(BOUNCE_KEYFRAMES, {
+					duration: BOUNCE_DURATION,
+					easing: BOUNCE_EASING,
+				});
+			}
+		};
+
+		const popBubble = () => {
+			if (!reducedMotion.matches) {
+				bubble.animate(BUBBLE_POP_KEYFRAMES, {
+					duration: 420,
+					easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+				});
+			}
+		};
+
+		const showLine = (index: number, withBounce = true) => {
+			const next = Math.min(Math.max(index, 0), lines.length - 1);
+			const changed = next !== shownLine;
+			shownLine = next;
+			bubble.textContent = lines[next];
+			bubble.dataset.open = "true";
+			if (!changed) return;
+			if (withBounce) bounce();
+			popBubble();
+		};
+
+		const setPressed = (next: boolean) => {
+			if (pressed === next) return;
+			pressed = next;
+			if (next) {
+				sticker.dataset.pressed = "true";
+				return;
+			}
+			delete sticker.dataset.pressed;
+			bounce();
+		};
+
+		let clickIndex = 0;
+		const onManualNext = () => {
+			showLine(clickIndex, false);
+			clickIndex = (clickIndex + 1) % lines.length;
+			if (clickIndex === 0 && shownLine === lines.length - 1) {
+				clickIndex = 0;
+			}
+		};
+
+		anchor.addEventListener("pointerdown", (event) => {
+			if (!event.isPrimary || event.button !== 0) return;
+			setPressed(true);
+		});
+		window.addEventListener("pointerup", () => setPressed(false), {
+			passive: true,
+		});
+		window.addEventListener("pointercancel", () => setPressed(false), {
+			passive: true,
+		});
+		anchor.addEventListener("click", onManualNext);
+
+		// 刚进首屏：欢迎语
+		if (lines.length > 0) showLine(0, false);
+
+		// 鼠标在首屏移动/触碰拼图块：切成“往下滑”的引导，只切一次
+		if (hero) {
+			hero.addEventListener(
+				"pointermove",
+				() => {
+					if (stage >= 1) return;
+					stage = 1;
+					showLine(1);
+				},
+				{ passive: true },
+			);
+		}
+
+		// 到第二屏（照片态）：再换成继续下滑的提醒，只切一次
+		const secondScreenOffset = () => {
+			const height = hero?.offsetHeight ?? window.innerHeight;
+			return height * 2.2;
+		};
+		let frame = 0;
+		const syncStage = () => {
+			frame = 0;
+			if (stage >= 2) return;
+			if (window.scrollY < secondScreenOffset()) return;
+			stage = 2;
+			showLine(2);
+		};
+		const scheduleStage = () => {
+			if (frame) return;
+			frame = window.requestAnimationFrame(syncStage);
+		};
+		window.addEventListener("scroll", scheduleStage, { passive: true });
+		window.addEventListener("resize", scheduleStage, { passive: true });
+		scheduleStage();
+	}
+
+	definePageIsland({
+		name: "hero-guide-sticker",
+		mount: mountHeroGuideSticker,
+	});
+</script>

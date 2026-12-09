@@ -1,0 +1,64 @@
+---
+/**
+ * 首页双套样式按断点隔离：
+ * - ≥769px：拼图 Hero / 数据层 / 影像层（参考站桌面版）
+ * - ≤768px：原来的相机首屏 + 跑马灯 + 地图数据层（旧移动版）
+ *
+ * 两套组件共用 .home-hero__* 这类类名，所以不能用普通 import 全量加载；
+ * 这里用 ?raw + <style media> 让浏览器自己按断点取舍，桌面样式不会串到手机页。
+ */
+import newBlinds from "../../styles/components/home-blinds.css?raw";
+import newDataLayer from "../../styles/components/home-data-layer.css?raw";
+import legacyDataLayer from "../../styles/components/home-data-layer-legacy.css?raw";
+import newHero from "../../styles/components/home-hero.css?raw";
+import newHeroDialogue from "../../styles/components/home-hero-dialogue.css?raw";
+import legacyHeroDialogue from "../../styles/components/home-hero-dialogue-legacy.css?raw";
+import legacyHero from "../../styles/components/home-hero-legacy.css?raw";
+import newSection from "../../styles/components/home-section.css?raw";
+import legacyTicker from "../../styles/components/home-ticker-legacy.css?raw";
+
+const desktopCss = [
+	newHero,
+	newHeroDialogue,
+	newSection,
+	newDataLayer,
+	newBlinds,
+].join("\n");
+const mobileCss = [
+	legacyHero,
+	legacyHeroDialogue,
+	newSection,
+	legacyDataLayer,
+	legacyTicker,
+].join("\n");
+---
+
+<style is:inline media="(min-width: 769px)" set:html={desktopCss}></style>
+<style is:inline media="(max-width: 768px)" set:html={mobileCss}></style>
+
+<style is:inline>
+	.home-page--legacy {
+		display: none;
+	}
+	@media (max-width: 768px) {
+		.home-page--desktop {
+			display: none;
+		}
+		.home-page--legacy {
+			display: block;
+		}
+	}
+</style>
+
+<!-- 跨断点缩放时两套脚本都已按旧视口初始化过，直接重载一次最稳 -->
+<script is:inline data-swup-ignore-script>
+	(() => {
+		const query = window.matchMedia("(min-width: 769px)");
+		let current = query.matches;
+		query.addEventListener("change", (event) => {
+			if (event.matches === current) return;
+			current = event.matches;
+			window.location.reload();
+		});
+	})();
+</script>

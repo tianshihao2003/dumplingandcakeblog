@@ -6,6 +6,7 @@ declare global {
 	}
 
 	interface Window {
+		__fireflySwupRuntime?: import("./types/swup").SwupRuntimeState;
 		// biome-ignore lint/suspicious/noExplicitAny: External library
 		swup: any;
 		live2dModelInitialized?: boolean;

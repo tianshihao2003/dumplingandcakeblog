@@ -1,0 +1,1103 @@
+/* ============================================
+   首页第一幕技术陈述 + 横向明信片墙
+   ============================================ */
+
+.home-blinds {
+	position: relative;
+	z-index: 1;
+	width: 100vw;
+	margin-right: calc(50% - 50vw);
+	margin-left: calc(50% - 50vw);
+	isolation: isolate;
+}
+
+.home-data-layer {
+	z-index: 2;
+}
+
+/* 初始化失败或动效停用时整层折叠，不能只藏舞台、留下两屏空白占位。 */
+.home-blinds[data-home-blinds-enabled="false"],
+.home-blinds[data-home-blinds-ready="fallback"],
+.home-blinds[data-home-blinds-ready="inactive"] {
+	display: none;
+}
+
+.home-blinds-scenes {
+	--home-blinds-stage-height: 100vh;
+	position: relative;
+	width: 100%;
+	/* 第一幕占四屏（进入一屏 + 粘滞三屏），之后才是横向明信片墙的滚动距离 */
+	height: calc(
+		4 * var(--home-blinds-stage-height) +
+		max(var(--home-blinds-scroll-distance), 3.4 * var(--home-blinds-stage-height))
+	);
+}
+
+.home-blinds-scenes__viewport {
+	position: sticky;
+	top: 0;
+	width: 100%;
+	height: var(--home-blinds-stage-height);
+	overflow: hidden;
+}
+
+.home-blinds__fixed-stage {
+	position: fixed;
+	inset: 0;
+	z-index: 1;
+	/* 刻意不写 width / height：100vw 含纵向滚动条，会比真实视口宽出一截，
+	   过渡图片的 cover 裁切与收缩几何都以此为基准，宽一点就对不上缝。
+	   inset: 0 恒等于视口，两端交接才能逐像素重合。 */
+	overflow: hidden;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+/* 第一幕的纯色底：只负责文字阶段的底色，纸面出现前淡出 */
+.home-blinds__intro-backdrop {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	background: var(--page-bg);
+	will-change: opacity;
+}
+
+/* 「以 / 及」放在图片下层：图片会自然盖住字形的一部分，不做 clip 裁切 */
+.home-blinds__also-layer {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+}
+
+/* 图片按视口 cover 尺寸铺开，展开和交接时只变换位置与比例。 */
+.home-blinds__portal-image {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	display: block;
+	/* 兜底尺寸：图片自然尺寸未就绪时控制器写不出精确宽高，先按满屏 cover 撑住
+	   （父级 portal 为 inset:0，恒等于视口），就绪后由控制器替换成
+	   「视口 cover 的渲染尺寸」 */
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+	user-select: none;
+	-webkit-user-drag: none;
+	will-change: transform;
+}
+
+/* 百叶揭示：和页面背景同色，横条从下往上错峰揭开，不做磨砂。 */
+.home-blinds__reveal-glass {
+	position: absolute;
+	inset: 0;
+	z-index: 4;
+	background: var(--page-bg);
+	visibility: hidden;
+}
+
+.home-blinds__entry-shutter {
+	position: absolute;
+	inset: 0;
+	z-index: 6;
+	background: var(--page-bg);
+	visibility: hidden;
+}
+
+.home-blinds__portal,
+.home-blinds-scenes__track {
+	position: absolute;
+	inset: 0;
+}
+
+/* 过渡层：第一幕的图片从列表缝隙里张开，最后收进首幕明信片的图框。
+   元素靠 inset:0 恒等于视口，与舞台、cover 计算共用同一几何基准
+   （100vw 含滚动条会错位）；窗口变化只用 clip-path（只触发 paint），
+   内部图片按当前窗口重新缩放（走合成），不补间 width / height。
+   终点可视区精确等于「图框 cover」，交接时不会跳变。 */
+.home-blinds__portal {
+	z-index: 1;
+	overflow: hidden;
+	background: var(--page-bg);
+	will-change: clip-path;
+}
+
+/* ============================================
+   第一幕：技术站陈述 → 技术栈列表 → 图片展开
+   正文、列表、两侧时间轴和「以及」的位移/透明度全部由控制器写入，
+   这里只定义版式、颜色与响应式尺寸
+   ============================================ */
+
+.home-blinds-intro {
+	--home-blinds-intro-row-gap: clamp(0.7rem, 1.6vh, 1.45rem);
+	--home-blinds-intro-item-size: clamp(1.9rem, min(3.6vw, 6.2vh), 3.9rem);
+	/* 技术栈缩成图片上下两条横排时的字号 */
+	--home-blinds-intro-row-size: clamp(1.05rem, 1.7vw, 1.7rem);
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	overflow: hidden;
+	color: var(--deep-text);
+	pointer-events: none;
+}
+
+/* 两侧时间轴：整列随滚动上移，每次只在左右其中一侧显示一条 */
+.home-blinds-intro__timeline {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	color: color-mix(in srgb, var(--deep-text) 80%, transparent);
+	font-family: var(--font-mono, ui-monospace, monospace);
+	letter-spacing: 0.08em;
+	line-height: 1.15;
+	text-transform: uppercase;
+	will-change: opacity;
+}
+
+.home-blinds-intro__timeline-track {
+	position: absolute;
+	inset: 0;
+	will-change: transform;
+}
+
+.home-blinds-intro__timeline-item {
+	position: absolute;
+	/* 整列从视口底部升到顶部：第一条也从底边开始走 */
+	top: calc(100% + var(--intro-slot, 0) * clamp(36rem, 100vh, 64rem));
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	max-width: 22vw;
+	font-size: clamp(0.72rem, 0.92vw, 0.95rem);
+	font-weight: 600;
+	opacity: 0;
+	will-change: opacity;
+}
+
+.home-blinds-intro__timeline-item[data-side="left"] {
+	left: clamp(1.2rem, 4vw, 3.5rem);
+	align-items: flex-start;
+	text-align: left;
+}
+
+.home-blinds-intro__timeline-item[data-side="right"] {
+	right: clamp(1.2rem, 4vw, 3.5rem);
+	align-items: flex-end;
+	text-align: right;
+}
+
+.home-blinds-intro__timeline-label,
+.home-blinds-intro__timeline-year {
+	overflow: hidden;
+	max-width: 100%;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.home-blinds-intro__timeline-year {
+	opacity: 0.68;
+	font-variant-numeric: tabular-nums;
+}
+
+/* 正文：居中且固定不动；行宽收窄，让行数与参考站点接近 */
+.home-blinds-intro__statement {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0 clamp(1.5rem, 7vw, 9rem);
+}
+
+.home-blinds-intro__paragraph {
+	width: min(56rem, 46vw);
+	margin: 0;
+	color: var(--deep-text);
+	font-family: "MiSans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
+		sans-serif;
+	font-size: clamp(1.3rem, min(2.4vw, 3.4vh), 2.6rem);
+	font-weight: 500;
+	letter-spacing: 0.015em;
+	line-height: 1.5;
+	text-align: left;
+	text-wrap: pretty;
+}
+
+.home-blinds-intro__word {
+	/* 普通词退场时会缩小，需要 inline-block 才能应用 transform */
+	display: inline-block;
+	transform-origin: 50% 50%;
+	white-space: pre-wrap;
+	will-change: opacity, transform;
+}
+
+/* 高亮词要做 FLIP 位移动画，单独恢复成 inline-block */
+.home-blinds-intro__word--key {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.22em;
+	color: var(--article-title-marker);
+	font-family: "JetBrains Mono Variable", var(--font-mono, ui-monospace), monospace;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	line-height: 1.08;
+	text-transform: uppercase;
+	vertical-align: baseline;
+	transform-origin: 50% 50%;
+	will-change: transform, opacity;
+}
+
+/* 技能图标跟随对应文字一起飞、一起缩放 */
+.home-blinds-intro__skill-icon {
+	width: 0.85em;
+	height: 0.85em;
+	padding: 0.22em;
+	box-sizing: content-box;
+	flex: none;
+	color: var(--skill-color, currentColor);
+	background: color-mix(
+		in srgb,
+		#fff calc(var(--row-capsule, 0) * 100%),
+		transparent
+	);
+	border-radius: 50%;
+}
+
+/* 技术栈列表：高亮词飞抵后换成这里，两半之间的空隙就是图片出生的地方 */
+.home-blinds-intro__list {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--home-blinds-intro-row-gap);
+	transform: translate(-50%, -50%);
+	text-align: center;
+	visibility: hidden;
+	opacity: 0;
+}
+
+.home-blinds-intro__half {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--home-blinds-intro-row-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	will-change: transform, opacity;
+}
+
+.home-blinds-intro__item {
+	position: relative;
+	z-index: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.28em;
+	color: color-mix(
+		in srgb,
+		#fff calc(var(--row-capsule, 0) * 100%),
+		var(--article-title-marker)
+	);
+	font-family: "JetBrains Mono Variable", var(--font-mono, ui-monospace), monospace;
+	font-size: var(--home-blinds-intro-item-size);
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	line-height: 1.08;
+	text-transform: uppercase;
+	white-space: nowrap;
+	transform-origin: 50% 50%;
+	will-change: transform, opacity;
+}
+
+/* 缩成横排时出现的胶囊：只在横排阶段淡入 */
+.home-blinds-intro__item::before {
+	content: "";
+	position: absolute;
+	inset: -0.3em -0.55em;
+	z-index: -1;
+	background: var(--skill-color, var(--article-title-marker));
+	border: 2px solid
+		color-mix(
+			in srgb,
+			var(--skill-color, var(--article-title-marker)) 70%,
+			#fff
+		);
+	border-radius: 999px;
+	opacity: var(--row-capsule, 0);
+	pointer-events: none;
+}
+
+/* 横排量尺：技术栈最终缩到图片上方 / 下方各一行，放不下会换行 */
+.home-blinds-intro__rows {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.home-blinds-intro__row {
+	position: absolute;
+	left: 50%;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: clamp(2.2rem, 3.4vw, 3.4rem);
+	width: min(90vw, 80rem);
+	transform: translateX(-50%);
+}
+
+.home-blinds-intro__row[data-intro-row="above"] {
+	top: calc(50% - var(--home-blinds-hero-half, 24vw) - 1.4rem);
+	transform: translate(-50%, -100%);
+}
+
+.home-blinds-intro__row[data-intro-row="below"] {
+	top: calc(50% + var(--home-blinds-hero-half, 24vw) + 1.4rem);
+}
+
+.home-blinds-intro__row-word {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.28em;
+	color: var(--article-title-marker);
+	font-family: "JetBrains Mono Variable", var(--font-mono, ui-monospace), monospace;
+	font-size: var(--home-blinds-intro-row-size);
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	line-height: 1.1;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+/* 左上角「以」、右下角「及」：字号给足，模糊入场与退场 */
+.home-blinds-intro__also {
+	position: absolute;
+	z-index: 4;
+	color: var(--deep-text);
+	font-family:
+		"JetBrains Mono Variable", "PingFang SC", "Microsoft YaHei", monospace;
+	/* 字号约为图片当前垂直高度的 1/3，随图片扩张和视口尺寸响应 */
+	font-size: clamp(
+		3rem,
+		calc(var(--home-blinds-image-height, 30vh) / 3),
+		20rem
+	);
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	line-height: 1;
+	opacity: 0;
+	filter: blur(16px);
+	white-space: nowrap;
+	will-change: opacity, filter, transform;
+}
+
+/* 贴在图片左右边缘，只露出 2/3 字形，另外 1/3 被图片盖住 */
+.home-blinds-intro__also[data-side="top-left"] {
+	top: var(--home-blinds-image-center, 50%);
+	left: calc(
+		50% - var(--home-blinds-image-half, var(--home-blinds-band-half, 28vw)) -
+		0.67em
+	);
+	transform: translateY(-50%);
+}
+
+.home-blinds-intro__also[data-side="bottom-right"] {
+	top: var(--home-blinds-image-center, 50%);
+	left: calc(
+		50% + var(--home-blinds-image-half, var(--home-blinds-band-half, 28vw)) -
+		0.33em
+	);
+	transform: translateY(-50%);
+}
+
+/* 图片附近的批注气泡：左下与右上各一条，带小尾巴，弹入时 Q 弹缩放 */
+.home-blinds-intro__aside {
+	position: absolute;
+	z-index: 5;
+	max-width: min(15rem, 24vw);
+	padding: 0.7rem 1rem;
+	color: var(--deep-text);
+	font-family: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+	font-size: clamp(0.9rem, 1.1vw, 1.1rem);
+	font-weight: 600;
+	line-height: 1.55;
+	text-align: left;
+	white-space: normal;
+	background: var(--float-panel-bg);
+	border: 1px solid color-mix(in srgb, var(--deep-text) 16%, transparent);
+	border-radius: 1.1rem;
+	box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
+	opacity: 0;
+	transform: translateY(-50%);
+	transform-origin: 0% 100%;
+	will-change: transform, opacity;
+}
+
+/* 每个气泡左侧对应一个 Q 形批注点，跟着气泡一起弹入 */
+.home-blinds-intro__aside-note {
+	position: absolute;
+	left: -2.6rem;
+	top: 50%;
+	z-index: 1;
+	display: grid;
+	place-items: center;
+	width: 2.2rem;
+	height: 2.2rem;
+	color: oklch(1 0 0);
+	font-family: "JetBrains Mono Variable", var(--font-mono, ui-monospace), monospace;
+	font-size: 0.9rem;
+	font-weight: 800;
+	line-height: 1;
+	background: var(--article-title-marker);
+	border: 2px solid var(--float-panel-bg);
+	border-radius: 50%;
+	box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+
+/* 纯圆形批注点，不再带尾巴 */
+.home-blinds-intro__aside[data-side="top-left"] .home-blinds-intro__aside-note,
+.home-blinds-intro__aside[data-side="bottom-left"] .home-blinds-intro__aside-note {
+	left: auto;
+	right: -2.6rem;
+}
+
+.home-blinds-intro__aside[data-side="top-left"] {
+	top: calc(var(--home-blinds-image-center, 50%) - 22vh);
+	left: calc(
+		50% - var(--home-blinds-image-half, var(--home-blinds-band-half, 28vw)) +
+			3vw
+	);
+}
+
+.home-blinds-intro__aside[data-side="bottom-left"] {
+	top: calc(var(--home-blinds-image-center, 50%) + 10vh);
+	left: calc(
+		50% - var(--home-blinds-image-half, var(--home-blinds-band-half, 28vw)) +
+			3vw
+	);
+}
+
+.home-blinds-intro__aside[data-side="right"] {
+	top: calc(var(--home-blinds-image-center, 50%) - 10vh);
+	right: calc(
+		50% - var(--home-blinds-image-half, var(--home-blinds-band-half, 28vw)) +
+		3vw
+	);
+}
+
+/* ---------- 背景跑马灯胶带：三条不同角度斜着横贯影像层 ----------
+   胶带沿自身轴向铺 190vw，旋转后两端都甩出视口；文字轨道由控制器用 WAAPI
+   做无缝平移，这里只管排布、边缘实线与斜纹；入退场的描线裁切也由控制器写 clip-path。
+   线色取 --deep-text 的淡色，深浅两套主题自动反转，不压页面底色遮罩 */
+
+.home-blinds-scenes__marquee {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	visibility: hidden;
+	pointer-events: none;
+	--home-blinds-marquee-line: color-mix(
+		in srgb,
+		var(--deep-text) 22%,
+		transparent
+	);
+	--home-blinds-marquee-ink: color-mix(in srgb, var(--deep-text) 30%, transparent);
+}
+
+.home-blinds-marquee {
+	position: absolute;
+	top: var(--marquee-top, 50%);
+	left: var(--marquee-center-x, 50%);
+	width: 190vw;
+	height: var(--marquee-thickness, 80px);
+	color: var(--home-blinds-marquee-ink);
+	transform: translate(-50%, -50%) rotate(var(--marquee-angle, 0deg));
+}
+
+.home-blinds-marquee__frame {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-top: 2px solid var(--home-blinds-marquee-line);
+	border-bottom: 2px solid var(--home-blinds-marquee-line);
+}
+
+/* 边缘斜纹：加粗的斜线密排成窄带叠在实线内侧，像胶带边缘的牙口。
+   纹样本身放在内层，由控制器按胶带半速平移，左右都留出一个重复周期 */
+.home-blinds-marquee__edge {
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: calc(var(--marquee-thickness, 80px) * 0.18);
+	overflow: hidden;
+	opacity: 0.85;
+	/* 斜纹的水平重复周期：18px 沿 115° 方向 → 水平方向 18 / sin(115°) ≈ 19.9px。
+	   控制器读同一个变量做无缝平移，改渐变角度时要同步改这里 */
+	--marquee-hatch-shift: 19.9px;
+}
+
+.home-blinds-marquee__edge-pattern {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	display: block;
+	width: calc(100% + var(--marquee-hatch-shift));
+	background-image: repeating-linear-gradient(
+		115deg,
+		var(--home-blinds-marquee-line) 0 5px,
+		transparent 5px 18px
+	);
+	will-change: transform;
+}
+
+.home-blinds-marquee__edge--top {
+	top: 0;
+}
+
+.home-blinds-marquee__edge--bottom {
+	bottom: 0;
+	transform: scaleY(-1);
+}
+
+/* 文字在胶带内横向循环；轨道位移由 WAAPI 写 transform，这里只管排版 */
+.home-blinds-marquee__viewport {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+
+.home-blinds-marquee__track {
+	display: flex;
+	width: max-content;
+	will-change: transform;
+}
+
+.home-blinds-marquee__seq {
+	display: flex;
+	flex: none;
+}
+
+.home-blinds-marquee__text {
+	flex: none;
+	padding-right: calc(var(--marquee-thickness, 80px) * 1.4);
+	font-size: calc(var(--marquee-thickness, 80px) * 0.44);
+	font-weight: 800;
+	line-height: var(--marquee-thickness, 80px);
+	letter-spacing: 0.12em;
+	white-space: nowrap;
+}
+
+/* ---------- 第二层留言墙：明信片身后一排气泡各自飘过，飘完一条换下一条 ----------
+   位移全程交给合成层跑 CSS 动画，JS 一帧都不参与：只在 animationiteration
+   （这一刻气泡正好在屏幕外）换文案并重掷高度/时长/字号，离屏时整体暂停。
+   --top / --duration / --scale 由控制器逐条写在气泡上 */
+
+.home-blinds-scenes__bubbles {
+	position: absolute;
+	inset: 0;
+	/* 压在明信片之下（track 是 2）：弹幕只走顶部 1/4，偶尔与卡片上沿相交时
+	   也要让卡片盖住它，不能糊在照片上 */
+	z-index: 1;
+	overflow: hidden;
+	visibility: hidden;
+	pointer-events: none;
+	/* 弹幕飘在背景拼图上，那块底子本身黑白交错，只有白字+黑晕在两边都立得住 */
+	--home-blinds-bubble-ink: oklch(1 0 0);
+	--home-blinds-bubble-shadow:
+		0 0 2px rgb(0 0 0 / 62%), 0 1px 3px rgb(0 0 0 / 58%),
+		0 2px 8px rgb(0 0 0 / 32%);
+}
+
+/* 外层只管位移：横向漂移的 transform 归它，落位高度、时长与远近透明度由控制器写在变量上 */
+.home-blinds-bubble {
+	position: absolute;
+	top: var(--home-blinds-bubble-top, 50%);
+	left: 0;
+	max-width: 20rem;
+	/* 字数越多字越小越透，模拟弹幕的远近纵深；内层入场补间不碰这里 */
+	opacity: var(--home-blinds-bubble-opacity, 1);
+	will-change: transform;
+	animation: home-blinds-bubble-drift var(--home-blinds-bubble-duration, 32s) linear
+		infinite;
+}
+
+/* 候选少于槽位时保留动画时钟，内容补入后下一轮即可重新启用空槽 */
+.home-blinds-bubble.is-empty {
+	visibility: hidden;
+}
+
+/* 外层循环漂移，内层错峰滑入。 */
+.home-blinds-bubble__body {
+	display: block;
+	transform: translateY(calc((1 - var(--bubble-reveal, 0)) * 0.85em));
+	opacity: var(--bubble-reveal, 0);
+	color: var(--home-blinds-bubble-ink);
+	font-size: calc(0.86rem * var(--home-blinds-bubble-scale, 1));
+	font-weight: 600;
+	line-height: 1.45;
+	text-shadow: var(--home-blinds-bubble-shadow);
+}
+
+/* 最多两行，超出在第二行末尾截断加省略号。
+   宽度由外层气泡的 max-width 兜住，所以长文会先折行、到两行才省略 */
+.home-blinds-bubble__text {
+	display: -webkit-box;
+	max-width: 100%;
+	overflow: hidden;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow-wrap: break-word;
+	white-space: normal;
+}
+
+.home-blinds-scenes__bubbles.is-paused .home-blinds-bubble {
+	animation-play-state: paused;
+}
+
+@keyframes home-blinds-bubble-drift {
+	from {
+		transform: translate3d(100vw, 0, 0);
+	}
+	to {
+		/* 100% 是气泡自身宽度：终点右缘正好贴在容器左缘，整颗藏在左侧之外 */
+		transform: translate3d(-100%, 0, 0);
+	}
+}
+
+.home-blinds-scenes__track {
+	z-index: 2;
+	pointer-events: none;
+	/* 视口两侧微渐隐：只在最边缘 6% 内淡出（smootherstep 采样），
+	   卡片几乎全程保持实色，不会提前大片发虚 */
+	mask-image: linear-gradient(
+		90deg,
+		rgba(0, 0, 0, 0) 0%,
+		rgba(0, 0, 0, 0.34) 1.5%,
+		rgba(0, 0, 0, 0.75) 3.2%,
+		#000 6%,
+		#000 94%,
+		rgba(0, 0, 0, 0.75) 96.8%,
+		rgba(0, 0, 0, 0.34) 98.5%,
+		rgba(0, 0, 0, 0) 100%
+	);
+}
+
+/* ============================================
+   单幕结构：双吊线与木夹 / 明信片卡（4:3 图框 + 底部介绍）/ 底部图片列表
+   所有明信片共用同一垂直基线；
+   标题与完整日期放在卡片底栏
+   ============================================ */
+
+/* 几何量定义在整层根节点上：各幕卡片共用同一套尺寸。
+   过渡层的收缩终点量的是卡内 4:3 图框（[data-scene-frame]），不是整张明信片 */
+.home-blinds-scenes {
+	/* 纸面不再描边，边缘靠投影交代，所以这里只留几何占位 */
+	--home-blinds-scene-edge: 0px;
+	/* 明信片四周的厚纸边 */
+	--home-blinds-scene-pad: clamp(1rem, 1.9vw, 1.6rem);
+	/* 底栏预留高度：按「标题 + 完整日期」两行与说明两行的实际占高给，
+	   多留一行就是一屏里那条空带，所以贴着内容给 */
+	--home-blinds-scene-band-height: clamp(2.9rem, 5vh, 3.6rem);
+	/* 卡片整体放大一档：明信片是首页主角，之前偏小 */
+	--home-blinds-scene-photo-width: min(
+		46vw,
+		52rem,
+		calc(
+			(
+				62vh - var(--home-blinds-scene-pad) * 2 -
+					var(--home-blinds-scene-band-height)
+			) * 4 / 3
+		)
+	);
+	--home-blinds-scene-photo-height: calc(
+		var(--home-blinds-scene-photo-width) * 3 / 4
+	);
+	--home-blinds-scene-width: calc(
+		var(--home-blinds-scene-photo-width) + var(--home-blinds-scene-pad) * 2 +
+			var(--home-blinds-scene-edge) * 2
+	);
+	--home-blinds-scene-height: calc(
+		var(--home-blinds-scene-photo-height) + var(--home-blinds-scene-pad) * 2 +
+			var(--home-blinds-scene-band-height) + var(--home-blinds-scene-edge) * 2
+	);
+	/* 纸面与墨色默认不随主题翻转：明信片在浅色底上就是一张米白纸。
+	   暗色主题单独压一档深色纸（见下方 :root.dark 覆盖），否则整块米白
+	   在近黑背景上是一块刺眼的亮斑 */
+	--home-blinds-postcard-paper: #f9f3e4;
+	--home-blinds-postcard-ink: #4c4536;
+	--home-blinds-postcard-wood: oklch(
+		from var(--home-blinds-postcard-ink) calc(l + 0.16) 0 h
+	);
+	--home-blinds-postcard-highlight: oklch(
+		from var(--home-blinds-postcard-paper) l 0 h
+	);
+	--home-blinds-scene-clip-height: clamp(3.4rem, 5.7vw, 5rem);
+	--home-blinds-scene-string-length: calc(
+		(var(--home-blinds-stage-height) - var(--home-blinds-scene-height)) / 2 +
+		max(8rem, 25vh)
+	);
+}
+
+/* 暗色下的深色相纸：纸面走暖灰阶、墨色反相成浅米，投影加深一档补回纸厚。
+   木夹与描边都从这两支派生，改这里即可整体跟着变 */
+:root.dark .home-blinds-scenes {
+	--home-blinds-postcard-paper: #302c26;
+	--home-blinds-postcard-ink: #ded3bd;
+	/* 木夹别跟着浅墨冲到纯白，压回中间调；高光也比纸面亮一档才看得见 */
+	--home-blinds-postcard-wood: oklch(
+		from var(--home-blinds-postcard-ink) 0.62 0.02 h
+	);
+	--home-blinds-postcard-highlight: oklch(
+		from var(--home-blinds-postcard-paper) calc(l + 0.3) 0 h
+	);
+}
+
+.home-blinds-scene {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: var(--home-blinds-scene-width);
+	height: var(--home-blinds-scene-height);
+	color: var(--deep-text);
+	opacity: 0;
+	visibility: hidden;
+	will-change: transform, opacity;
+}
+
+/* 左右挂点各带一根直线和一只木夹，线端藏在木夹后。 */
+.home-blinds-scene__hanger {
+	--home-blinds-clip-tilt: -8deg;
+	position: absolute;
+	top: 0;
+	left: 20%;
+	width: 0;
+	height: 0;
+}
+
+.home-blinds-scene__hanger--right {
+	--home-blinds-clip-tilt: 8deg;
+	left: 80%;
+}
+
+.home-blinds-scene__string {
+	position: absolute;
+	top: calc(-1 * var(--home-blinds-scene-string-length));
+	left: 0;
+	z-index: 0;
+	width: 2px;
+	height: var(--home-blinds-scene-string-length);
+	margin-left: -1px;
+	background: color-mix(in srgb, var(--deep-text) 44%, transparent);
+	opacity: var(--scene-hanger-reveal, 0);
+}
+
+.home-blinds-scene__swing {
+	--scene-paper-reveal: 1;
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	/* 在视口外的两根线之间设摆轴，让木夹、直线与卡身一起转动。 */
+	transform-origin: 50% calc(-1 * var(--home-blinds-scene-string-length));
+	will-change: transform;
+}
+
+/* 明信片纸面：厚纸边 + 底部介绍区 */
+.home-blinds-scene__card {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	padding: var(--home-blinds-scene-pad);
+	/* 底边不另外留白：整条底部纸面交给底栏，文字在其中垂直居中，
+	   于是「照片→文字」与「文字→卡边」两段间距天然等宽 */
+	padding-bottom: 0;
+	/* 为纸面边框预留空间，保持收缩照片和图框的定位一致。 */
+	border: var(--home-blinds-scene-edge) solid transparent;
+}
+
+/* 纸面不描边：厚纸的边界交给两层投影——近处一圈窄影压出纸厚，
+   远处一层大范围柔影把卡片从背景上托起来 */
+.home-blinds-scene__paper {
+	position: absolute;
+	inset: calc(-1 * var(--home-blinds-scene-edge));
+	z-index: 0;
+	background: var(--home-blinds-postcard-paper);
+	box-shadow:
+		0 0.15rem 0.5rem rgb(0 0 0 / calc(0.2 * var(--scene-paper-reveal))),
+		0 1.6rem 3.4rem rgb(0 0 0 / calc(0.34 * var(--scene-paper-reveal))),
+		0 2.6rem 5.4rem rgb(0 0 0 / calc(0.18 * var(--scene-paper-reveal)));
+}
+
+.home-blinds-scene--composite .home-blinds-scene__paper {
+	--paper-remaining: calc(1 - var(--scene-paper-reveal));
+	--paper-inset: calc(
+		(var(--home-blinds-scene-pad) + var(--home-blinds-scene-edge)) *
+			var(--paper-remaining) -
+		var(--home-blinds-scene-edge)
+	);
+	inset:
+		var(--paper-inset)
+		var(--paper-inset)
+		calc(
+			var(--paper-inset) +
+			var(--home-blinds-scene-band-height) * var(--paper-remaining)
+		)
+		var(--paper-inset);
+}
+
+/* 照片不单独描边，边框由明信片纸面承担 */
+.home-blinds-scene__frame {
+	position: relative;
+	z-index: 1;
+	flex: none;
+	width: 100%;
+	height: var(--home-blinds-scene-photo-height);
+	overflow: hidden;
+	background: var(--page-bg);
+}
+
+.home-blinds-scene__image {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+
+/* 两片木臂分别处在纸面前后；侧面的咬口凹槽与银灰弹簧保留参考木夹的结构。
+   夹口伸过纸边，轻压照片上沿；用静态错位阴影表现接触，不使用模糊滤镜。 */
+.home-blinds-scene__clip {
+	position: absolute;
+	top: calc(var(--home-blinds-scene-clip-height) * -0.52);
+	left: 0;
+	width: calc(var(--home-blinds-scene-clip-height) * 84 / 182);
+	height: var(--home-blinds-scene-clip-height);
+	overflow: visible;
+	color: oklch(from var(--home-blinds-postcard-ink) l 0 h);
+	opacity: var(--scene-hanger-reveal, 0);
+	transform: translateX(-50%) rotate(var(--home-blinds-clip-tilt));
+	transform-origin: 50% 52%;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* 前后木臂一起镜像，夹口与弹簧才能相对卡片中线左右对称。 */
+.home-blinds-scene__hanger--right .home-blinds-scene__clip {
+	transform: translateX(-50%) rotate(var(--home-blinds-clip-tilt)) scaleX(-1);
+}
+
+.home-blinds-scene__clip--back {
+	z-index: 0;
+}
+
+.home-blinds-scene__clip--front {
+	z-index: 2;
+}
+
+.home-blinds-scene__clip-shadow {
+	fill: currentColor;
+	opacity: 0.2;
+}
+
+.home-blinds-scene__clip-back,
+.home-blinds-scene__clip-wood {
+	stroke: currentColor;
+	stroke-width: 1.4;
+}
+
+.home-blinds-scene__clip-back {
+	fill: color-mix(
+		in srgb,
+		var(--home-blinds-postcard-wood) 75%,
+		currentColor
+	);
+}
+
+.home-blinds-scene__clip-wood {
+	fill: var(--home-blinds-postcard-wood);
+}
+
+.home-blinds-scene__clip-bevel {
+	fill: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.home-blinds-scene__clip-highlight {
+	stroke: color-mix(in srgb, var(--home-blinds-postcard-highlight) 45%, transparent);
+	stroke-width: 1.2;
+}
+
+.home-blinds-scene__clip-grain {
+	stroke: color-mix(in srgb, currentColor 32%, transparent);
+	stroke-width: 1;
+}
+
+.home-blinds-scene__clip-wire-shadow,
+.home-blinds-scene__clip-coil-base {
+	stroke: currentColor;
+	stroke-width: 4.5;
+}
+
+.home-blinds-scene__clip-wire,
+.home-blinds-scene__clip-coil {
+	stroke: color-mix(in srgb, var(--home-blinds-postcard-highlight) 78%, currentColor);
+	stroke-width: 2.5;
+}
+
+.home-blinds-scene__clip-coil-base {
+	fill: currentColor;
+}
+
+/* ============================================
+   明信片底部介绍区：左列中文标题 + 数字日期，竖杠分隔，右栏说明最多两行。
+   扁平排版，不再垫手绘涂鸦；垂直间距按单行高度收紧
+   ============================================ */
+
+.home-blinds-scene__band {
+	position: relative;
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: clamp(0.6rem, 1.2vw, 0.95rem);
+	min-height: 0;
+	margin-top: 0;
+	overflow: hidden;
+}
+
+/* 左列：标题压完整日期，两行之间不留额外空隙 */
+.home-blinds-scene__band-id {
+	flex: 0 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0.14rem;
+}
+
+.home-blinds-scene__band-title {
+	margin: 0;
+	color: var(--home-blinds-postcard-ink);
+	font-size: clamp(0.92rem, 1.25vw, 1.18rem);
+	font-weight: 800;
+	letter-spacing: 0.1em;
+	line-height: 1.15;
+	white-space: nowrap;
+}
+
+.home-blinds-scene__band-date {
+	margin: 0;
+	color: color-mix(in srgb, var(--home-blinds-postcard-ink) 58%, transparent);
+	font-size: clamp(0.6rem, 0.78vw, 0.72rem);
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* 分隔竖杠：随左右两列中较高的一根拉满，不额外占宽 */
+.home-blinds-scene__band-divider {
+	flex: 0 0 1px;
+	align-self: stretch;
+	background: color-mix(in srgb, var(--home-blinds-postcard-ink) 22%, transparent);
+	transform-origin: 50% 0;
+}
+
+/* 右栏说明：固定两行，超出以省略号截断 */
+.home-blinds-scene__band-note {
+	margin: 0;
+	flex: 1 1 auto;
+	min-width: 0;
+	color: color-mix(in srgb, var(--home-blinds-postcard-ink) 86%, transparent);
+	font-size: clamp(0.7rem, 0.88vw, 0.84rem);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	line-height: 1.5;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	text-overflow: ellipsis;
+	overflow: hidden;
+}
+
+/* ---------- 底部图片列表：底边贴层底，每张独立位移 ---------- */
+
+.home-blinds-scenes__stands {
+	--home-blinds-stand-height: min(24vh, 15rem);
+	--home-blinds-stand-width: min(24vw, 13rem);
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 5;
+	height: var(--home-blinds-stand-height);
+	overflow: hidden;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.home-blinds-scenes__stands-track {
+	position: absolute;
+	inset: 0;
+}
+
+.home-blinds-scenes__stand {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: max-content;
+	pointer-events: auto;
+	touch-action: pan-y;
+	cursor: grab;
+	user-select: none;
+	will-change: transform;
+}
+
+.home-blinds-scenes__stand.is-dragging {
+	cursor: grabbing;
+}
+
+/* 同时限制单张宽高；内层以底边为铰链立起，不占用外层横移的 transform。 */
+.home-blinds-scenes__stand-image {
+	display: block;
+	width: auto;
+	height: auto;
+	max-width: var(--home-blinds-stand-width);
+	max-height: var(--home-blinds-stand-height);
+	object-fit: contain;
+	object-position: center bottom;
+	transform-origin: 50% 100%;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+
+@supports (height: 100dvh) {
+	.home-blinds-scenes {
+		--home-blinds-stage-height: 100dvh;
+	}
+
+	.home-blinds-scenes__stands {
+		--home-blinds-stand-height: min(24dvh, 15rem);
+	}
+}
+
+@media (max-width: 768px), (prefers-reduced-motion: reduce) {
+	.home-blinds {
+		display: none;
+	}
+}

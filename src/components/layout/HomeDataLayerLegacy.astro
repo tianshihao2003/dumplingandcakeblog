@@ -1,0 +1,475 @@
+---
+import Icon from "@components/common/Icon.astro";
+import DataMetricCard from "@components/features/DataMetricCard.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { siteConfig } from "@/config";
+import { mobileHomeConfig as homeConfig } from "@/config/mobileHomeConfig";
+import { getCategoryFromId } from "@/utils/category-tree";
+import {
+	getCategoryList,
+	getSortedPosts,
+	getTagList,
+} from "@/utils/content-utils";
+import { formatDateI18n } from "@/utils/date-utils";
+import { countReadableCharacters } from "@/utils/home-data-layer.js";
+import { getGuidePostSets } from "@/utils/home-guide-grid.js";
+import { getPostUrlBySlug, getTagUrl, url } from "@/utils/url-utils";
+
+const posts = await getSortedPosts();
+const categories = await getCategoryList();
+const tags = await getTagList();
+const totalWords = posts.reduce(
+	(sum, post) => sum + countReadableCharacters(post.body || ""),
+	0,
+);
+const { pinned: pinnedPosts, recent: recentPosts } = getGuidePostSets(posts, 4);
+const rotationPosts = pinnedPosts;
+const articlePills = [
+	{ label: "文章", value: posts.length, tone: "light" as const },
+	{ label: "分类", value: categories.length, tone: "solid" as const },
+	{ label: "标签", value: tags.length, tone: "solid" as const },
+	{ label: "字数", value: totalWords.toLocaleString(), tone: "light" as const },
+];
+const visitPills = [
+	{ label: "UV", value: "--", tone: "light" as const },
+	{ label: "PV", value: "--", tone: "dark" as const },
+	{
+		label: i18n(I18nKey.siteStatsSource),
+		value: "Umami",
+		tone: "outline" as const,
+	},
+];
+const primaryContactNames = new Set(["qq", "github", "rss"]);
+const contactItems = homeConfig.links.map((link) => ({
+	name: link.name,
+	icon: link.icon,
+	href: link.url,
+}));
+const primaryContactItems = contactItems.filter((link) =>
+	primaryContactNames.has(link.name.toLowerCase()),
+);
+const umamiBase =
+	(import.meta.env.PUBLIC_UMAMI_BASE as string) ||
+	siteConfig.analytics?.umamiAnalytics?.scriptUrl?.replace(
+		/\/script\.js$/,
+		"",
+	) ||
+	"https://umami.tsh520.cn";
+const umamiWebsiteId = siteConfig.analytics?.umamiAnalytics?.websiteId || "";
+const umamiShareId =
+	siteConfig.analytics?.umamiAnalytics?.shareId || "axPq9bMWEDi1N6am";
+const fallbackStatsApiUrl = url("/api/home-stats.json");
+---
+
+<section
+	class="home-data-layer"
+	aria-labelledby="home-data-layer-title"
+	id="home-data-layer-legacy"
+	data-umami-base={umamiBase}
+	data-umami-website-id={umamiWebsiteId}
+	data-umami-share-id={umamiShareId}
+	data-stats-fallback-url={fallbackStatsApiUrl}
+	data-stats-api-url={fallbackStatsApiUrl}
+>
+	<div class="home-data-layer__inner">
+		<div class="home-data-layer__heading">
+			<p class="home-data-layer__kicker">CONTEXT</p>
+			<h2 class="home-data-layer__title-main" id="home-data-layer-title">站点数据</h2>
+			<h2 class="home-data-layer__title-matrix">地图指南</h2>
+		</div>
+
+		<div class="home-data-layer__top-grid">
+			<DataMetricCard title="站点访问" eyebrow="VISITS" detail="访客与浏览统计载入中" icon="material-symbols:visibility-outline-rounded" hoverTitle="访问轨迹" hoverCode="01" variant="square" pills={visitPills} statKind="visits" visualImage={homeConfig.dataLayer.visitImage} />
+			<DataMetricCard title="文章档案" eyebrow="ARCHIVE" detail={`${posts.length} 篇文章 / ${categories.length} 个分类 / ${tags.length} 个标签`} icon="material-symbols:article-outline" hoverTitle="内容索引" hoverCode="02" variant="wide" pills={articlePills} statKind="articles" visualImage={homeConfig.dataLayer.archiveImage} />
+		</div>
+
+		<div class="home-guide-grid">
+			<section class="guide-card guide-card--article guide-card--pinned" aria-labelledby="guide-pinned-title" data-guide-rotator data-guide-axis="vertical">
+				<div class="guide-card__article-heading">
+					<h3 id="guide-pinned-title">置顶文章</h3>
+				</div>
+				<div class="guide-rotator__slides">
+					{rotationPosts.length > 0 ? rotationPosts.map((post, index) => (
+						<article class="guide-rotator__slide" data-guide-slide data-guide-url={getPostUrlBySlug(post.id)} hidden={index !== 0} aria-hidden={index !== 0 ? "true" : undefined}>
+							<span class="guide-rotator__meta">{getCategoryFromId(post.id) || "未分类"} / {formatDateI18n(post.data.published)}</span>
+							<div class="guide-rotator__title-row">
+								<a class="guide-rotator__article-link" href={getPostUrlBySlug(post.id)}><strong>{post.data.title}</strong></a>
+								<button class="guide-card__article-action" type="button" data-guide-next aria-label="切换下一篇置顶文章" title="切换下一篇置顶文章"><Icon name="material-symbols:arrow-forward-rounded" is:inline /></button>
+							</div>
+							<span>{post.data.description || "打开这篇文章继续阅读。"}</span>
+						</article>
+					)) : <p class="guide-card__detail">暂无置顶内容</p>}
+				</div>
+				{rotationPosts.length > 0 && (
+					<div class="guide-rotator__dots" aria-label="切换置顶文章">
+						{rotationPosts.map((post, index) => <button type="button" data-guide-dot aria-label={`查看置顶文章：${post.data.title}`} aria-current={index === 0 ? "true" : undefined}></button>)}
+					</div>
+				)}
+			</section>
+
+			<section class="guide-card guide-card--article guide-card--latest" aria-labelledby="guide-latest-title" data-guide-rotator data-guide-axis="horizontal">
+				<div class="guide-card__article-heading">
+					<h3 id="guide-latest-title">最新更新</h3>
+				</div>
+				<div class="guide-rotator__slides">
+					{recentPosts.length > 0 ? recentPosts.map((post, index) => (
+						<article class="guide-rotator__slide" data-guide-slide data-guide-url={getPostUrlBySlug(post.id)} hidden={index !== 0} aria-hidden={index !== 0 ? "true" : undefined}>
+							<span class="guide-rotator__meta">{getCategoryFromId(post.id) || "未分类"} / {formatDateI18n(post.data.published)}</span>
+							<div class="guide-rotator__title-row">
+								<a class="guide-rotator__article-link" href={getPostUrlBySlug(post.id)}><strong>{post.data.title}</strong></a>
+								<a class="guide-card__article-action" href={getPostUrlBySlug(post.id)} aria-label={`打开文章：${post.data.title}`} title="打开当前文章"><Icon name="material-symbols:arrow-forward-rounded" is:inline /></a>
+							</div>
+						</article>
+					)) : <p class="guide-card__detail">暂无文章内容</p>}
+				</div>
+				{recentPosts.length > 0 && (
+					<div class="guide-rotator__dots" aria-label="切换最新文章">
+						{recentPosts.map((post, index) => <button type="button" data-guide-dot aria-label={`查看最新文章：${post.data.title}`} aria-current={index === 0 ? "true" : undefined}></button>)}
+					</div>
+				)}
+			</section>
+
+			<section class="guide-card guide-card--index guide-card--categories" aria-labelledby="guide-categories-title">
+				<p class="guide-card__eyebrow">CATEGORIES</p>
+				<h3 id="guide-categories-title">分类索引</h3>
+				<div class="guide-link-list">
+					{categories.slice(0, 3).map((category) => <a href={category.url}><span>{category.name}</span><strong>{category.count}</strong></a>)}
+					<a href={url("/categories/")}><span>查看全部</span><strong>{categories.length} 个分类</strong></a>
+				</div>
+			</section>
+
+			<section class="guide-card guide-card--index guide-card--tags" aria-labelledby="guide-tags-title">
+				<p class="guide-card__eyebrow">TAGS</p>
+				<h3 id="guide-tags-title">标签索引</h3>
+				<div class="guide-tag-list">
+					{tags.slice(0, 5).map((tag) => <a href={getTagUrl(tag.name)}>#{tag.name}<span>{tag.count}</span></a>)}
+					<a class="guide-tag-list__all" href={url("/archive/")}>浏览全部标签 <Icon name="material-symbols:arrow-outward-rounded" is:inline /></a>
+				</div>
+			</section>
+
+			<section class="guide-card guide-card--contact" aria-labelledby="guide-contact-title" data-guide-contact tabindex="0">
+				<div class="guide-card__visual" aria-hidden="true">
+					<img src={homeConfig.dataLayer.contactImage} alt="" loading="lazy" decoding="async" />
+				</div>
+				<p class="guide-card__eyebrow">SUBSCRIBE</p>
+				<h3 id="guide-contact-title">订阅与联系</h3>
+				<div class="guide-contact__primary" aria-label="常用联系方式">
+					{primaryContactItems.map((link) => <a href={link.href} aria-label={link.name} title={link.name}><Icon name={link.icon} is:inline /></a>)}
+					<button class="guide-contact__toggle" type="button" aria-expanded="false" aria-label="展开全部联系方式"><Icon name="material-symbols:add-rounded" is:inline /></button>
+				</div>
+				<div class="guide-contact__all" aria-label="全部联系方式">
+					{contactItems.map((link) => <a href={link.href} aria-label={link.name} title={link.name}><Icon name={link.icon} is:inline /><span>{link.name}</span></a>)}
+				</div>
+			</section>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { gsap } from "gsap";
+	import { formatCompactNumber } from "@/utils/home-data-layer.js";
+
+	// 入场动画已于 2026-10-20 移除（站长要求「直接摆上去」）：
+	// 原先这里用 gsap 把「地图指南」标题做 clip-path 擦出、把 7 张卡片从舞台中心
+	// 收拢再散开（initGuideOpening + data-guide-opening 状态机），现在内容静态呈现，
+	// 首屏即为最终布局。别再恢复，需要动画请先问站长。
+
+	type Cleanup = () => void;
+	let cleanups: Cleanup[] = [];
+
+	function cleanupHomeDataLayer() {
+		cleanups.forEach((cleanup) => cleanup());
+		cleanups = [];
+	}
+
+function renderVisitStats(
+	detail: HTMLElement | null,
+	valueNodes: NodeListOf<HTMLElement>,
+	data: { uv?: number; visitors?: number; pv?: number; pageviews?: number },
+) {
+	const uvRaw = data.uv ?? data.visitors ?? 0;
+	const pvRaw = data.pv ?? data.pageviews ?? 0;
+	const uvCompact = formatCompactNumber(uvRaw);
+	const pvCompact = formatCompactNumber(pvRaw);
+	if (detail) detail.textContent = `访客 ${uvCompact} / 浏览 ${pvCompact}`;
+	valueNodes.forEach((node) => {
+		const isUv = node.dataset.statValue === "UV";
+		const isPv = node.dataset.statValue === "PV";
+		if (!isUv && !isPv) return;
+		const value = isUv ? uvRaw : pvRaw;
+		const compact = formatCompactNumber(value);
+		node.dataset.compactValue = compact;
+		node.dataset.fullValue = Number(value).toLocaleString();
+		node.textContent = compact;
+	});
+}
+
+async function fetchUmamiViaShare(
+	umamiBase: string,
+	websiteId: string,
+	shareId: string,
+): Promise<{ visitors: number; pageviews: number } | null> {
+	const normalizedBase = umamiBase.replace(/\/+$/, "");
+	const shareRes = await fetch(`${normalizedBase}/api/share/${shareId}`, {
+		headers: { Accept: "application/json" },
+	});
+	if (!shareRes.ok) return null;
+	const shareData = (await shareRes.json()) as { token?: string };
+	const shareToken = shareData.token;
+	if (!shareToken) return null;
+	const statsRes = await fetch(
+		`${normalizedBase}/api/websites/${websiteId}/stats?startAt=0&endAt=${Date.now()}`,
+		{
+			headers: {
+				Accept: "application/json",
+				"x-umami-share-token": shareToken,
+				"x-umami-share-context": JSON.stringify({ websiteId }),
+			},
+		},
+	);
+	if (!statsRes.ok) return null;
+	const stats = (await statsRes.json()) as {
+		visitors?: number;
+		pageviews?: number;
+		uv?: number;
+		pv?: number;
+	};
+	return {
+		visitors: Number(stats.visitors ?? stats.uv ?? 0),
+		pageviews: Number(stats.pageviews ?? stats.pv ?? 0),
+	};
+}
+
+function initVisitStats(layer: HTMLElement) {
+	const umamiBase = (layer.dataset.umamiBase || "").trim();
+	const websiteId = (layer.dataset.umamiWebsiteId || "").trim();
+	const shareId = (layer.dataset.umamiShareId || "").trim();
+	const fallbackUrl = (layer.dataset.statsFallbackUrl || layer.dataset.statsApiUrl || "").trim();
+	const detail = layer.querySelector<HTMLElement>(".data-card[data-stat-kind='visits'] .data-card__detail");
+	const valueNodes = layer.querySelectorAll<HTMLElement>("[data-stat-value]");
+
+	if (umamiBase && websiteId && shareId) {
+		fetchUmamiViaShare(umamiBase, websiteId, shareId)
+			.then((stats) => {
+				if (!stats) throw new Error("Share stats unavailable");
+				renderVisitStats(detail, valueNodes, stats);
+			})
+			.catch(() => {
+				if (!fallbackUrl) {
+					if (detail) detail.textContent = "访客 -- / 浏览 --";
+					return;
+				}
+				fetch(fallbackUrl)
+					.then((response) => {
+						if (!response.ok) throw new Error("Fallback failed");
+						return response.json();
+					})
+					.then((data: { uv?: number; visitors?: number; pv?: number; pageviews?: number }) => {
+						renderVisitStats(detail, valueNodes, data);
+					})
+					.catch(() => {
+						if (detail) detail.textContent = "访客 -- / 浏览 --";
+					});
+			});
+		return;
+	}
+
+	if (!fallbackUrl) return;
+	fetch(fallbackUrl)
+		.then((response) => {
+			if (!response.ok) throw new Error("Failed to load Umami stats");
+			return response.json();
+		})
+		.then((data: { uv?: number; visitors?: number; pv?: number; pageviews?: number }) => {
+			renderVisitStats(detail, valueNodes, data);
+		})
+		.catch(() => {
+			if (detail) detail.textContent = "访客 -- / 浏览 --";
+		});
+}
+
+	function initMetricCards(layer: HTMLElement) {
+		if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const cards = Array.from(layer.querySelectorAll<HTMLElement>("[data-card-interactive]"));
+		cards.forEach((card) => {
+			const hover = card.querySelector<HTMLElement>(".data-card__hover");
+			const orb = card.querySelector<HTMLElement>(".data-card__hover-orb");
+			const header = card.querySelector<HTMLElement>(".data-card__hover-header");
+			const title = card.querySelector<HTMLElement>(".data-card__hover-title");
+			const pills = Array.from(card.querySelectorAll<HTMLElement>(".data-card__hover-pill"));
+			if (!hover || !orb || !header || !title || pills.length === 0) return;
+			const visitValues = card.dataset.statKind === "visits" ? Array.from(card.querySelectorAll<HTMLElement>("[data-stat-value]")) : [];
+			const timeline = gsap.timeline({ paused: true, defaults: { ease: "power3.out" }, onReverseComplete: () => visitValues.forEach((node) => { if (node.dataset.compactValue) node.textContent = node.dataset.compactValue; }) });
+			timeline.set(hover, { autoAlpha: 1 }).fromTo(orb, { xPercent: -50, yPercent: -50, scale: 0.18 }, { xPercent: -50, yPercent: -50, scale: 1, duration: 0.58, ease: "expo.out" }, 0).fromTo([header, title], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.28, stagger: 0.05 }, 0.38).fromTo(pills, { autoAlpha: 0, y: -44, scale: 0.82 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.44, stagger: 0.08, ease: "back.out(1.7)" }, 0.5);
+			const enter = () => { timeline.play(); visitValues.forEach((node) => { if (node.dataset.fullValue) node.textContent = node.dataset.fullValue; }); };
+			const leave = () => timeline.reverse();
+			card.addEventListener("pointerenter", enter);
+			card.addEventListener("pointerleave", leave);
+			cleanups.push(() => { card.removeEventListener("pointerenter", enter); card.removeEventListener("pointerleave", leave); timeline.kill(); });
+		});
+	}
+
+	function initGuideRotators(layer: HTMLElement) {
+		const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const rotators = Array.from(layer.querySelectorAll<HTMLElement>("[data-guide-rotator]"));
+		rotators.forEach((rotator) => {
+			const slides = Array.from(rotator.querySelectorAll<HTMLElement>("[data-guide-slide]"));
+			const dots = Array.from(rotator.querySelectorAll<HTMLButtonElement>("[data-guide-dot]"));
+			if (slides.length === 0) return;
+			let activeIndex = 0;
+			let intervalId: number | undefined;
+			let transitionId = 0;
+			const axis = rotator.dataset.guideAxis === "vertical" ? "vertical" : "horizontal";
+			const nextButtons = Array.from(rotator.querySelectorAll<HTMLButtonElement>("[data-guide-next]"));
+
+			const setActive = (nextIndex: number) => {
+				const resolvedIndex = (nextIndex + slides.length) % slides.length;
+				if (resolvedIndex === activeIndex) {
+					rotator.animate([{ transform: "translateY(0)" }, { transform: "translateY(-0.2rem)" }, { transform: "translateY(0)" }], { duration: 240, easing: "ease-out" });
+					return;
+				}
+				const currentSlide = slides[activeIndex];
+				const nextSlide = slides[resolvedIndex];
+				if (!currentSlide || !nextSlide) return;
+				const currentTransition = ++transitionId;
+				currentSlide.getAnimations().forEach((animation) => animation.cancel());
+				nextSlide.getAnimations().forEach((animation) => animation.cancel());
+				activeIndex = resolvedIndex;
+				nextSlide.hidden = false;
+				nextSlide.setAttribute("aria-hidden", "false");
+				dots.forEach((dot, index) => dot.setAttribute("aria-current", String(index === activeIndex)));
+
+				if (reduceMotion) {
+					currentSlide.hidden = true;
+					currentSlide.setAttribute("aria-hidden", "true");
+					return;
+				}
+
+				const vertical = axis === "vertical";
+				const incoming = vertical
+					? [{ transform: "translateY(110%)" }, { transform: "translateY(0)" }]
+					: [{ transform: "translateX(110%)" }, { transform: "translateX(0)" }];
+				const outgoing = vertical
+					? [{ transform: "translateY(0)" }, { transform: "translateY(-110%)" }]
+					: [{ transform: "translateX(0)" }, { transform: "translateX(-110%)" }];
+				const options: KeyframeAnimationOptions = { duration: 520, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "both" };
+				const outgoingAnimation = currentSlide.animate(outgoing, options);
+				nextSlide.animate(incoming, options);
+				outgoingAnimation.finished.catch(() => undefined).then(() => {
+					if (currentTransition !== transitionId) return;
+					currentSlide.hidden = true;
+					currentSlide.setAttribute("aria-hidden", "true");
+					currentSlide.style.transform = "";
+					nextSlide.style.transform = "";
+				});
+			};
+			const stop = () => {
+				if (intervalId !== undefined) window.clearInterval(intervalId);
+				intervalId = undefined;
+			};
+			const start = () => {
+				if (reduceMotion || slides.length < 2 || intervalId !== undefined) return;
+				intervalId = window.setInterval(() => setActive(activeIndex + 1), 5000);
+			};
+			const pause = () => stop();
+			const resume = () => start();
+			const focusOut = (event: FocusEvent) => {
+				if (!rotator.contains(event.relatedTarget as Node | null)) start();
+			};
+
+			rotator.addEventListener("pointerenter", pause);
+			rotator.addEventListener("pointerleave", resume);
+			rotator.addEventListener("focusin", pause);
+			rotator.addEventListener("focusout", focusOut);
+			const dotHandlers = dots.map((dot, index) => {
+				const handler = () => setActive(index);
+				dot.addEventListener("click", handler);
+				return [dot, handler] as const;
+			});
+			const nextHandler = () => setActive(activeIndex + 1);
+			nextButtons.forEach((button) => button.addEventListener("click", nextHandler));
+			start();
+			cleanups.push(() => {
+				stop();
+				rotator.removeEventListener("pointerenter", pause);
+				rotator.removeEventListener("pointerleave", resume);
+				rotator.removeEventListener("focusin", pause);
+				rotator.removeEventListener("focusout", focusOut);
+				dotHandlers.forEach(([dot, handler]) => dot.removeEventListener("click", handler));
+				nextButtons.forEach((button) => button.removeEventListener("click", nextHandler));
+			});
+		});
+	}
+
+	function initGuideContact(layer: HTMLElement) {
+		const contact = layer.querySelector<HTMLElement>("[data-guide-contact]");
+		const toggle = contact?.querySelector<HTMLButtonElement>(".guide-contact__toggle");
+		if (!contact || !toggle) return;
+		// 记录触发 click 的指针类型：触摸屏 tap 会先模拟 hover/focus，把还没显示的
+		// 展开图标瞬间点亮，同一发 click 就落在隐形图标上直接跳转（站长踩到的 bug）。
+		// 所以「未展开时」的触摸点击一律只展开、绝不放行链接。
+		let lastPointerType = "";
+		const onPointerDown = (event: PointerEvent) => {
+			lastPointerType = event.pointerType;
+		};
+		const close = () => {
+			contact.classList.remove("is-open");
+			toggle.setAttribute("aria-expanded", "false");
+		};
+		const toggleContact = () => {
+			const isOpen = contact.classList.toggle("is-open");
+			toggle.setAttribute("aria-expanded", String(isOpen));
+		};
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") close();
+			if ((event.key === "Enter" || event.key === " ") && event.target === contact) {
+				event.preventDefault();
+				toggleContact();
+			}
+		};
+		const onCardClick = (event: MouseEvent) => {
+			const isTouch = lastPointerType === "touch";
+			const target = event.target as Element;
+			// 加号按钮自己有 click 监听，这里放行，避免双重切换
+			if (target.closest("button")) return;
+			if (target.closest("a")) {
+				if (isTouch && !contact.classList.contains("is-open")) {
+					// 还没展开就「点到了图标」＝ hover 模拟造成的误触，拦下改成展开
+					event.preventDefault();
+					toggleContact();
+				}
+				return;
+			}
+			if (isTouch || window.matchMedia("(hover: none)").matches) {
+				toggleContact();
+			}
+		};
+
+		toggle.addEventListener("click", toggleContact);
+		contact.addEventListener("pointerdown", onPointerDown);
+		contact.addEventListener("keydown", onKeyDown);
+		contact.addEventListener("click", onCardClick);
+		cleanups.push(() => {
+			toggle.removeEventListener("click", toggleContact);
+			contact.removeEventListener("pointerdown", onPointerDown);
+			contact.removeEventListener("keydown", onKeyDown);
+			contact.removeEventListener("click", onCardClick);
+		});
+	}
+
+	function initHomeDataLayer() {
+		if (window.matchMedia("(min-width: 769px)").matches) return;
+		cleanupHomeDataLayer();
+		const layer = document.getElementById("home-data-layer-legacy");
+		if (!layer) return;
+		initVisitStats(layer);
+		initMetricCards(layer);
+		initGuideRotators(layer);
+		initGuideContact(layer);
+	}
+
+	initHomeDataLayer();
+	document.addEventListener("astro:page-load", initHomeDataLayer);
+	document.addEventListener("swup:willReplaceContent", cleanupHomeDataLayer);
+</script>

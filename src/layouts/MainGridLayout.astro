@@ -49,6 +49,8 @@ interface Props {
 	prevTitle?: string;
 	nextSlug?: string;
 	nextTitle?: string;
+	/** 页面自带 H1 时不再输出布局兜底标题 */
+	hasOwnH1?: boolean;
 }
 
 const {
@@ -60,6 +62,7 @@ const {
 	postSlug,
 	headings = [],
 	relatedCards,
+	hasOwnH1 = false,
 } = Astro.props;
 
 // 检查是否为首页
@@ -221,7 +224,7 @@ const navLinks = await resolveNavLinks(navBarConfig.links);
                 {/* 携带网格布局类名，用于JS更新父容器 */}
                 <div id="grid-class-carrier" data-grid-class={gridCols} class="hidden"></div>
                 {/* 备用 h1 标题 - 提供隐藏的主标题，满足 Swup A11y 和无 h1 页面的可访问性 */}
-                <h1 class="sr-only">{title || siteConfig.title}</h1>
+                {!hasOwnH1 && <h1 class="sr-only">{title || siteConfig.title}</h1>}
                 {/* 文章目录浮层：与参考博客一致，fixed 挂在正文右侧（不在侧栏里）。
                     相关文章视图由 [...slug] 算好透传（加密文章无数据 → 面板退化为纯目录）；
                     控制器见 src/utils/article-toc-panel-controller.ts */}
