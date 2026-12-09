@@ -38,11 +38,15 @@ export async function getMusicPlaylist(): Promise<MusicTrack[]> {
 			};
 		})
 		.filter((item) => item.url || item.metingId)
-		.sort(
-			(a, b) =>
+		.sort((a, b) => {
+			// 「知我」固定作为播放器的第一首，其余仍按发布时间倒序
+			if (a.name === "知我") return -1;
+			if (b.name === "知我") return 1;
+			return (
 				new Date(b.published || 0).getTime() -
-				new Date(a.published || 0).getTime(),
-		)
+				new Date(a.published || 0).getTime()
+			);
+		})
 		.map((item) => ({
 			name: item.name,
 			artist: item.artist,

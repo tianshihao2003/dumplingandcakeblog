@@ -4,11 +4,13 @@ import MicrosoftClarity from "@components/analytics/MicrosoftClarity.astro";
 import UmamiAnalytics from "@components/analytics/UmamiAnalytics.astro";
 import SearchModal from "@components/controls/SearchModal.svelte";
 import FancyboxManager from "@components/features/FancyboxManager.astro";
+import FloatingMusicPlayer from "@components/features/FloatingMusicPlayer.astro";
 import FontManager from "@components/features/FontManager.astro";
 import MusicManager from "@components/features/MusicManager.astro";
 import PageLoader from "@components/features/PageLoader.astro";
 import SakuraEffect from "@components/features/SakuraEffect.astro";
 import ConfigCarrier from "@components/layout/ConfigCarrier.astro";
+import DynamicIsland from "@components/layout/DynamicIsland.astro";
 
 import {
 	backgroundWallpaper,
@@ -150,6 +152,22 @@ const siteLang = lang.replace("_", "-");
       name="description"
       content={description || siteConfig.description || pageTitle}
     />
+    {/* 首屏关键样式：≥769px 旧顶栏直接让位给灵动岛，
+        不能等组件样式表加载完再隐藏，否则会先闪一下旧胶囊 */}
+    <style is:inline>
+      @media (min-width: 769px) {
+        body:has(.dynamic-island) #top-row,
+        body:has(.dynamic-island) #navbar,
+        body:has(.dynamic-island) .navbar-segments {
+          pointer-events: none !important;
+        }
+        body:has(.dynamic-island) #navbar .navbar-seg--left,
+        body:has(.dynamic-island) #navbar .navbar-seg--center,
+        body:has(.dynamic-island) #navbar .navbar-seg--right {
+          display: none !important;
+        }
+      }
+    </style>
     {
       siteConfig.keywords && siteConfig.keywords.length > 0 && (
         <meta name="keywords" content={siteConfig.keywords.join(", ")} />
@@ -450,6 +468,12 @@ const siteLang = lang.replace("_", "-");
 
     <!-- Fancybox Manager -->
     <FancyboxManager />
+
+    <!-- 桌面端顶部灵动岛（≥1024px 取代旧导航栏） -->
+    <DynamicIsland />
+
+    <!-- 桌面端右下角悬浮音乐播放器 -->
+    <FloatingMusicPlayer />
 
     <!-- Search Modal -->
     <SearchModal client:idle />

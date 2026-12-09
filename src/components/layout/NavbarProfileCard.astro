@@ -310,7 +310,7 @@ const events = [
 							rel={site.external ? "noopener noreferrer" : undefined}
 						>
 							{site.icon &&
-								(site.icon.startsWith("http") ? (
+								(site.icon.startsWith("http") || site.icon.startsWith("/") ? (
 									<img
 										src={site.icon}
 										alt=""

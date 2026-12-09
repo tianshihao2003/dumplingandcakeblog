@@ -1,26 +1,47 @@
 ---
+import HeroDialogue from "@components/layout/HeroDialogue.astro";
+import HomeBlinds from "@components/layout/HomeBlinds.astro";
 import HomeDataLayer from "@components/layout/HomeDataLayer.astro";
+import HomeDataLayerLegacy from "@components/layout/HomeDataLayerLegacy.astro";
 import HomeHero from "@components/layout/HomeHero.astro";
-import HomeTicker from "@components/layout/HomeTicker.astro";
+import HomeHeroLegacy from "@components/layout/HomeHeroLegacy.astro";
+import HomeStyles from "@components/layout/HomeStyles.astro";
+import HomeTickerLegacy from "@components/layout/HomeTickerLegacy.astro";
 import type { GetStaticPaths } from "astro";
+import SiteStructuredData from "@/components/seo/SiteStructuredData.astro";
+import { homeConfig, siteConfig } from "@/config";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@/utils/content-utils";
+import { url } from "@/utils/url-utils";
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const allBlogPosts = await getSortedPosts();
 	return paginate(allBlogPosts, { pageSize: allBlogPosts.length });
 }) satisfies GetStaticPaths;
-
-const { page } = Astro.props;
 ---
 
-<MainGridLayout>
-	<div class="home-page home-page--motion-pending">
-		{/* 首页 = 首屏 Hero + 公告跑马灯 + 地图指南数据层。
-		    全屏滚动展示层（HomeDisplayLayer：柱子展开 + 百叶窗 + 结尾大图/视频）
-		    已于 2026-10-20 按站长要求删除。页脚由 MainGridLayout 提供，未动。 */}
+<MainGridLayout description={siteConfig.description} hasOwnH1={true}>
+	<HomeStyles slot="head" />
+	<SiteStructuredData slot="head" />
+	<!-- 首屏主图是 LCP 元素，提前拉取 -->
+	<link
+		slot="head"
+		rel="preload"
+		href={url(homeConfig.hero.photo.main.image)}
+		as="image"
+		fetchpriority="high"
+	/>
+	<div class="home-page home-page--desktop">
 		<HomeHero />
-		<HomeTicker />
 		<HomeDataLayer />
+		{/* 左下角角色是 sticky 的，必须排在第二层之后，才会一路停到第二层底部 */}
+		<HeroDialogue />
+		<HomeBlinds />
+	</div>
+	{/* 移动端（≤768px）：保留原来的相机首屏 + 公告跑马灯 + 地图数据层 */}
+	<div class="home-page home-page--legacy">
+		<HomeHeroLegacy />
+		<HomeTickerLegacy />
+		<HomeDataLayerLegacy />
 	</div>
 </MainGridLayout>

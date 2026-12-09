@@ -64,8 +64,16 @@ const fontFamilyStyle = generateFontFamilyStyle();
       font.src.startsWith("//");
 
     if (isExternalUrl) {
-      // 外部字体链接 (如 Google Fonts, CDN等)
-      return <link rel="stylesheet" href={font.src} />;
+      // 外部字体 CSS 不阻塞首屏：先按 print 加载，拉完再切回 all；
+      // ZeoSeven / Google Fonts 慢的时候不会把渲染卡住几十秒
+      return (
+        <link
+          rel="stylesheet"
+          href={font.src}
+          media="print"
+          onload="this.media='all'"
+        />
+      );
     } else {
       // 本地字体文件
       return (

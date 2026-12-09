@@ -6,6 +6,18 @@
 	padding-bottom: 0;
 }
 
+/* 首页影像层的横向明信片墙靠 position: sticky 固定在视口；
+   #main-content-wrapper 全局是 overflow: hidden，会让 sticky 失效。 */
+html:has(.home-page) #main-content-wrapper {
+	overflow: visible;
+}
+
+/* 仅首页：最底层底部贴合页脚，去掉全局页脚的顶部间距；
+   离开首页后 .home-page 随 Swup 替换，:has() 不再命中，其余页面不受影响 */
+#main-grid-wrapper:has(.home-page) .site-footer {
+	margin-top: 0;
+}
+
 .home-section-title-wrapper {
 	width: 100%;
 	max-width: 24rem;
@@ -28,5 +40,5 @@
 }
 
 :root.dark .home-section-title {
-	color: oklch(1 0 0);
+	color: #fff;
 }

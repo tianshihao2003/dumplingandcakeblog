@@ -55,11 +55,9 @@ export const siteConfig: SiteConfig = {
 	favicon: [
 		{
 			// 图标文件路径
-			src: "/assets/ziyuan/tx.webp",
-			// 可选，指定主题 'light' | 'dark'
-			// theme: "light",
+			src: "/favicon/favicon-light-192.png",
 			// 可选，图标大小
-			// sizes: "32x32",
+			sizes: "192x192",
 		},
 	],
 
@@ -159,6 +157,11 @@ export const siteConfig: SiteConfig = {
 	},
 
 	// 页面开关配置 - 控制特定页面的访问权限，设为false会返回404
+	// 首页首次打开时的全屏加载动画（仅桌面端）
+	pageLoader: {
+		enabled: true,
+	},
+
 	pages: {
 		// 赞助页面开关
 		sponsor: true,

@@ -99,6 +99,11 @@ export type SiteConfig = {
 	sharePoster?: boolean; // 是否显示分享海报按钮
 
 	// 页面开关配置
+	pageLoader: {
+		/** 首页首次打开时的全屏加载动画（桌面端） */
+		enabled: boolean;
+	};
+
 	pages: {
 		sponsor: boolean; // 赞助页面开关
 		guestbook: boolean; // 留言板页面开关
@@ -232,6 +237,8 @@ export type NavBarLink = {
 	url: string;
 	external?: boolean;
 	icon?: string; // 菜单项图标
+	/** 点击时触发的自定义事件名（不跳转页面），灵动岛过滤此类条目 */
+	action?: string;
 	children?: (NavBarLink | LinkPreset)[]; // 支持子菜单，可以是NavBarLink或LinkPreset
 	/**
 	 * 动态数据源：导航渲染前由 Navbar / MobileMenuSheet 从内容目录实时填充 children。
@@ -252,8 +259,15 @@ export type NavBarSearchConfig = {
 	method: NavBarSearchMethod;
 };
 
+export type PersonalSite = {
+	name: string;
+	url: string;
+	icon?: string;
+};
+
 export type NavBarConfig = {
 	links: (NavBarLink | LinkPreset)[];
+	personalSites?: PersonalSite[];
 };
 
 // HomePortfolioShutterPanel / HomePortfolioShutterInterlude /
@@ -263,38 +277,174 @@ export type NavBarConfig = {
 // 已下线，相关的百叶窗动画配置一并移除。
 // 注意：「地图指南」数据层（HomeDataLayer）仍在，homeConfig.dataLayer 保留。
 
-export type HeroDialogueLine = {
-	/** 说话者：host=站长 / visitor=访客，默认 host。左上角名牌随之切换 */
-	speaker?: "host" | "visitor";
-	/** 台词文本（逐字打字机播放） */
-	text: string;
-};
-
-export type HeroDialogueTopic = {
-	/** 话题菜单标题，如「关于我」 */
+export type HomeBlindsSceneItem = {
+	/** 明信片左下角的标题，显示在完整日期上方 */
 	title: string;
-	/** 该话题的逐句台词 */
-	lines: HeroDialogueLine[];
+	/** 明信片底部的介绍文案 */
+	description: string;
+	image: string;
+	alt: string;
+	/** 标题下方的完整日期，如 "2026 / 03 / 14"；留空则只显示标题 */
+	date?: string;
 };
 
-export type HeroDialogueConfig = {
-	/** 是否启用对话框；关闭则 Hero 不渲染对话框 */
-	enabled?: boolean;
-	/** 说话者名称 */
-	speakers?: {
-		host?: string;
-		visitor?: string;
+/** 第一幕两侧时间轴的一条记录：标签 + 年份，按顺序在左右边缘轮询显示 */
+export type HomeBlindsTimelineItem = {
+	label: string;
+	year: string;
+};
+
+export type HomeBlindsSideText = {
+	left: string;
+	right: string;
+};
+
+export type HomeBlindsSkill = {
+	icon: string;
+	color: string;
+};
+
+export type HomeBlindsAsideItem = {
+	text: string;
+	side: "top-left" | "bottom-left" | "right";
+};
+
+export type HomeBlindsIntroConfig = {
+	/** 陈述正文。`{...}` 内为高亮技术栈，同时作为中央列表的条目 */
+	text: string;
+	skills: Record<string, HomeBlindsSkill>;
+	also: HomeBlindsSideText;
+	aside: HomeBlindsAsideItem[];
+};
+
+export type HomeBlindsBubbleMessage = {
+	text: string;
+	weight?: number;
+};
+
+export type HomeBlindsMarqueeTape = {
+	text: string;
+	angle: number;
+	top: number;
+	centerX: number;
+	thickness: number;
+	speed: number;
+};
+
+export type HomeBlindsMarqueeConfig = {
+	tapes: HomeBlindsMarqueeTape[];
+};
+
+export type HomeBlindsConfig = {
+	enabled: boolean;
+	reveal: {
+		backgroundImage: string;
+		intro: HomeBlindsIntroConfig;
+		timeline: HomeBlindsTimelineItem[];
 	};
-	/** 默认展示的简介台词，逐句播放；末句后可打开话题菜单 */
-	intro: HeroDialogueLine[];
-	/** 话题列表；点击某话题进入其逐句台词，末句后返回菜单 */
-	topics: HeroDialogueTopic[];
-	/** 话题菜单提示语，默认「想聊点什么？」 */
-	menuTitle?: string;
-	/** 打字机速度（毫秒/字），默认 45 */
-	typingSpeed?: number;
-	/** 自动播放时每句停留时间（毫秒），默认 1600 */
-	autoDelay?: number;
+	scenes: {
+		scrollDistance: number;
+		marquee: HomeBlindsMarqueeConfig;
+		bubbleMessages: HomeBlindsBubbleMessage[];
+		commentBubble: {
+			enabled: boolean;
+			weight: number;
+		};
+		composite: Omit<HomeBlindsSceneItem, "image" | "alt"> & { alt: string };
+		items: HomeBlindsSceneItem[];
+		standImages: string[];
+	};
+};
+
+/** 首页左下角角色的想法气泡：点击角色逐句弹出，末句后从头循环 */
+export type HeroDialogueConfig = {
+	enabled?: boolean;
+	lines: string[];
+};
+
+export type HeroMosaicConfig = {
+	rows: number;
+	columns: number;
+	seed: number;
+	scrub: number;
+	desktopScrollDistance: number;
+	desktopDialogueTailDistance: number;
+	desktopMinViewports: number;
+	interactionHold: number;
+};
+
+export type HeroStickerConfig = {
+	image: string;
+	alt: string;
+	sounds: {
+		press: string;
+		loosen: string;
+	};
+};
+
+export type HomeConfig = {
+	avatar?: string;
+	avatarOnWork?: string;
+	avatarOffWork?: string;
+	/** 资料卡横幅图；留空则用站长头像模糊放大兜底 */
+	avatarBanner?: string;
+	name: string;
+	displayName?: string;
+	nameBadge?: string;
+	occupation?: string;
+	bio?: string | string[];
+	hero: {
+		/** 旧首页背景图，仅为文章目录面板等兼容保留 */
+		backgroundImage?: string;
+		backgroundImageMobile?: string;
+		backgroundImagePool?: string[];
+		backgroundImageMobilePool?: string[];
+		mosaic: HeroMosaicConfig;
+		contact?: { platform: string };
+		sticker: HeroStickerConfig;
+		/** 首屏右下角的引导贴纸：点击逐句冒泡 */
+		guideSticker?: {
+			image: string;
+			alt: string;
+			lines: string[];
+		};
+		photo: {
+			main: { image: string; author?: string };
+			overlay?: { image: string; author?: string };
+			intro?: {
+				direction: string;
+				hobby: string;
+				bio: string;
+			};
+		};
+		dialogue?: HeroDialogueConfig;
+		rain?: {
+			enabled?: boolean;
+			intensity?: number;
+			color?: string;
+		};
+	};
+	/** 桌面端首页揭示层与横向明信片层 */
+	homeBlinds: HomeBlindsConfig;
+	/** 旧数据层配图，仅为兼容保留 */
+	dataLayer?: {
+		visitImage: string;
+		archiveImage: string;
+		contactImage: string;
+		skillsImage: string;
+	};
+	skills?: {
+		name: string;
+		icon?: string;
+		group?: string;
+	}[];
+	links: {
+		name: string;
+		url: string;
+		icon: string;
+		showName?: boolean;
+		color?: string;
+	}[];
 };
 
 export type ProfileConfig = {
@@ -304,59 +454,6 @@ export type ProfileConfig = {
 	occupation?: string;
 	avatarOffWork?: string;
 	bio?: string | string[];
-	links: {
-		name: string;
-		url: string;
-		icon: string;
-		showName?: boolean;
-	}[];
-};
-
-export type HomeConfig = {
-	avatar?: string;
-	avatarOnWork?: string;
-	avatarOffWork?: string;
-	name: string;
-	displayName?: string;
-	nameBadge?: string;
-	occupation?: string;
-	bio?: string | string[];
-	hero: {
-		backgroundImage: string;
-		backgroundImageMobile?: string;
-		backgroundImagePool?: string[];
-		backgroundImageMobilePool?: string[];
-		characterImage?: string;
-		speechAccentImage: string;
-		speech?: {
-			text: string;
-			english: string;
-		};
-		dialogue?: HeroDialogueConfig;
-		rightPanel?: {
-			pill: string;
-			title: string;
-			diamond: string;
-			microText: string;
-		};
-		rain?: {
-			enabled?: boolean;
-			intensity?: number;
-			color?: string;
-		};
-	};
-	dataLayer: {
-		visitImage: string;
-		archiveImage: string;
-		contactImage: string;
-		skillsImage: string;
-	};
-	// displayLayer / portfolioShutter 已于 2026-10-20 随首页展示层组件删除
-	skills?: {
-		name: string;
-		icon?: string;
-		group?: string;
-	}[];
 	links: {
 		name: string;
 		url: string;
@@ -470,6 +567,15 @@ export type AnnouncementConfig = {
 	// enable属性已移除，现在通过sidebarLayoutConfig统一控制
 	title?: string; // 公告栏标题
 	content: string; // 公告栏内容
+	/** 多条公告（灵动岛设置面板用）；未配置时回退到 content 单条 */
+	items?: {
+		tag: string;
+		title: string;
+		content: string;
+		time: string;
+		sort: number;
+		link?: string;
+	}[];
 	icon?: string; // 公告栏图标
 	type?: "info" | "warning" | "success" | "error"; // 公告类型
 	closable?: boolean; // 是否可关闭

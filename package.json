@@ -23,7 +23,9 @@
     "sync": "node scripts/sync-content.mjs",
     "sync:clean": "node scripts/sync-content.mjs --clean",
     "images": "node scripts/upload-images.mjs",
-    "images:dry": "node scripts/upload-images.mjs --dry-run"
+    "images:dry": "node scripts/upload-images.mjs --dry-run",
+    "docs:dev": "pnpm -C docs-site dev",
+    "docs:build": "pnpm -C docs-site build"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",

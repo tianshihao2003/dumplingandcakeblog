@@ -1,0 +1,51 @@
+:root {
+	--vp-c-brand-1: #4f8cff;
+	--vp-c-brand-2: #3b78e7;
+	--vp-c-brand-3: #2f66cc;
+	--vp-c-brand-soft: rgba(79, 140, 255, 0.14);
+	--vp-home-hero-name-color: transparent;
+	--vp-home-hero-name-background: linear-gradient(120deg, #4f8cff 30%, #fb7299);
+	--vp-home-hero-image-background-image: linear-gradient(
+		-45deg,
+		rgba(79, 140, 255, 0.22),
+		rgba(251, 114, 153, 0.2)
+	);
+	--vp-home-hero-image-filter: blur(48px);
+}
+
+.VPHero .image-bg {
+	opacity: 0.7;
+}
+
+.VPHero .image-container .image-src {
+	max-width: 420px;
+	border-radius: 16px;
+	box-shadow: 0 18px 60px rgba(31, 45, 61, 0.18);
+}
+
+.VPFeature {
+	border-radius: 14px;
+	transition:
+		transform 0.25s ease,
+		box-shadow 0.25s ease;
+}
+
+.VPFeature:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 12px 36px rgba(31, 45, 61, 0.1);
+}
+
+.vp-doc table {
+	display: table;
+	width: 100%;
+}
+
+.vp-doc img {
+	border-radius: 10px;
+}
+
+@media (max-width: 640px) {
+	.VPHero .image-container .image-src {
+		max-width: 280px;
+	}
+}

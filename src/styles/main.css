@@ -1,39 +1,39 @@
-/* 首页专属样式（home-*）已改为由对应组件在前言 import：
-   HomeHero / HomeTicker / HomeDataLayer（HomeDisplayLayer 已于 2026-10-20 下线）；
-   这样只有渲染这些组件的页面（首页与分页）才会加载它们。 */
+﻿/* 棣栭〉涓撳睘鏍峰紡锛坔ome-*锛夊凡鏀逛负鐢卞搴旂粍浠跺湪鍓嶈█ import锛?
+   HomeHero / HomeTicker / HomeDataLayer锛圚omeDisplayLayer 宸蹭簬 2026-10-20 涓嬬嚎锛夛紱
+   杩欐牱鍙湁娓叉煋杩欎簺缁勪欢鐨勯〉闈紙棣栭〉涓庡垎椤碉級鎵嶄細鍔犺浇瀹冧滑銆?*/
 /* ==========================================================================
-   Firefly 主样式入口
-   CSS Cascade Layers: reset → tokens → base → components → utilities → overrides
+   Firefly 涓绘牱寮忓叆鍙?
+   CSS Cascade Layers: reset 鈫?tokens 鈫?base 鈫?components 鈫?utilities 鈫?overrides
    ========================================================================== */
 
-/* --- Tailwind v4 核心 --- */
+/* --- Tailwind v4 鏍稿績 --- */
 @import 'tailwindcss';
 
 @plugin '@tailwindcss/typography';
 
-/* 暗色模式选择器配置 */
+/* 鏆楄壊妯″紡閫夋嫨鍣ㄩ厤缃?*/
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Tailwind v4 主题配置 */
+/* Tailwind v4 涓婚閰嶇疆 */
 @theme {
   --font-sans:
     'Roboto', 'sans-serif', ui-sans-serif, system-ui, sans-serif,
     'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
-/* --- 自定义工具类 --- */
+/* --- 鑷畾涔夊伐鍏风被 --- */
 @import './base/utilities.css';
 
-/* --- 设计令牌 --- */
+/* --- 璁捐浠ょ墝 --- */
 @import './tokens/colors.css';
 @import './tokens/breakpoints.css';
 @import './tokens/animation.css';
 @import './tokens/z-index.css';
 
-/* --- 基础重置 --- */
+/* --- 鍩虹閲嶇疆 --- */
 @import './base/reset.css';
 
-/* --- 组件样式 --- */
+/* --- 缁勪欢鏍峰紡 --- */
 @import './components/theme-transition.css';
 @import './components/cards.css';
 @import './components/buttons.css';
@@ -45,6 +45,7 @@
 @import './components/post-card.css';
 @import './components/post-page.css';
 @import './components/page-loader.css';
+@import './components/music-player.css';
 @import './components/friend-card.css';
 @import './components/friend-preview.css';
 @import './components/image-pixel-reveal.css';
@@ -52,7 +53,7 @@
 @import './components/archive-panel.css';
 @import './components/archive-stats.css';
 
-/* --- 功能样式 --- */
+/* --- 鍔熻兘鏍峰紡 --- */
 @import './features/content.css';
 @import './features/misc.css';
 @import './features/markdown.css';
@@ -78,23 +79,23 @@
 @import './components/privacy-modal.css';
 @import './components/page-title.css';
 
-/* --- 布局样式 --- */
+/* --- 甯冨眬鏍峰紡 --- */
 @import './layout/layout-styles.css';
 @import './layout/navbar-new.css';
 @import './layout/nav-menu-panel.css';
 @import './layout/banner-title.css';
 @import './layout/waves.css';
 
-/* --- 移动端组件 --- */
+/* --- 绉诲姩绔粍浠?--- */
 @import './components/mobile-dock.css';
 @import './components/mobile-menu-sheet.css';
 @import './components/douyin-hot.css';
 @import './components/weather.css';
 
-/* --- 过渡动画 --- */
+/* --- 杩囨浮鍔ㄧ敾 --- */
 @import './transitions/swup.css';
 
-/* --- 第三方覆盖 --- */
+/* --- 绗笁鏂硅鐩?--- */
 @import './vendor/expressive-code.css';
 @import './vendor/fancybox.css';
 @import './vendor/waline.css';
