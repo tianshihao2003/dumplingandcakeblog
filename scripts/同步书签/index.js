@@ -1,10 +1,15 @@
 #!/usr/bin/env node
 
 /**
- * 同步 Chrome 书签 → 博客导航（Chrome 是唯一数据源）
+ * 同步 Chrome 书签 → Obsidian 源库的 blog/导航（Chrome 是唯一数据源）
  *
  * 用法：
- *   pnpm cli bookmarks [--dry-run]
+ *   pnpm cli bookmarks [--dry-run] [--nav-dir <路径>]
+ *
+ * 写入目标默认是 Obsidian 库的 blog/导航（可用 OBSIDIAN_BLOG_DIR 或 --nav-dir 改）。
+ * 博客仓库 src/content 只是发布副本：同步完导航后跑桌面「博客站-一键发布.bat」
+ * （pnpm sync 复制内容 → pnpm images 图床化 → commit + push）才会到线上。
+ * 禁忌：本脚本只写导航目录内的 .md，绝不碰 Obsidian 库其他任何文件。
  *
  * 数据源（按顺序合并，同 URL 去重）：
  *   Chrome/User Data/Default/AccountBookmarks  登录账号里的书签
@@ -26,12 +31,30 @@
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { fileURLToPath } from "node:url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, "../..");
-const NAV_DIR = path.join(ROOT, "src", "content", "导航");
 const DRY = process.argv.includes("--dry-run");
+
+// 唯一内容源是 Obsidian 库的 blog/；导航只是其中的一个子目录
+const BLOG_DIR =
+	process.env.OBSIDIAN_BLOG_DIR ||
+	String.raw`B:\Obsidian Vault Collection\Obsidian Vault content\blog`;
+const navArgIdx = process.argv.indexOf("--nav-dir");
+const NAV_DIR = path.resolve(
+	navArgIdx !== -1 && process.argv[navArgIdx + 1]
+		? process.argv[navArgIdx + 1]
+		: path.join(BLOG_DIR, "导航"),
+);
+
+// 禁忌防线：任何写/删路径必须落在导航目录内，越界立即中止
+const NAV_ROOT = NAV_DIR + path.sep;
+function safeAbs(rel) {
+	const abs = path.resolve(NAV_DIR, rel);
+	if (abs !== NAV_DIR && !abs.startsWith(NAV_ROOT)) {
+		console.error(`路径越界，已中止: ${rel}`);
+		process.exit(1);
+	}
+	return abs;
+}
 
 const PROFILE_DIR = path.join(
 	os.homedir(),
@@ -295,13 +318,13 @@ for (const [key, item] of bookmarks) {
 // ═══════════════════════════════════════════════════
 
 if (!DRY) {
-	for (const entry of deletions) fs.unlinkSync(path.join(NAV_DIR, entry.rel));
+	for (const entry of deletions) fs.unlinkSync(safeAbs(entry.rel));
 
 	for (const op of moves) {
-		const abs = path.join(NAV_DIR, op.rel);
+		const abs = safeAbs(op.rel);
 		fs.mkdirSync(path.dirname(abs), { recursive: true });
 		fs.writeFileSync(abs, op.content, "utf-8");
-		if (op.from && op.from !== op.rel) fs.unlinkSync(path.join(NAV_DIR, op.from));
+		if (op.from && op.from !== op.rel) fs.unlinkSync(safeAbs(op.from));
 	}
 
 	// 清掉空目录（只删空目录）
@@ -321,6 +344,7 @@ if (!DRY) {
 // ═══════════════════════════════════════════════════
 
 console.log(`Chrome 书签 ${bookmarks.size} 条${DRY ? "（dry-run，不写文件）" : ""}`);
+console.log(`  写入目标: ${NAV_DIR}`);
 console.log(
 	`  新增 ${stat.create}  更新 ${stat.update}  移动 ${stat.move}  删除 ${stat.delete}  未变 ${stat.unchanged}`,
 );
