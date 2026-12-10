@@ -475,7 +475,8 @@ enum I18nKey {
 	albumBackToAlbums = "albumBackToAlbums",
 
 	// ===== 首页（复刻 my-blog 拼图 Hero / 数据层 / 影像层） =====
-	techBlogSuffix = "techBlogSuffix",	characterDialogue = "characterDialogue",
+	techBlogSuffix = "techBlogSuffix",
+	characterDialogue = "characterDialogue",
 	dialogueNext = "dialogueNext",
 	mapGuide = "mapGuide",
 	siteData = "siteData",
