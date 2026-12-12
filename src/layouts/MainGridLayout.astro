@@ -12,7 +12,6 @@ import UnifiedDock from "@components/layout/UnifiedDock.astro";
 import type { MarkdownHeading } from "astro";
 import MobileMenuSheet from "@/components/layout/MobileMenuSheet.astro";
 import {
-	commentConfig,
 	live2dModelConfig,
 	navBarConfig,
 	sidebarLayoutConfig,
@@ -93,10 +92,6 @@ const NO_SIDEBAR_PAGE_TYPES: SidebarPageType[] = [
 	"friends",
 	// 2026-09-30：影视与游戏页改成「左栏筛选 + 卡片网格」，左右栏小组件全部去掉
 	"movies-games",
-	// 2026-09-30：相册页变成一整面照片墙，左右小组件全去掉
-	"album-list",
-	// 2026-12-03：相册详情页是三列瀑布流 + 固定背景，同样不要左右侧栏
-	"album",
 ];
 // data-no-sidebar 的值写成**具体页面类型**，这样 CSS 里能按页面单独设内容宽度
 // （站长要逐页调整左右留白，共用一条规则会互相牵连）
@@ -279,15 +274,7 @@ const navLinks = await resolveNavLinks(navBarConfig.links);
     </div>
 </div>
 
-{commentConfig.type === 'waline' && commentConfig.waline?.visitorCount && <script type="module" is:inline define:vars={{ serverURL: commentConfig.waline.serverURL }}>
-  import { pageviewCount } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
-
-  pageviewCount({
-    serverURL,
-    path: "/",
-    update: true,
-  });
-</script>}
+{/* 首页浏览量上报已移到首页模板（[...page].astro），不再随每个页面加载 Waline 客户端 */}
 
 
 </Layout>

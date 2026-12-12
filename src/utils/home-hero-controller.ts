@@ -1042,6 +1042,9 @@ export function mountHomeHero(): () => void {
 				if (window.scrollY !== 0) window.scrollTo(0, 0);
 				return;
 			}
+			// 已经翻到第二形态后这个监听器什么都不做；先看 form 再读 scrollY，
+			// 避免每次滚动都强制一次布局。
+			if (form !== "cover") return;
 			if (window.scrollY > 0) playForward();
 		};
 		window.addEventListener("scroll", handleScroll, { passive: true, signal });

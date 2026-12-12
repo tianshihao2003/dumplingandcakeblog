@@ -1170,11 +1170,7 @@ function setupIntro(context: SetupContext): IntroController {
 }
 
 /** 固定且隐藏的图片不能依赖原生 lazy 的几何判断，改为观察正常文档流中的整层。 */
-function setupStageImages({
-	root,
-	signal,
-	ScrollTrigger,
-}: SetupContext): () => void {
+function setupStageImages({ root, signal }: SetupContext): () => void {
 	const images = root.querySelectorAll<HTMLImageElement>(
 		"img[data-home-blinds-src]",
 	);
@@ -1183,16 +1179,15 @@ function setupStageImages({
 			if (signal.aborted || !entries.some((entry) => entry.isIntersecting))
 				return;
 			observer.disconnect();
-			let assigned = false;
 			for (const image of images) {
 				const source = image.dataset.homeBlindsSrc;
 				if (!source) continue;
 				image.src = source;
 				delete image.dataset.homeBlindsSrc;
-				assigned = true;
 			}
-			// 图片补进来后文档高度可能变化，攒到下一帧统一重量 pin 起止点。
-			if (assigned) requestScrollTriggerRefresh(ScrollTrigger);
+			// 这些图都在固定高度的 frame 里绝对定位（overflow:hidden），换 src 不会
+			// 改文档高度，不需要重量 pin。之前每次加载都 refresh，正好落在滚动里，
+			// 单次 refresh 在 5000px 页面上 @4x 要 1 秒以上。
 		},
 		// 提前一屏启用，历史坐标直接落进舞台时也会立即收到相交回调。
 		{ rootMargin: `${window.innerHeight}px 0px` },

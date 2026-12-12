@@ -339,6 +339,8 @@ export class DynamicIsland {
 
 	private raf = 0;
 	private last = 0;
+	/** 收起静止时隔帧渲染：眼睛/呼吸还能动，主线程占用减半 */
+	private idleSkip = false;
 	private startedAt = 0;
 	/** 最近一次贴边完成的时刻（秒），圆角呼吸从这一帧起算，避免落位瞬间相位跳一下 */
 	private dockedAt = 0;
@@ -2412,19 +2414,16 @@ export class DynamicIsland {
 
 	// ---------------------------------------------------------------- 帧循环
 	private kick(): void {
+		// 岛在 <1024px 是 display:none：连单帧也不跑，滚动/指针事件不再触发渲染。
+		// 跨到桌面断点时 onDesktopChange 会重新 kick。
+		if (!this.desktopQuery.matches) return;
 		if (!this.raf) {
 			this.last = performance.now();
 			this.raf = requestAnimationFrame(this.tick);
 		}
 	}
 
-	private needsFrames(): boolean {
-		if (this.mode !== "anchored" || this.drips.length > 0) return true;
-		// 横竖转场的淡出 / 换向 / 淡入按时间推进，转场没结束前帧循环不能停
-		if (this.turnStartedAt !== null) return true;
-		// 悬停展开 / 移出收起的倒计时必须继续推进：
-		// 展开态弹簧静止后若直接停帧，鼠标停在原处就永远等不到收起。
-		if (this.outSince !== null) return true;
+	private springsAtRest(): boolean {
 		for (const spring of [
 			this.sw,
 			this.sh,
@@ -2439,13 +2438,43 @@ export class DynamicIsland {
 			this.foot,
 			this.footSpread,
 		]) {
-			if (!spring.rest) return true;
+			if (!spring.rest) return false;
 		}
+		return true;
+	}
+
+	private needsFrames(): boolean {
+		// 岛在 <1024px 被 CSS 隐藏（display:none），没必要继续空转 rAF；
+		// 跨过断点时 onDesktopChange 会重新 kick。
+		if (!this.desktopQuery.matches) return false;
+		if (this.mode !== "anchored" || this.drips.length > 0) return true;
+		// 横竖转场的淡出 / 换向 / 淡入按时间推进，转场没结束前帧循环不能停
+		if (this.turnStartedAt !== null) return true;
+		// 悬停展开 / 移出收起的倒计时必须继续推进：
+		// 展开态弹簧静止后若直接停帧，鼠标停在原处就永远等不到收起。
+		if (this.outSince !== null) return true;
+		if (!this.springsAtRest()) return true;
 		return !this.expandedState && !this.reduceMotion;
 	}
 
 	private tick = (now: number): void => {
 		this.raf = 0;
+		// 完全静止时隔帧处理：眼睛/呼吸以 30fps 推进仍然顺滑，
+		// 但每帧的 DOM 写入与弹簧积分减半。注意这里不能更新 last，
+		// 否则下一帧 dt 会按单帧算，动画整体慢一倍。
+		const idle =
+			this.mode === "anchored" &&
+			!this.expandedState &&
+			this.turnStartedAt === null &&
+			this.outSince === null &&
+			this.drips.length === 0 &&
+			this.springsAtRest();
+		if (idle && this.idleSkip) {
+			this.idleSkip = false;
+			this.raf = requestAnimationFrame(this.tick);
+			return;
+		}
+		this.idleSkip = idle;
 		const dt = Math.min(1 / 30, Math.max(1 / 240, (now - this.last) / 1000));
 		this.last = now;
 

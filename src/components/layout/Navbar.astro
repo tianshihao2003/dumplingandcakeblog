@@ -405,10 +405,11 @@ if (isLocalSrcLogo) {
 				}
 			}
 
-			if (document.readyState === 'loading') {
-				document.addEventListener('DOMContentLoaded', loadPagefind);
+			// 等首屏渲染/已排队的长任务先跑完再拉索引，别和首屏抢主线程。
+			if ('requestIdleCallback' in window) {
+				requestIdleCallback(loadPagefind, { timeout: 3000 });
 			} else {
-				loadPagefind();
+				window.addEventListener('load', loadPagefind, { once: true });
 			}
 		</script>
 	)

@@ -9,7 +9,7 @@ import HomeStyles from "@components/layout/HomeStyles.astro";
 import HomeTickerLegacy from "@components/layout/HomeTickerLegacy.astro";
 import type { GetStaticPaths } from "astro";
 import SiteStructuredData from "@/components/seo/SiteStructuredData.astro";
-import { homeConfig, siteConfig } from "@/config";
+import { commentConfig, homeConfig, siteConfig } from "@/config";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@/utils/content-utils";
 import { url } from "@/utils/url-utils";
@@ -44,4 +44,18 @@ export const getStaticPaths = (async ({ paginate }) => {
 		<HomeTickerLegacy />
 		<HomeDataLayerLegacy />
 	</div>
+
+	{/* 首页浏览量只在首页上报：原来是全站布局里每页都拉一次 Waline 客户端，
+	     既让所有页面多一个第三方请求，也会把非首页访问记成首页 UV */}
+	{commentConfig.type === 'waline' && commentConfig.waline?.visitorCount && (
+		<script type="module" is:inline define:vars={{ serverURL: commentConfig.waline.serverURL }}>
+			if (location.pathname === '/') {
+				import('https://unpkg.com/@waline/client@v3/dist/waline.js')
+					.then(({ pageviewCount }) => {
+						pageviewCount({ serverURL, path: '/', update: true });
+					})
+					.catch(() => {});
+			}
+		</script>
+	)}
 </MainGridLayout>
