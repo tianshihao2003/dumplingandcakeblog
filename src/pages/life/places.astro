@@ -3,7 +3,12 @@ import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 import Comment from "@/components/comment/index.astro";
 import PageTitle from "@/components/common/PageTitle.astro";
+import { siteConfig } from "@/config";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
+
+if (!siteConfig.pages.places) {
+	return Astro.redirect("/404/");
+}
 
 const lifeEntries = await getCollection("places");
 

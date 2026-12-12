@@ -46,18 +46,7 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 			],
 		},
 
-		// 分类（下拉里的各项在构建时从文章目录自动生成，见 utils/nav-categories.ts；
-		// 这里只放按钮本身，新加分类文件夹后无需改本文件）
-		...(siteConfig.pages.categories
-			? [
-					{
-						name: "分类",
-						url: "/categories/",
-						icon: "material-symbols:folder-outline",
-						dynamicSource: "post-categories" as const,
-					},
-				]
-			: []),
+		// 分类不再有独立页面，导航里不再放「分类」下拉（知识图谱入口在「文章 → 图谱」）
 	];
 
 	// 动态（带下拉子菜单）
@@ -71,15 +60,6 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 				url: "/moments/",
 				icon: "material-symbols:chat-bubble-outline",
 			},
-			...(siteConfig.pages.album
-				? [
-						{
-							name: "相册",
-							url: "/album/",
-							icon: "material-symbols:photo-album-outline",
-						},
-					]
-				: []),
 			{
 				name: "留言板",
 				url: "/guestbook/",
@@ -102,10 +82,11 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 	if (siteConfig.pages.changelog) {
 		recordChildren.push(LinkPreset.Changelog);
 	}
-	// 足迹
+	// 足迹（站内页面已关闭，指向 gallery 的地图）
 	recordChildren.push({
 		name: "足迹",
-		url: "/life/places/",
+		url: "https://gallery.tsh520.cn/map",
+		external: true,
 		icon: "material-symbols:location-on",
 	});
 	if (recordChildren.length > 0) {

@@ -21,8 +21,6 @@ export type SidebarPageType =
 	| "guestbook"
 	| "circle"
 	| "places"
-	| "album-list"
-	| "album"
 	| "books"
 	| "movies-games"
 	| "bangumi"
@@ -46,8 +44,6 @@ export const SIDEBAR_PAGE_TYPES: readonly SidebarPageType[] = [
 	"guestbook",
 	"circle",
 	"places",
-	"album-list",
-	"album",
 	"books",
 	"movies-games",
 	"bangumi",
@@ -94,8 +90,6 @@ export function getSidebarPageType(pathname: string): SidebarPageType {
 
 	// 生活
 	if (path === "/life/places") return "places";
-	if (path === "/album") return "album-list";
-	if (path.startsWith("/album/")) return "album";
 
 	// 收藏
 	if (path === "/books" || path.startsWith("/books/")) return "books";

@@ -1,6 +1,3 @@
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-
 /**
  * 移除文件扩展名（.md, .mdx, .markdown）
  * 用于将 Astro v5 Content Layer API 的 id 转换为 URL 友好的 slug
@@ -31,25 +28,9 @@ export function getTagUrl(tag: string): string {
 	return url(`/archive/?tag=${encodeURIComponent(tag.trim())}`);
 }
 
-function normalizeCategoryValue(value: string): string {
-	return value
-		.trim()
-		.replace(/^\/+|\/+$/g, "")
-		.replace(/\/+/g, "/");
-}
-
-export function getCategoryUrl(category: string | null): string {
-	if (
-		!category ||
-		normalizeCategoryValue(category) === "" ||
-		normalizeCategoryValue(category).toLowerCase() ===
-			i18n(I18nKey.uncategorized).toLowerCase()
-	)
-		return url("/categories/uncategorized/");
-	const norm = normalizeCategoryValue(category);
-	return url(
-		`/categories/${norm.split("/").map(encodeURIComponent).join("/")}/`,
-	);
+/** 分类不再有独立页面，所有分类入口统一落到知识图谱页 */
+export function getCategoryUrl(_category: string | null): string {
+	return url("/categories/");
 }
 
 export function getCategoryPageUrl(): string {

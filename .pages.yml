@@ -462,9 +462,7 @@ content:
     label: 📦 其他内容
     type: group
     items:
-      # 相册（album）已于 2026-12-03 改为本地图片模型：
-      # 图片放 public/gallery/<文件夹名>/，元数据在 src/config/albumConfig.ts，
-      # 不再由 PagesCMS 管理。
+      # 相册整体删除（2026-12-12），迁到独立站点 gallery.tsh520.cn，不再由 PagesCMS 管理。
 
       - name: daohang
         label: 🧭 导航链接

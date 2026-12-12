@@ -180,6 +180,9 @@ export default defineConfig({
 				if (pathname.startsWith("/album/") && !siteConfig.pages.album) {
 					return false;
 				}
+				if (pathname === "/life/places/" && !siteConfig.pages.places) {
+					return false;
+				}
 
 				return true;
 			},

@@ -212,7 +212,8 @@ export async function getArchiveList(): Promise<ArchiveItem[]> {
 				title: parts.length > 0 ? parts.join(" ") : "足迹记录",
 				published: p.data.date || new Date(),
 				tags: ["足迹"],
-				link: "/life/places/",
+				// 站内足迹页已关闭，归档条目直接指向 gallery 地图
+				link: "https://gallery.tsh520.cn/map",
 			},
 		});
 	});

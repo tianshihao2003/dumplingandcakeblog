@@ -140,9 +140,8 @@ const placesCollection = defineCollection({
 // 内容已移至 src/content/笔记本归档/（.gitignore 内，仅留在本地 Obsidian 库）
 // 若要恢复，先恢复本集合定义 + src/pages/life/notebooks/ 路由 + navBarConfig 入口
 
-// album（相册）集合已于 2026-12-03 移除：
-// 相册改为「public/gallery/<文件夹名>/ + src/config/albumConfig.ts」的本地图片模型，
-// 不再使用 content 集合与图床（imgbedFolder）。旧 md 仍留在 Obsidian 库中，但站点不再读取。
+// album（相册）集合已于 2026-12-03 移除；
+// 2026-12-12 站内相册页整体删除，相册迁到独立站点 gallery.tsh520.cn。
 
 const ziyuanCollection = defineCollection({
 	loader: glob({ pattern: "**/*.md", base: "./src/content/资源" }),

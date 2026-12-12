@@ -493,12 +493,6 @@ export const zh_CN: Translation = {
 	[Key.tagGraphPageDescription]:
 		"通过分类、标签与关系图谱浏览本站文章，快速查找感兴趣的主题，并发现相关的内容与阅读路径。",
 
-	// 相册（2026-12-03 按明仔 my-blog 重构，只展示本地图片）
-	[Key.albumPhotos]: "张照片",
-	[Key.albumImageFailed]: "图片加载失败",
-	[Key.albumNoAlbums]: "暂无相册",
-	[Key.albumBackToAlbums]: "返回相册列表",
-
 	// ===== 首页 =====
 	[Key.techBlogSuffix]: "的技术博客",
 	[Key.characterDialogue]: "角色对话",

@@ -5,7 +5,6 @@ export type CategoryNode = {
 	fullPath: string;
 	count: number;
 	directCount: number;
-	url: string;
 	children: CategoryNode[];
 	tags: { name: string; count: number; url: string }[];
 };
@@ -32,26 +31,9 @@ export function isSubCategory(child: string, parent: string): boolean {
 	return c === p || c.startsWith(`${p}/`);
 }
 
-function localGetCategoryUrl(category: string): string {
-	const norm = normalizeCategory(category);
-	if (!norm) return "/categories/uncategorized/";
-	return `/categories/${norm.split("/").map(encodeURIComponent).join("/")}/`;
-}
 function localGetTagUrl(tag: string): string {
 	if (!tag) return "/archive/";
 	return `/archive/?tag=${encodeURIComponent(tag.trim())}`;
-}
-
-export function getCategoryTrail(
-	fullPath: string,
-): { name: string; fullPath: string; url: string }[] {
-	const norm = normalizeCategory(fullPath);
-	if (!norm) return [];
-	const parts = norm.split("/");
-	return parts.map((_, i) => {
-		const fp = parts.slice(0, i + 1).join("/");
-		return { name: parts[i], fullPath: fp, url: localGetCategoryUrl(fp) };
-	});
 }
 
 export function buildCategoryTree(
@@ -100,7 +82,6 @@ export function buildCategoryTree(
 			fullPath,
 			count: raw.count,
 			directCount: raw.directCount,
-			url: localGetCategoryUrl(fullPath),
 			children: [],
 			tags: [...raw.tagCounts.entries()]
 				.map(([tagName, count]) => ({

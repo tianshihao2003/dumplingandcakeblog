@@ -1,20 +1,14 @@
 ---
 import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
-import { commentConfig, navCategoryConfig } from "@/config";
+import { commentConfig } from "@/config";
 import { profileConfig } from "@/config/profileConfig";
 import { siteConfig } from "@/config/siteConfig";
-import { getNavCategoryLinks } from "@/utils/nav-categories";
 
 const allPosts = await getCollection("posts", ({ data }) => {
 	return import.meta.env.PROD ? data.draft !== true : true;
 });
 const postCount = allPosts.length;
-
-// 「分类」分组：与桌面导航栏同一个数据源（文章目录），不手维护
-const navCategories = siteConfig.pages.categories
-	? await getNavCategoryLinks(navCategoryConfig)
-	: [];
 
 const startDate = new Date(siteConfig.siteStartDate || Date.now());
 const now = new Date();
@@ -55,22 +49,6 @@ const groups = [
 			{ icon: "material-symbols:archive", label: "归档", url: "/archive/" },
 		],
 	},
-	// 分类：子项来自文章目录（标了 count/depth 的会在下面渲染成徽标与缩进）
-	...(navCategories.length > 0
-		? [
-				{
-					icon: "material-symbols:folder-outline",
-					label: "分类",
-					children: navCategories.map((category) => ({
-						icon: category.icon,
-						label: category.name,
-						url: category.url,
-						count: category.count,
-						depth: category.depth,
-					})),
-				},
-			]
-		: []),
 	{
 		icon: "material-symbols:local-cafe",
 		label: "动态",
@@ -80,15 +58,6 @@ const groups = [
 				label: "闪念",
 				url: "/moments/",
 			},
-			...(siteConfig.pages.album
-				? [
-						{
-							icon: "material-symbols:photo-album-outline",
-							label: "相册",
-							url: "/album/",
-						},
-					]
-				: []),
 			{ icon: "material-symbols:chat", label: "留言板", url: "/guestbook/" },
 			{ icon: "material-symbols:public", label: "朋友圈", url: "/circle/" },
 		],
@@ -102,7 +71,8 @@ const groups = [
 			{
 				icon: "material-symbols:location-on",
 				label: "足迹",
-				url: "/life/places/",
+				url: "https://gallery.tsh520.cn/map",
+				external: true,
 			},
 			{
 				icon: "material-symbols:history",

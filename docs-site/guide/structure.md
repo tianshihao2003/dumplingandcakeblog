@@ -13,7 +13,7 @@ dumplingandcakeblog/
 │   ├── styles/          # main.css + tokens / components / features / pages
 │   ├── types/           # 配置与内容类型
 │   └── content.config.ts
-├── public/              # 静态资源、字体、相册、图床缓存
+├── public/              # 静态资源、字体、图床缓存
 ├── docs/                # 仓库内部文档与计划
 ├── docs-site/           # 本主题文档站（VitePress）
 ├── scripts/             # 图标、同步、图床、CLI

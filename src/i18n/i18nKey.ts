@@ -481,12 +481,6 @@ enum I18nKey {
 	ttsNoServer = "ttsNoServer",
 	ttsTruncated = "ttsTruncated",
 
-	// 相册（2026-12-03 按明仔 my-blog 重构，只展示本地图片）
-	albumPhotos = "albumPhotos",
-	albumImageFailed = "albumImageFailed",
-	albumNoAlbums = "albumNoAlbums",
-	albumBackToAlbums = "albumBackToAlbums",
-
 	// ===== 首页（复刻 my-blog 拼图 Hero / 数据层 / 影像层） =====
 	techBlogSuffix = "techBlogSuffix",
 	characterDialogue = "characterDialogue",

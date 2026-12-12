@@ -2,19 +2,20 @@
 version: "v1.69.5"
 date: 2026-12-12
 time: "21:10"
-type: improvement
-description: 站点相册关闭，相册迁到独立的 gallery.tsh520.cn，导航「其他站点」加入入口
+type: removal
+description: 站点相册整体删除，相册迁到 gallery.tsh520.cn，导航「其他站点」加入入口
 ---
 
-## 站点相册关闭
+## 站点相册删掉了
 
-站内 `/album/` 收起来了，相册搬到了独立站点 [gallery.tsh520.cn](https://gallery.tsh520.cn/)。
+站内相册连页面带代码一起删除，相册搬到了独立站点 [gallery.tsh520.cn](https://gallery.tsh520.cn/)。
 
-- `siteConfig.pages` 新增 `album` 开关，现在设为 `false`
-- 关闭后：导航「动态 → 相册」、移动端菜单、快捷导航、页脚「相册」都不再指向 `/album/`
-- `/album/` 与 `/album/<相册名>/` 直接跳 404，不会再生成静态页
+- 删除 `/album/` 列表页、`/album/<相册>/` 详情页，以及 `AlbumCard` / `PhotoCard` 组件、
+  `gallery-utils.ts`、`album-detail-controller.ts`、`albumConfig.ts`、两份相册样式
+- `AlbumConfig` / `AlbumEntryConfig` 类型、`siteConfig.pages.album` 开关、i18n 的 4 个相册文案一并移除
+- 导航「动态 → 相册」、移动端菜单、快捷导航里的相册入口都删了
+- `public/gallery/` 里的 40 张图（约 22MB）已删除
 - 页脚「相册」改为外链到 gallery.tsh520.cn
-- 图片仍在 `public/gallery/`，想恢复的话把 `album` 改回 `true` 即可
 
 ## 导航「其他站点」加了相册入口
 
