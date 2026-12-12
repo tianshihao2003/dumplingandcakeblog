@@ -1094,6 +1094,8 @@
 .di-profile__sites-stack .di-profile__site-avatar { border: 1.5px solid var(--di-surface-solid); }
 .di-profile__site-avatar-img { width: 100%; height: 100%; object-fit: cover; }
 .di-profile__site-avatar[data-avatar-failed="true"] .di-profile__site-avatar-img { display: none; }
+/* 图标本身带透明底时，别让底色从圆角外露出来跟旁边差一层 */
+.di-profile__site-avatar:has(.profile-card__site-avatar-img) { background: transparent; }
 
 /* 贴左 / 右边：面板变成竖长条，个人信息改回原资料卡的单列排版
    （照片墙 → 头像 → 名字职业 → 社交 → 热力图）。

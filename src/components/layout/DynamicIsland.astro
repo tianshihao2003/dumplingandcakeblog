@@ -108,7 +108,8 @@ const monthNames = Array.from({ length: 12 }, (_, month) =>
 	monthFormatter.format(new Date(2000, month, 1)),
 );
 
-const displayName = homeConfig.displayName || homeConfig.name;
+// 名片上写本名，首页那张手写大字用 displayName，两者可以不同
+const displayName = homeConfig.name;
 const avatarRaw = homeConfig.avatar || "";
 const avatar = avatarRaw ? url(avatarRaw) : "";
 // 个人名片横幅：public 绝对路径 / 远程 URL 直接用；留空则回退为头像做背景
@@ -124,22 +125,39 @@ const socials = profileConfig.links.map((link) => ({
 	href: link.url,
 	icon: link.icon,
 }));
-// 「其他站点」只取导航集合「我的网站」里指定的 6 项，顺序固定；
+// 「其他站点」只取导航集合「我的网站」里指定的 7 项，顺序固定；
 // 其余条目（博客、知识导图、评论后台）不再放进灵动岛。
 const PERSONAL_SITE_ORDER = [
-	"团子的面试题库",
-	"团子和蛋糕的笔记",
-	"ZeppLife刷步数",
-	"COC阵型库",
-	"图床",
-	"团子的邮箱",
+	"DangoCake's Notes",
+	"DangoCake's Gallery",
+	"DangoCake's QBank",
+	"DangoCake's Image",
+	"DangoCake's Email",
+	"DangoCake's Zepp",
+	"DangoCake's COC",
 ];
-const BLOG_FAVICON = "/favicon/favicon-light-192.png";
+const BLOG_FAVICON = "/favicon/favicon-dango-192.png";
+// 各站点的团子图标；没配的回落到博客图标
+const SITE_ICONS: Record<string, string> = {
+	"DangoCake's Notes": "/assets/ziyuan/sites/notes.webp",
+	"DangoCake's Gallery": "/assets/ziyuan/sites/album.webp",
+	"DangoCake's QBank": "/assets/ziyuan/sites/quiz.webp",
+	"DangoCake's Image": "/assets/ziyuan/sites/imgbed.webp",
+	"DangoCake's Email": "/assets/ziyuan/sites/email.webp",
+	"DangoCake's Zepp": "/assets/ziyuan/sites/ze.webp",
+	"DangoCake's COC": "/assets/ziyuan/sites/game.webp",
+};
 const daohangEntries = await getCollection("daohang");
 const sites = PERSONAL_SITE_ORDER.flatMap((name) => {
 	const entry = daohangEntries.find((item) => item.data.name === name);
 	return entry
-		? [{ name: entry.data.name, url: entry.data.url, icon: BLOG_FAVICON }]
+		? [
+				{
+					name: entry.data.name,
+					url: entry.data.url,
+					icon: SITE_ICONS[name] || BLOG_FAVICON,
+				},
+			]
 		: [];
 });
 
