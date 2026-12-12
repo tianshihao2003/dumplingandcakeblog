@@ -1,155 +1,1000 @@
-/* ============================================
-   友链页 — 网格
-   2026-09-30：卡片改成「头像 + 名字」一行后，列数从固定 3 列改成自适应多列
-   （4/5 宽度下宽屏约 5 列，对齐站长给的参考图）
-   ============================================ */
+/* ===== 友链页样式 ===== */
 
-.friends-grid {
+/* 参考站的全局 token 本站没有，就地补一份（与 article-toc-panel / related-post-cards 同口径） */
+.friend-accordion-list,
+.friend-chat,
+.friend-apply {
+	--card-surface: color-mix(in oklab, var(--deep-text) 5%, var(--page-bg));
+	--card-surface-hover: color-mix(in oklab, var(--deep-text) 8%, var(--page-bg));
+	--card-border: color-mix(in oklab, var(--deep-text) 14%, transparent);
+	--card-border-hover: color-mix(in oklab, var(--deep-text) 26%, transparent);
+	--article-surface-bg: color-mix(in oklab, var(--deep-text) 5%, var(--page-bg));
+	--radius-large: 0.75rem;
+}
+
+/* ---------------------------------- */
+/* 折叠分类（复刻工具导航手风琴交互）  */
+/* ---------------------------------- */
+
+/* 手风琴分组列表：组间细横线分隔 */
+.friend-accordion + .friend-accordion {
+	border-top: 1px solid var(--line-divider);
+}
+.friend-accordion-list .friend-accordion:last-child {
+	border-bottom: 1px solid var(--line-divider);
+}
+
+/* 动效谱：与 collections.css 的工具导航手风琴同一套时序与曲线 */
+.friend-accordion {
+	--friend-panel-duration: 420ms;
+	--friend-content-duration: 460ms;
+	--friend-fade-in: 260ms;
+	--friend-fade-out: 160ms;
+	--friend-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+	--friend-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--friend-content-lift: -0.375rem;
+	--friend-content-blur: 2px;
+	/* 裁剪窗口的横向余量：卡片悬停会左右各撑开 2.25rem，这里要留够，
+	   否则最左/最右一列的展开效果会被手风琴面板裁掉 */
+	--friend-card-bleed: 2.5rem;
+	/* 果冻回弹：只给卡片左右撑开用，文字与图片的变形不能跟着晃 */
+	--friend-card-ease: cubic-bezier(0.25, 1.75, 0.45, 1);
+	/* 平滑收尾：图片变形、卡片高度、描述展开都走这条，不冲过头 */
+	--friend-card-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+	/* 轻回弹：只给头像滚入与名字让位用，过冲量比果冻曲线小，不会压到文字 */
+	--friend-card-ease-roll: cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+/* 分组头部（点击展开/收起） */
+.friend-accordion-header {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	width: 100%;
+	text-align: start;
+	/* 左侧贴边，与页面标题对齐 */
+	padding: 1.25rem 0.25rem 1.25rem 0;
+	cursor: pointer;
+	background: transparent;
+	border: none;
+}
+.friend-accordion-header:focus-visible {
+	outline: 2px solid var(--article-title-marker);
+	outline-offset: 2px;
+	border-radius: 0.5rem;
+}
+
+/* 左侧主题色胶囊长条 + 右侧紧贴分类标题 */
+.friend-accordion-title-wrap {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+}
+.friend-accordion-title-wrap::before {
+	content: "";
+	position: absolute;
+	left: -0.75rem;
+	top: 0.15rem;
+	bottom: 0.15rem;
+	width: 5px;
+	/* 胶囊形椭圆长条，纯色 */
+	border-radius: 999px;
+	background: var(--article-title-marker);
+	/* 悬停时伸长（与文章列表标题长条一致） */
+	transform-origin: center;
+	transition: transform 180ms ease;
+}
+.friend-accordion-header:hover .friend-accordion-title-wrap::before,
+.friend-accordion-header:focus-visible .friend-accordion-title-wrap::before {
+	transform: scaleY(1.12);
+}
+
+.friend-accordion-title {
+	font-size: 1.5rem;
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--deep-text);
+	/* 悬停下划线（与文章列表标题一致）：透明色过渡淡入 */
+	text-decoration-color: transparent;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	transition: text-decoration-color 180ms ease;
+}
+.friend-accordion-header:hover .friend-accordion-title,
+.friend-accordion-header:focus-visible .friend-accordion-title {
+	text-decoration-line: underline;
+	text-decoration-color: currentColor;
+}
+
+.friend-accordion-count {
+	font-size: 0.8rem;
+	font-weight: 500;
+	color: var(--content-meta);
+}
+
+/* 右侧展开/收起箭头 */
+.friend-accordion-arrow {
+	margin-left: auto;
+	width: 1.5rem;
+	height: 1.5rem;
+	flex-shrink: 0;
+	color: oklch(0.6 0 0);
+	transition:
+		rotate 360ms var(--friend-ease-spring),
+		color 0.2s ease;
+}
+.friend-accordion-header:hover .friend-accordion-arrow {
+	color: var(--deep-text);
+}
+.friend-accordion[data-open] .friend-accordion-arrow {
+	rotate: 180deg;
+}
+
+/* 展开/收起主体：grid-template-rows 当高度用（合成层友好，60fps）。
+   三层各司其职：body 收高度，body-inner 裁内容并管淡入淡出与无障碍树，card-grid 做下沉与失焦 */
+.friend-accordion-body {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-	align-items: start;
-	gap: 0.75rem 1rem;
-	padding-top: 1rem;
-	padding-bottom: 1rem;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows var(--friend-panel-duration) var(--friend-ease-settle);
+}
+.friend-accordion[data-open] .friend-accordion-body {
+	grid-template-rows: 1fr;
+}
+.friend-accordion-body-inner {
+	/* 平时不裁切：悬停的卡片要能浮出面板、盖到下一组。
+	   只在展开/收起动画期间由 data-animating 临时收回来 */
+	overflow: visible;
+	min-height: 0;
+	/* 负 margin 换出等量 padding：裁剪框向两侧让出余量，卡片仍与标题严格左对齐 */
+	margin-inline: calc(var(--friend-card-bleed) * -1);
+	padding-inline: var(--friend-card-bleed);
+	/* 收起的面板要退出无障碍树与 Tab 序列，否则折叠着也能 Tab 进里面的链接。
+	   visibility 延后到面板收完才切隐藏，展开时立刻恢复可见 */
+	opacity: 0;
+	visibility: hidden;
+	transition:
+		opacity var(--friend-fade-out) linear,
+		visibility 0s linear var(--friend-panel-duration);
+}
+.friend-accordion[data-open] .friend-accordion-body-inner {
+	opacity: 1;
+	visibility: visible;
+	transition:
+		opacity var(--friend-fade-in) linear 80ms,
+		visibility 0s;
+}
+/* 高度动画期间必须裁切，否则卡片会在面板还没长高时先溢出到下方 */
+.friend-accordion[data-animating] .friend-accordion-body-inner {
+	overflow: hidden;
 }
 
-@media (max-width: 768px) {
-	.friends-grid {
-		grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-		gap: 0.5rem 0.75rem;
+/* 展开后的卡片区域：只留上下留白，横向投影余量由 body-inner 的负 margin 提供；
+   上留白要盖住卡片描边与投影溢出的那一两像素 */
+.friend-accordion .friend-card-grid {
+	padding: 0.5rem 0 1.5rem;
+}
+
+/* ---------------------------------- */
+/* 友链卡片                            */
+/* ---------------------------------- */
+
+.friend-card-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 1rem;
+	translate: 0 var(--friend-content-lift);
+	filter: blur(var(--friend-content-blur));
+	transition:
+		translate 200ms var(--friend-ease-settle),
+		filter 200ms linear;
+}
+/* 面板起幅后再落位，带一点过冲；落位后 filter 收成 none 而不是 blur(0)，
+   否则整块网格永久留在合成层上，中文小字反锯齿会发糊 */
+.friend-accordion[data-open] .friend-card-grid {
+	translate: 0 0;
+	filter: none;
+	transition:
+		translate var(--friend-content-duration) var(--friend-ease-spring) 60ms,
+		filter var(--friend-panel-duration) linear;
+}
+@media (max-width: 1024px) {
+	.friend-card-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+@media (max-width: 640px) {
+	.friend-card-grid {
+		grid-template-columns: 1fr;
 	}
 }
 
-/* apps 页筛选共用（apps.astro 在卡片可见时添加此类） */
-.animate-fade-in-up {
-	animation: fadeInUp 0.4s ease-out both;
+/* 悬停的卡片会盖到下一组，整块网格要抬一层，否则会被后面的分组压住。
+   这里用网格自身的 :hover 而不是 :has(.friend-card:hover)：后者每次进出卡片
+   都要重新遍历整块网格做样式失效，快速切换时会有明显顿感 */
+.friend-card-grid:hover {
+	position: relative;
+	z-index: 2;
 }
 
-@keyframes fadeInUp {
-	from {
-		opacity: 0;
-		transform: translateY(12px);
+/* 卡片槽：行高固定，悬停展开的卡片因此不会撑高网格；
+   卡片本身绝对定位在槽里，向上对齐、向下自由伸长 */
+.friend-card-slot {
+	position: relative;
+	/* 常态只有名字 + 一行描述，收紧到贴着内容的高度；地址在悬停时才占行 */
+	height: 5rem;
+}
+
+/* 外观对齐工具导航的 .tools-card（其本身对齐首页导览四卡）：
+   1px 实线边框 + hover 加深，投影分两层，底色与描边都走全局 token */
+.friend-card {
+	--friend-card-shadow:
+		0 1px 2px color-mix(in srgb, var(--deep-text) 5%, transparent),
+		0 8px 20px -8px color-mix(in srgb, var(--deep-text) 12%, transparent);
+	--friend-card-shadow-hover:
+		0 2px 4px color-mix(in srgb, var(--deep-text) 6%, transparent),
+		0 14px 28px -10px color-mix(in srgb, var(--deep-text) 18%, transparent);
+	/* 悬停时左右各撑开多少。手风琴面板的裁剪余量按这个值放大，见 --friend-card-bleed */
+	--friend-card-grow: 2.25rem;
+	/* 头像直径 + 与名字的间距：悬停时名字整体右移这么多给它让位 */
+	--friend-card-avatar-size: 2.25rem;
+	--friend-card-avatar-gap: 0.7rem;
+	--friend-card-avatar-inset: calc(
+		var(--friend-card-avatar-size) + var(--friend-card-avatar-gap)
+	);
+
+	/* 垂直居中挂在槽上：卡片变高时上下对称撑开，而不是只往下长 */
+	position: absolute;
+	top: 50%;
+	left: 0;
+	right: 0;
+	z-index: 0;
+	translate: 0 -50%;
+
+	display: flex;
+	flex-direction: column;
+	/* 内容贴顶：上内边距撑开时名字与头像一起下移，视觉位置反而保持不动 */
+	justify-content: flex-start;
+	gap: 0.35rem;
+	min-height: 100%;
+	padding: 0.8rem 0.95rem;
+
+	border-radius: var(--radius-large, 0.75rem);
+	border: 1px solid var(--card-border);
+	background: var(--card-surface);
+	color: var(--deep-text);
+	box-shadow: var(--friend-card-shadow);
+	text-decoration: none;
+	overflow: hidden;
+	/* 退场：先收描述、藏头像（各自 0ms 起步），最后才收宽度，避免边收边重排把文字截掉 */
+	transition:
+		left 340ms var(--friend-card-ease) 120ms,
+		right 340ms var(--friend-card-ease) 120ms,
+		padding-block 340ms var(--friend-card-ease-smooth) 120ms,
+		box-shadow 300ms ease,
+		background-color 260ms ease,
+		border-color 260ms ease;
+}
+.friend-card:hover,
+.friend-card:focus-visible {
+	left: calc(-1 * var(--friend-card-grow));
+	right: calc(-1 * var(--friend-card-grow));
+	/* 上下各多出 1.125rem：卡片高度涨 2.25rem，顶边上移 1.125rem，
+	   名字跟着内边距下移 1.125rem，一来一回位置不变；描述同理不晃 */
+	padding-block: 1.925rem;
+	/* 放大后要把邻卡压在下面 */
+	z-index: 5;
+	border-color: var(--card-border-hover);
+	background: var(--card-surface-hover);
+	box-shadow: var(--friend-card-shadow-hover);
+	/* 入场：先撑宽，头像与描述等宽度铺开后再依次出现 */
+	transition:
+		left 420ms var(--friend-card-ease),
+		right 420ms var(--friend-card-ease),
+		padding-block 420ms var(--friend-card-ease-smooth),
+		box-shadow 380ms ease,
+		background-color 260ms ease,
+		border-color 260ms ease;
+}
+/* 深色下投影改用黑色 —— 往近黑底色上混前景色得到的是亮晕不是投影。
+   描边交给全局 token，两个主题同一套算法 */
+:root.dark .friend-card {
+	--friend-card-shadow:
+		0 1px 2px rgb(0 0 0 / 40%),
+		0 8px 20px -8px rgb(0 0 0 / 60%);
+	--friend-card-shadow-hover:
+		0 2px 4px rgb(0 0 0 / 45%),
+		0 14px 28px -10px rgb(0 0 0 / 70%);
+}
+
+/* 右侧渐隐背景：静态底纹，悬停时保持原位，不再参与任何变形 */
+.friend-card__media {
+	position: absolute;
+	top: 0;
+	left: 42%;
+	width: 58%;
+	height: 100%;
+	border-radius: var(--radius-large, 0.75rem);
+	opacity: 0.5;
+	overflow: hidden;
+	pointer-events: none;
+	mask-image: linear-gradient(
+		to right,
+		transparent,
+		color-mix(in srgb, currentColor 25%, transparent) 45%,
+		currentColor
+	);
+	/* 几何与遮罩全程不动，只留主题切换时的透明度过渡 */
+	transition: opacity 300ms ease;
+}
+.friend-card__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	/* 背景态取景框上移，别把脸裁掉 */
+	object-position: 65% 30%;
+}
+
+/* 左侧头像：平时藏在卡片左沿之外，悬停时边转边放大滚进来。
+   卡片自身的 overflow: hidden 负责裁切，不用额外遮罩 */
+.friend-card__avatar {
+	position: absolute;
+	/* 与悬停后的上内边距对齐，头像正好和名字同一行 */
+	top: 1.925rem;
+	left: 0.95rem;
+	z-index: 1;
+	width: var(--friend-card-avatar-size);
+	height: var(--friend-card-avatar-size);
+	border-radius: var(--radius-large, 0.75rem);
+	overflow: hidden;
+	opacity: 0;
+	/* 退场：顺着原路缩回左沿外，不回弹，避免收尾时还在晃 */
+	translate: -170% 0;
+	rotate: -90deg;
+	scale: 0.72;
+	pointer-events: none;
+	/* 旋转 + 缩放 + 圆角裁切的小图如果不单独成层，每帧都要重新栅格化，
+	   快速切换卡片时会明显掉帧；提升为合成层后整段动画只走 GPU */
+	will-change: transform;
+	transition:
+		translate 300ms var(--friend-card-ease-smooth),
+		rotate 300ms var(--friend-card-ease-smooth),
+		scale 300ms var(--friend-card-ease-smooth),
+		opacity 160ms ease;
+}
+/* 入场比卡片撑宽晚一拍：先把位置让出来，头像再滚进来 */
+.friend-card:hover .friend-card__avatar,
+.friend-card:focus-visible .friend-card__avatar {
+	translate: 0 0;
+	rotate: 0deg;
+	scale: 1;
+	opacity: 1;
+	transition:
+		translate 460ms var(--friend-card-ease-roll) 70ms,
+		rotate 460ms var(--friend-card-ease-roll) 70ms,
+		scale 460ms var(--friend-card-ease-roll) 70ms,
+		opacity 200ms ease 70ms;
+}
+.friend-card__avatar img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center center;
+}
+/* 深色底下背景图会变成一块发亮的光斑，整体压暗一档 */
+:root.dark .friend-card__media {
+	opacity: 0.38;
+}
+/* 头像是主角，深色下也不能压太暗 */
+:root.dark .friend-card:hover .friend-card__avatar,
+:root.dark .friend-card:focus-visible .friend-card__avatar {
+	opacity: 0.92;
+}
+/* 头像加载失败：图片收掉，只剩首字母 */
+.friend-card__media.is-error img,
+.friend-card__avatar.is-error img {
+	display: none;
+}
+.friend-card__avatar-fallback {
+	position: absolute;
+	inset: 0;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	font-size: 1rem;
+	font-weight: 700;
+	color: var(--deep-text);
+	background: color-mix(in oklch, var(--deep-text) 6%, transparent);
+	opacity: 0;
+	transition: opacity 200ms ease 140ms;
+}
+.friend-card__avatar.is-error .friend-card__avatar-fallback {
+	display: flex;
+}
+.friend-card:hover .friend-card__avatar-fallback,
+.friend-card:focus-visible .friend-card__avatar-fallback {
+	opacity: 1;
+}
+
+/* 第一层：默认只有名字与地址；悬停时整行右移，给滚进来的头像让位 */
+.friend-card__header {
+	/* 头像在底层滚入，文字层压在它上面。位移用平滑曲线，名字不会跟着晃 */
+	position: relative;
+	z-index: 1;
+	padding-inline-start: 0;
+	transition: padding-inline-start 240ms var(--friend-card-ease-smooth) 80ms;
+}
+.friend-card:hover .friend-card__header,
+.friend-card:focus-visible .friend-card__header {
+	padding-inline-start: var(--friend-card-avatar-inset);
+	/* 跟着头像一起起步，带一点过冲，读起来是被头像挤开的 */
+	transition: padding-inline-start 360ms var(--friend-card-ease-roll) 90ms;
+}
+
+.friend-card__meta {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.friend-card__name-row {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	min-width: 0;
+}
+.friend-card__name {
+	min-width: 0;
+	overflow: hidden;
+	font-size: 1.25rem;
+	font-weight: 700;
+	line-height: 1.35;
+	color: var(--deep-text);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+/* 地址只在展开后出现：max-height 收成 0，连空行都不留 */
+.friend-card__url {
+	min-width: 0;
+	overflow: hidden;
+	max-height: 0;
+	opacity: 0;
+	font-size: 0.7rem;
+	font-weight: 500;
+	line-height: 1.4;
+	color: var(--content-meta);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	transition:
+		opacity 140ms ease,
+		max-height 200ms var(--friend-card-ease-smooth) 100ms;
+}
+.friend-card:hover .friend-card__url,
+.friend-card:focus-visible .friend-card__url {
+	max-height: 1.2rem;
+	opacity: 1;
+	transition:
+		opacity 180ms ease 120ms,
+		max-height 240ms var(--friend-card-ease-smooth) 120ms;
+}
+
+/* 第二层：介绍铺满整行（含头像下方）。常态与卡片放大阶段都只占一行，
+   多行只在打字机逐字写入时长出来，避免"先撑多行再清空"造成的抖动 */
+.friend-card__desc {
+	position: relative;
+	z-index: 1;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 1;
+	overflow: hidden;
+	/* 打字清空文字时靠它守住一行的高度，盒子不会瞬间塌成 0 */
+	min-height: 1.5em;
+	max-height: 1.5em;
+	font-size: 0.8rem;
+	line-height: 1.5;
+	color: var(--content-meta);
+	transition: max-height 220ms var(--friend-card-ease-smooth);
+}
+/* 无 JS 时才由 CSS 直接展开，打字机接管后高度交给逐字写入 */
+.friend-card:not(.is-typing-ready):hover .friend-card__desc,
+.friend-card:not(.is-typing-ready):focus-visible .friend-card__desc {
+	-webkit-line-clamp: 6;
+	max-height: 9em;
+}
+
+/* 有 JS 接管时，撑开过程中先让文字隐形（盒子照常占高），
+   等卡片定住后再打字机逐字写入；无 JS 时不加 is-typing-ready，描述照常显示 */
+.friend-card.is-typing-ready:hover .friend-card__desc {
+	color: transparent;
+}
+.friend-card.is-typing-ready:hover .friend-card__desc.is-typing {
+	color: var(--content-meta);
+}
+
+
+/* 触屏没有悬停态：卡片回到普通文档流，头像常驻、描述最多铺 3 行 */
+@media (hover: none) {
+	/* 触屏卡片不会左右撑开，不再需要为悬停预留出血区；
+	   否则负 margin 的盒子会比视口宽，把页面撑出横向溢出 */
+	.friend-accordion-body-inner {
+		margin-inline: 0;
+		padding-inline: 0;
 	}
-	to {
+
+	.friend-card-slot {
+		height: auto;
+	}
+	.friend-card {
+		/* 回到普通文档流：撤掉绝对定位与垂直居中的位移 */
+		position: relative;
+		top: auto;
+		translate: none;
+		min-height: 0;
+	}
+	.friend-card__header {
+		padding-inline-start: var(--friend-card-avatar-inset);
+	}
+	/* 没有悬停态：右侧底纹不出现，头像常驻在左上角 */
+	.friend-card__media {
+		display: none;
+	}
+	.friend-card__avatar {
+		top: 0.8rem;
+		left: 0.95rem;
+		translate: 0 0;
+		rotate: 0deg;
+		scale: 1;
 		opacity: 1;
-		transform: translateY(0);
+	}
+	.friend-card__avatar-fallback {
+		opacity: 1;
+	}
+	/* 没有悬停态，地址直接常驻 */
+	.friend-card__url {
+		max-height: 1.2rem;
+		opacity: 1;
+	}
+	:root.dark .friend-card__avatar {
+		opacity: 0.92;
+	}
+	.friend-card__desc {
+		-webkit-line-clamp: 3;
+		max-height: 4.5em;
 	}
 }
 
-/* ============================================
-   友链墓碑（纪念下线的友链）
-   ============================================ */
-.tombstone-section {
+/* 名字右侧的跳转箭头：与工具导航的 .tools-card-jump-icon 同一套浮现节奏，
+   无底色无色块。常占位不显形，悬停时不会把名字挤得左右跳 */
+.friend-card__jump-icon {
+	flex-shrink: 0;
+	display: inline-flex;
+	color: oklch(0.55 0 0);
+	opacity: 0;
+	transform: scale(0.8);
+	transition:
+		opacity 250ms cubic-bezier(0.4, 0, 0.2, 1),
+		transform 250ms cubic-bezier(0.4, 0, 0.2, 1);
+	pointer-events: none;
+}
+:root.dark .friend-card__jump-icon {
+	color: oklch(0.6 0 0);
+}
+.friend-card:hover .friend-card__jump-icon {
+	opacity: 1;
+	transform: scale(1);
+}
+.friend-card__jump-glyph {
+	display: block;
+	width: 0.875rem;
+	height: 0.875rem;
+}
+
+/* ---------------------------------- */
+/* 对话气泡区                          */
+/* ---------------------------------- */
+
+.friend-chat {
 	margin-top: 3rem;
 }
 
-.tombstone-title {
-	margin: 0;
-	font-size: 1.12rem;
-	font-weight: 800;
-	letter-spacing: -0.02em;
+.friend-chat__messages {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+/* 单条消息：默认隐藏，触发后弹出；左右气泡分别贴内容区两侧。
+   宽度跟着内容走（气泡多长就多宽），只留 max-width 兜住上限；
+   打字前由脚本把终态宽度钉在气泡上，所以不会边打边横向撑开 */
+.friend-chat__item {
+	display: flex;
+	/* 头像顶部对齐名字顶部（名字是竖列第一行），不再跟气泡底部对齐 */
+	align-items: flex-start;
+	align-self: flex-start;
+	gap: 0.625rem;
+	width: auto;
+	max-width: min(34rem, 78vw);
+	opacity: 0;
+	transform: translateY(14px) scale(0.9);
+}
+.friend-chat__item.is-active {
+	animation: friendBubblePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.friend-chat__item--right {
+	flex-direction: row-reverse;
+	align-self: flex-end;
+	margin-left: auto;
+}
+
+/* 头像 */
+.friend-chat__avatar {
+	width: 2.75rem;
+	height: 2.75rem;
+	flex-shrink: 0;
+	border-radius: 999px;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.friend-chat__avatar-img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+/* 站长文字头像 */
+.friend-chat__avatar-text {
+	font-size: 0.875rem;
+	font-weight: 700;
+	letter-spacing: 0.05em;
 	color: var(--deep-text);
 }
 
-.tombstone-desc {
-	margin-top: 0.35rem;
-	margin-bottom: 1rem;
-	font-size: 0.9375rem;
-	line-height: 1.65;
-	color: color-mix(in oklch, var(--deep-text) 60%, transparent);
-}
-
-.tombstone-desc blockquote {
-	margin: 0;
-	padding-left: 0.85rem;
-	border-left: 3px solid color-mix(in oklch, var(--primary) 30%, transparent);
-}
-
-.tombstone-list {
+/* 名字 + 气泡的竖列：名字在气泡外面（对齐留言板的信息行），
+   右向消息整列靠右，名字跟着落到气泡右侧 */
+.friend-chat__body {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 0.75rem;
-	line-height: 1;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.375rem;
+	min-width: 0;
+}
+.friend-chat__item--right .friend-chat__body {
+	align-items: flex-end;
 }
 
-.tombstone-item {
-	display: inline-flex;
+/* 气泡 */
+.friend-chat__bubble {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	padding: 0.625rem 0.875rem;
+	border-radius: var(--radius-large);
+	background: var(--article-surface-bg);
+	color: var(--deep-text);
+	/* 随内容收缩：短消息不再拖出一条空白，长文本到行上限才换行 */
+	flex: 0 1 auto;
+	min-width: 0;
+	min-height: 2.5rem;
+}
+/* 与 MDX Chat 一致：靠近头像的上角收小 */
+.friend-chat__item--left .friend-chat__bubble {
+	border-top-left-radius: var(--radius-small);
+}
+.friend-chat__item--right .friend-chat__bubble {
+	border: 1px solid var(--line-divider);
+	border-top-right-radius: var(--radius-small);
+	background: var(--page-bg);
+	color: var(--deep-text);
+}
+
+/* 名字：比正文（0.9rem）大一档，用正文色而不是主题青，靠字号和字重区分 */
+.friend-chat__name {
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.35;
+	color: var(--deep-text);
+	letter-spacing: 0.02em;
+}
+.friend-chat__text {
+	margin: 0;
+	font-size: 0.9rem;
+	line-height: 1.6;
+	min-height: 1.45em;
+	word-break: break-word;
+}
+/* 打字机光标。margin-right 抵掉它自己的 2px 宽 + 2px 左间距，
+   让光标不占换行宽度 —— 否则最后一个字符带光标会比整行宽一点点，
+   末尾那一帧多撑出一行、撤掉光标又缩回去，看着就是抖 */
+.friend-chat__item.is-typing .friend-chat__text::after {
+	content: "";
+	display: inline-block;
+	width: 2px;
+	height: 1em;
+	margin-left: 2px;
+	margin-right: -4px;
+	vertical-align: -0.15em;
+	background: currentColor;
+	animation: friendCaretBlink 0.7s steps(1) infinite;
+}
+
+/* ---------------------------------- */
+/* 规则与复制区                        */
+/* ---------------------------------- */
+
+.friend-apply {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1.25rem;
+	margin-top: 2.5rem;
+}
+@media (max-width: 768px) {
+	.friend-apply {
+		grid-template-columns: 1fr;
+	}
+}
+/* 允许 grid 项收缩，避免长 URL 等不可断行内容撑爆 1fr 轨道（移动端溢出） */
+.friend-apply__notes,
+.friend-apply__site {
+	min-width: 0;
+}
+
+/* 左：注意事项（对齐 MDX Chat 的左侧气泡） */
+.friend-apply__notes {
+	display: flex;
+	flex-direction: column;
+	padding: 1.25rem;
+	border-radius: var(--radius-large);
+	border-top-left-radius: var(--radius-small);
+	background: var(--article-surface-bg);
+}
+
+.friend-apply__notes-title {
+	display: flex;
 	align-items: center;
-	gap: 0.35rem;
-	white-space: nowrap;
-	color: color-mix(in oklch, var(--deep-text) 65%, transparent);
-	text-decoration-line: underline;
-	text-decoration-color: color-mix(in oklch, var(--deep-text) 30%, transparent);
-	text-underline-offset: 4px;
-	transition: color 200ms ease, text-decoration-color 200ms ease, transform 200ms ease;
+	gap: 0.5rem;
+	margin: 0 0 0.875rem;
+	font-size: 1rem;
+	font-weight: 700;
+	color: var(--deep-text);
+}
+.friend-apply__notes-icon {
+	width: 1.125rem;
+	height: 1.125rem;
+	color: var(--article-title-marker);
 }
 
-.tombstone-item:hover {
-	color: var(--primary);
-	text-decoration-color: var(--primary);
-	transform: translateY(-2px);
+.friend-apply__note-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.625rem;
 }
-
-.tombstone-avatar {
-	width: 14px;
-	height: 14px;
+.friend-apply__note {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+}
+.friend-apply__note p {
+	margin: 0;
+	font-size: 0.825rem;
+	line-height: 1.6;
+	color: var(--content-meta);
+}
+.friend-apply__note strong {
+	color: var(--deep-text);
+}
+.friend-apply__note-dot {
+	width: 5px;
+	height: 5px;
 	flex-shrink: 0;
-	border-radius: 50%;
-	object-fit: cover;
-}
-
-/* 区块计数徽标（蓝色字体 + 淡蓝毛玻璃底） */
-.friend-group-badge {
-	display: inline-flex;
-	align-items: center;
-	white-space: nowrap;
-	flex-shrink: 0;
-	align-self: center;
-	padding: 0.2rem 0.55rem;
 	border-radius: 999px;
-	border: 1px solid color-mix(in oklch, var(--friend-badge-blue) 15%, transparent);
-	background: color-mix(in oklch, var(--friend-badge-blue) 8%, transparent);
-	color: var(--friend-badge-blue);
+	background: var(--article-title-marker);
+}
+
+/* 申请按钮：无边框无背景，置于注意事项卡片底部右下角 */
+.friend-apply__btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	padding: 0.5rem 0.375rem;
+	border: none;
+	background: transparent;
+	color: var(--content-meta);
 	font-size: 0.875rem;
 	font-weight: 600;
-	backdrop-filter: blur(8px);
+	text-decoration: none;
+	/* 贴到卡片底边：两列等高时正好与右侧本站信息卡对齐，
+	   原来写死 margin-top 会让按钮悬在卡片中间、底下空一截 */
+	margin-top: auto;
+	align-self: flex-end;
+	transition:
+		color 200ms ease,
+		gap 200ms ease;
+}
+.friend-apply__btn:hover {
+	color: var(--article-title-marker);
+}
+.friend-apply__btn-icon {
+	width: 1rem;
+	height: 1rem;
+	flex-shrink: 0;
 }
 
-.friend-group-badge {
-	--friend-badge-blue: oklch(0.55 0.18 0.26);
+/* 右：本站信息（用于复制，对齐 MDX Chat 的右侧气泡） */
+.friend-apply__site {
+	padding: 1.25rem;
+	border-radius: var(--radius-large);
+	border-top-right-radius: var(--radius-small);
+	border: 1px solid var(--line-divider);
+	background: var(--page-bg);
 }
 
-:root.dark .friend-group-badge {
-	--friend-badge-blue: oklch(0.72 0.16 0.26);
-}
-
-/* 区块标题（emoji + 主标题 + 副句 + 计数徽标，参考站 group-header 结构） */
-.friend-group-head {
-	display: flex;
-	align-items: flex-end;
-	justify-content: space-between;
-	gap: 1rem;
-	margin-bottom: 1rem;
-}
-
-.friend-group-title {
+/* 标题行：左侧站名，右侧「全部复制」 */
+.friend-apply__site-head {
 	display: flex;
 	align-items: center;
-	gap: 0.4rem;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-bottom: 0.875rem;
+}
+.friend-apply__site-title {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
 	margin: 0;
-	font-size: 1.12rem;
-	font-weight: 800;
-	letter-spacing: -0.02em;
+	font-size: 1rem;
+	font-weight: 700;
 	color: var(--deep-text);
 }
-
-.friend-group-desc {
-	margin: 0.2rem 0 0;
-	font-size: 0.9375rem;
-	color: color-mix(in oklch, var(--deep-text) 56%, transparent);
+.friend-apply__site-icon {
+	width: 1.125rem;
+	height: 1.125rem;
+	color: var(--article-title-marker);
 }
 
-.tombstone-name {
-	font-size: 0.9375rem;
-	font-weight: 500;
+.friend-apply__rows {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
 }
+.friend-apply__row {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.5rem 0.625rem;
+	border-radius: var(--radius-medium, 0.5rem);
+	background: color-mix(in oklch, var(--deep-text) 4%, transparent);
+	transition: background-color 150ms ease;
+}
+.friend-apply__row:hover {
+	background: color-mix(in oklch, var(--deep-text) 8%, transparent);
+}
+.friend-apply__row-text {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+	min-width: 0;
+	flex: 1;
+}
+.friend-apply__row-label {
+	font-size: 0.7rem;
+	font-weight: 600;
+	color: var(--content-meta);
+	letter-spacing: 0.04em;
+}
+.friend-apply__row-value {
+	font-size: 0.825rem;
+	color: var(--deep-text);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* 复制按钮：图标自身做「复制 → 对勾」形变（见 CopyCheckIcon.astro），
+   这里只管尺寸、配色与成功后的着色 */
+.friend-apply__copy,
+.friend-apply__copy-all {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	color: var(--content-meta);
+	transition: color 200ms ease;
+}
+.friend-apply__copy {
+	width: 2rem;
+	height: 2rem;
+	flex-shrink: 0;
+	border-radius: var(--radius-small, 0.25rem);
+}
+.friend-apply__copy-all {
+	gap: 0.3rem;
+	padding: 0.3rem 0.5rem;
+	border-radius: var(--radius-small, 0.25rem);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+.friend-apply__copy:hover,
+.friend-apply__copy-all:hover,
+.friend-apply__copy.is-copied,
+.friend-apply__copy-all.is-copied {
+	color: var(--article-title-marker);
+}
+.friend-apply__copy-glyph {
+	width: 1rem;
+	height: 1rem;
+	flex-shrink: 0;
+}
+/* 复制成功后文字也跟着换，和图标的对勾同步 */
+.friend-apply__copy-done {
+	display: none;
+}
+.friend-apply__copy-all.is-copied .friend-apply__copy-idle {
+	display: none;
+}
+.friend-apply__copy-all.is-copied .friend-apply__copy-done {
+	display: inline;
+}
+
+/* ---------------------------------- */
+/* 动画关键帧                          */
+/* ---------------------------------- */
+
+@keyframes friendBubblePop {
+	0% {
+		opacity: 0;
+		transform: translateY(14px) scale(0.9);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}
+
+@keyframes friendCaretBlink {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0;
+	}
+}
+
+/* 减少动态偏好：气泡直接显示，卡片悬停只换终态 */
+@media (prefers-reduced-motion: reduce) {
+	/* 手风琴：终态不变，只把过程抹平。连 delay 一起清零，否则收起时那 420ms 的
+	   visibility 延后会残留一段「已收起但仍可 Tab」的面板 */
+	.friend-accordion-body,
+	.friend-accordion-body-inner,
+	.friend-card-grid,
+	.friend-accordion-arrow,
+	.friend-card,
+	.friend-card__media,
+	.friend-card__avatar,
+	.friend-card__media img,
+	.friend-card__avatar-fallback,
+	.friend-card__desc {
+		transition-duration: 0s;
+		transition-delay: 0s;
+	}
+	.friend-chat__item {
+		opacity: 1;
+		transform: none;
+	}
+	.friend-chat__item.is-active {
+		animation: none;
+	}
+}
+
+
+
+

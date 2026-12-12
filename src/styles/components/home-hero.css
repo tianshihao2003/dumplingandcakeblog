@@ -448,22 +448,23 @@ html:has(.home-hero) #top-row {
 	pointer-events: none;
 }
 
-/* 封面主标题的手绘马克笔体：Permanent Marker（SIL OFL 1.1，来源与说明见
-   /fonts/SOURCE-permanent-marker.txt）。粗、直立、边缘带毛刺，是免费字体里最接近
-   夸克那种手绘 wordmark 的一档；只有 latin 子集，非拉丁字符回退到无衬线。 */
+/* 封面主标题的手绘马克笔体：Kalam 700（SIL OFL 1.1，来源与说明见
+   /fonts/SOURCE-kalam.txt）。粗、直立、边缘带毛刺，且带真正的小写字形——
+   之前的 Permanent Marker 只有大写，DangoCake 会被画成 DANGO CAKE。
+   只有 latin 子集，非拉丁字符回退到无衬线。 */
 @font-face {
-	font-family: "Permanent Marker";
-	src: url("/fonts/permanent-marker-latin.woff2") format("woff2");
+	font-family: "Kalam";
+	src: url("/fonts/kalam-700-latin.woff2") format("woff2");
 	font-style: normal;
-	font-weight: 400;
+	font-weight: 700;
 	font-display: swap;
 }
 
 .home-hero__cover-title {
-	font-family: "Permanent Marker", var(--font-sans);
-	font-size: min(19cqh, 10.6cqi);
-	/* 手写体只有 400，写 760 会让浏览器伪粗体把笔画糊成一团 */
-	font-weight: 400;
+	font-family: "Kalam", var(--font-sans);
+	/* Kalam 的字面比 Permanent Marker 窄一档，字号提上来才铺满同一张封面 */
+	font-size: min(20cqh, 11.8cqi);
+	font-weight: 700;
 	font-synthesis: none;
 	/* 马克笔的笔画会挑出字身，行高和左右内边距都要放宽一点 */
 	line-height: 1.06;

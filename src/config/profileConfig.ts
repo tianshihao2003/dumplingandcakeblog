@@ -15,7 +15,7 @@ export const profileConfig: ProfileConfig = {
 	name: "团子和蛋糕",
 
 	// 首页展示名字（留空则使用 name）
-	displayName: "Dumpling",
+	displayName: "DangoCake",
 
 	// 职业/身份标签
 	occupation: "[技术博主 / 生活记录者]",

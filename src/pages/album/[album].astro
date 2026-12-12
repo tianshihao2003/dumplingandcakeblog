@@ -6,6 +6,7 @@ import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import type { GalleryAlbum } from "@/utils/gallery-utils";
+import { siteConfig } from "@/config";
 import {
 	buildAlbumBackground,
 	getAlbums,
@@ -14,6 +15,7 @@ import {
 import "@/styles/pages/album-detail.css";
 
 export const getStaticPaths = (async () => {
+	if (!siteConfig.pages.album) return [];
 	const albums = await getAlbums();
 	return albums.map((album) => ({
 		params: { album: album.id },

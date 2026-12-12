@@ -202,7 +202,7 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 | places | 生活记录（足迹） |
 | daohang | 导航链接 |
 | ziyuan | 资源/公告 |
-| friends | 友链（added 添加日期 + group 分组 friend\|other，2026-08 区块化改版：新朋友/我的朋友们/更多伙伴） |
+| friends | 友链（title/imgurl/desc/siteurl + tags 分组 + weight 排序 + enabled/added/group；2026-12-12 起页面按 tags 折叠分组，group 字段不再参与版式） |
 | tombstones | 友链墓碑（title/avatar/note，2026-08 新增，纪念下线友链） |
 | changelog | 更新日志 |
 
@@ -597,6 +597,8 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 ### 5.12 相册（/album/，2026-12-03 按明仔 my-blog 重构）
 
 **模型：local-first，文件夹即相册。** 旧的图床相册（`imgbedFolder` + `/api/manage/list`）已整体废弃。
+
+> 2026-12-12 起站点相册默认关闭，搬到独立站点 gallery.tsh520.cn。开关是 `siteConfig.pages.album`（本站设为 `false`）：关掉后导航「动态 → 相册」、移动端菜单、快捷导航、页脚入口一并隐藏，`/album/` 跳 404、`[album].astro` 的 `getStaticPaths` 返回空。代码与 `public/gallery/` 都保留，改回 `true` 即恢复。
 
 - **放图**：`public/gallery/<文件夹名>/`，支持 jpg/jpeg/png/webp/avif/gif；**文件夹名就是相册 id**，详情页 URL 为 `/album/<文件夹名>/`。文件夹里没图就不会出现在列表、也不会生成详情页。
 - **元数据（可选）**：`src/config/albumConfig.ts` 的 `albums[]`，字段 `id / name / description / date / location / tags / cover`。未登记的文件夹也能自动发现，名称缺省用文件夹名。`cover` 缺省取 `cover.*`，再缺省取第一张。

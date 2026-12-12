@@ -15,7 +15,7 @@
 | `fontConfig.ts` | 站点字体、代码字体 | `selected`、`fontList` |
 | `coverImageConfig.ts` | 封面尺寸、随机图、API 回退 | `randomCoverImage` |
 | `expressiveCodeConfig.ts` | 代码块主题、折叠、语言徽章 | `theme`、`showLineNumbers` |
-| `albumConfig.ts` | 相册元数据（图片在 `public/gallery/`） | `albums` |
+| `albumConfig.ts` | 相册元数据（图片在 `public/gallery/`，开关在 `siteConfig.pages.album`） | `albums` |
 | `friendsConfig.ts` | 友链申请与默认友链分组 | `friends`、`apply` |
 | `sponsorConfig.ts` | 打赏方式与名单 | `methods`、`sponsors` |
 | `announcementConfig.ts` | 公告内容（灵动岛设置面板也会读） | `title`、`content` |

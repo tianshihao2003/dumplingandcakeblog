@@ -91,7 +91,6 @@ export type SiteConfig = {
 		title?: string; // 导航栏标题，如果不设置则使用 title
 		widthFull?: boolean; // 导航栏是否占满屏幕宽度
 		followTheme?: boolean; // 导航栏图标和标题是否跟随主题色
-		hoverTitle?: string; // 页面离开时显示的标题
 	};
 
 	showLastModified: boolean; // 控制"上次编辑"卡片显示的开关
@@ -113,6 +112,7 @@ export type SiteConfig = {
 		musicPage: boolean; // 音乐页面开关
 		changelog: boolean; // 更新日志页面开关
 		categories: boolean; // 分类图谱页面开关（/categories/）
+		album: boolean; // 站点相册开关（/album/），关闭后导航与页脚入口一并隐藏
 	};
 
 	// 分类导航栏开关
@@ -996,8 +996,34 @@ export type FriendLink = {
 	enabled: boolean; // 是否启用
 };
 
+export type FriendSiteInfo = {
+	name: string; // 站点名称
+	desc: string; // 站点描述
+	url: string; // 站点链接
+	avatar: string; // 头像链接
+	email?: string; // 联系邮箱
+};
+
+export type FriendNote = {
+	title: string; // 注意事项标题
+	content: string; // 注意事项内容
+};
+
+export type FriendChatMessage = {
+	role: "cat" | "owner"; // cat=左侧（团子），owner=右侧（站长）
+	name: string; // 显示名字
+	text: string; // 对话内容，逐字显示
+};
+
 export type FriendsPageConfig = {
-	columns: 2 | 3; // 显示列数：2列或3列
+	title?: string; // 页面标题，留空用 i18n
+	description?: string; // 页面描述，留空用 i18n
+	showComment?: boolean; // 是否显示评论区，默认 true
+	randomizeSort?: boolean; // 是否打乱排序（忽略 weight）
+	applyLink?: string; // 友链申请链接
+	siteInfo?: FriendSiteInfo; // 本站信息，供他人复制
+	notes?: FriendNote[]; // 注意事项
+	chat?: FriendChatMessage[]; // 对话气泡
 };
 
 // 音乐播放器配置

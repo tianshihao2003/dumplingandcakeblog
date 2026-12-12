@@ -71,11 +71,15 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 				url: "/moments/",
 				icon: "material-symbols:chat-bubble-outline",
 			},
-			{
-				name: "相册",
-				url: "/album/",
-				icon: "material-symbols:photo-album-outline",
-			},
+			...(siteConfig.pages.album
+				? [
+						{
+							name: "相册",
+							url: "/album/",
+							icon: "material-symbols:photo-album-outline",
+						},
+					]
+				: []),
 			{
 				name: "留言板",
 				url: "/guestbook/",

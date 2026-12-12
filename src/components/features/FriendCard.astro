@@ -1,41 +1,75 @@
 ---
-export interface Props {
+import { Icon } from "astro-icon/components";
+
+interface Props {
 	title: string;
 	href: string;
 	imgurl: string;
 	desc: string;
-	/** 站点截图（public/assets/friends-shots/{id}.webp）：只喂给悬浮预览用，卡片本身不展示 */
-	screenshot?: string;
 }
 
-const { title, href, imgurl, desc, screenshot } = Astro.props;
+const { title, href, imgurl, desc } = Astro.props;
 
-// 头像加载失败 / 骨架占位使用的首字
-const initial = title.trim().slice(0, 1);
+// 头像加载失败时的首字母回退
+const initial = title.trim().charAt(0).toUpperCase() || "?";
+
+// 地址简化显示为域名，解析失败时回退原始链接
+let hostname = href;
+try {
+	hostname = new URL(href).hostname;
+} catch {
+	// 保留原始字符串
+}
 ---
 
-{/*
-  「头像 + 名字」一行（2026-09-30 改版）。
-  ⚠️ 下面这几个类名与 data-* 属性被依赖，别改名：
-     .friend-card / data-href（friends.astro 脚本：点击与键盘 Enter 打开）
-     .friend-card-avatar / __img / __face / data-src（IntersectionObserver 懒加载 + 涂鸦 fallback）
-     .friend-card / data-screenshot（同一个脚本：悬浮时在卡旁浮出站点截图预览 #friend-preview）
-  ⚠️ 另外 `.friend-card` 的 data-title / data-siteurl 是「朋友圈 /circle/」抓取程序的取值点，
-     改结构时必须保留（见 CLAUDE.md，2026-08 曾因改 class 导致朋友圈停更 6 天）。
-*/}
-<div
-  class="friend-card"
-  role="link"
-  tabindex="0"
-  data-href={href}
-  data-siteurl={href}
-  data-title={title}
-  data-screenshot={screenshot || undefined}
-  data-desc={desc}
->
-  <div class="friend-card-avatar" data-initial={initial}>
-    <span class="friend-card-avatar__face" aria-hidden="true"></span>
-    <img alt={title} class="friend-card-avatar__img" data-src={imgurl} />
-  </div>
-  <span class="friend-name">{title}</span>
+{/* 固定高度的槽：卡片悬停时会撑开，槽保证网格行高不动 */}
+<div class="friend-card-slot">
+	<a
+		class="friend-card"
+		href={href}
+		target="_blank"
+		rel="noopener noreferrer"
+		data-title={title}
+		data-siteurl={href}
+		data-desc={desc}
+	>
+		{/* 右侧渐隐背景：悬停时保持原样，不再参与变形 */}
+		<span class="friend-card__media" data-friend-avatar aria-hidden="true">
+			<img src={imgurl} alt="" loading="lazy" decoding="async" />
+		</span>
+
+		{/* 左侧头像：悬停时从卡片左沿滚进来，把名字挤到右边 */}
+		<span class="friend-card__avatar" data-friend-avatar aria-hidden="true">
+			<img
+				class="friend-card-avatar__img"
+				src={imgurl}
+				data-src={imgurl}
+				alt=""
+				loading="lazy"
+				decoding="async"
+			/>
+			<span class="friend-card__avatar-fallback">{initial}</span>
+		</span>
+
+		{/* 第一层：默认只有名字与地址，悬停时左侧让出头像的位置 */}
+		<span class="friend-card__header">
+			<span class="friend-card__meta">
+				<span class="friend-card__name-row">
+					<strong class="friend-card__name" title={title}>{title}</strong>
+					{/* 跳转箭头：常占位不显形，悬停时浮现 */}
+					<span class="friend-card__jump-icon">
+						<Icon
+							name="material-symbols:arrow-outward-rounded"
+							class="friend-card__jump-glyph"
+						/>
+					</span>
+				</span>
+
+				<span class="friend-card__url" title={href}>{hostname}</span>
+			</span>
+		</span>
+
+		{/* 第二层：介绍占满整行，悬停时按内容展开，最多 6 行 */}
+		<span class="friend-card__desc">{desc}</span>
+	</a>
 </div>

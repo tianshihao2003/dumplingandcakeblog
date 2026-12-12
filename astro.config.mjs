@@ -177,6 +177,9 @@ export default defineConfig({
 				if (pathname === "/bangumi/" && !siteConfig.pages.bangumi) {
 					return false;
 				}
+				if (pathname.startsWith("/album/") && !siteConfig.pages.album) {
+					return false;
+				}
 
 				return true;
 			},

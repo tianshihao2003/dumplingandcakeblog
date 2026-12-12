@@ -31,9 +31,46 @@ function scrollsHorizontally(
 /**
  * 从事件目标向上找第一个「还有余量可滚」的容器。
  * `body` / `html` 不算：那正是外层页面本身，交还给调用方处理。
+ *
+ * 滚轮会在一秒内触发几十次，每次逐层 getComputedStyle + scrollHeight 会强制布局。
+ * 因此把结果缓存 200ms，并在 pointerdown / touchstart 时清空：
+ * 一次手势内祖先链和可滚状态不会变，菜单展开等交互之后会重新测量。
  */
+const CACHE_TTL = 200;
+let scrollableCache = new WeakMap<Element, boolean>();
+let cacheAt = 0;
+let cacheHooksBound = false;
+
+function bindCacheHooks(): void {
+	if (cacheHooksBound) return;
+	cacheHooksBound = true;
+	const reset = () => {
+		scrollableCache = new WeakMap();
+		cacheAt = 0;
+	};
+	window.addEventListener("resize", reset, { passive: true });
+	window.addEventListener("pointerdown", reset, { passive: true });
+	window.addEventListener("touchstart", reset, { passive: true });
+}
+
+function isScrollable(node: Element, now: number): boolean {
+	if (now - cacheAt > CACHE_TTL) {
+		scrollableCache = new WeakMap();
+		cacheAt = now;
+	}
+	const cached = scrollableCache.get(node);
+	if (cached !== undefined) return cached;
+	const style = getComputedStyle(node);
+	const result =
+		scrollsVertically(node, style) || scrollsHorizontally(node, style);
+	scrollableCache.set(node, result);
+	return result;
+}
+
 export function scrollConsumedBy(target: EventTarget | null): boolean {
 	if (!(target instanceof Element)) return false;
+	bindCacheHooks();
+	const now = performance.now();
 	// 事件目标可能是 SVG / 图片等非 HTMLElement，统一走 Element 接口
 	for (
 		let node: Element | null = target;
@@ -42,8 +79,7 @@ export function scrollConsumedBy(target: EventTarget | null): boolean {
 		node !== document.documentElement;
 		node = node.parentElement
 	) {
-		const style = getComputedStyle(node);
-		if (scrollsVertically(node, style) || scrollsHorizontally(node, style)) {
+		if (isScrollable(node, now)) {
 			return true;
 		}
 	}

@@ -10,7 +10,7 @@
 | `/archive/` | 归档 + 统计 | `siteConfig.archiveStats` |
 | `/categories/` | 分类知识图谱 | `siteConfig.pages.categories` |
 | `/moments/` | 说说 / 闪念 | `momentConfig` |
-| `/album/` | 相册列表 | `albumConfig` + `public/gallery/` |
+| `/album/` | 相册列表（默认关闭） | `siteConfig.pages.album` + `albumConfig` + `public/gallery/` |
 | `/friends/` | 友链 | `friendsConfig` |
 | `/guestbook/` | 留言板 | `guestbookConfig` |
 | `/books/` | 书架 | `content/影视/book` |
@@ -27,6 +27,9 @@
 - 图片放 `public/gallery/<相册名>/`，文件夹名就是相册 id。
 - 元数据（日期、地点、标签、描述）在 `src/config/albumConfig.ts`；不登记也能显示。
 - 旧的 `src/content/相册/` 与图床相册已废弃。
+- 本站已把相册迁到独立站点 gallery.tsh520.cn，`siteConfig.pages.album` 设为 `false`：
+  导航、移动端菜单、快捷导航、页脚的相册入口一并隐藏，`/album/` 跳 404。
+  想恢复站内相册，把它改回 `true` 即可。
 
 ## 足迹
 

@@ -1,0 +1,266 @@
+---
+import { Icon } from "astro-icon/components";
+import botAvatar from "@/assets/images/firefly.png";
+import CopyCheckIcon from "@/components/common/CopyCheckIcon.astro";
+import { friendsPageConfig, profileConfig } from "@/config";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import type { FriendChatMessage } from "@/types/config";
+
+interface Props {
+	messages: FriendChatMessage[];
+}
+
+const { messages } = Astro.props;
+
+const site = friendsPageConfig.siteInfo;
+const notes = friendsPageConfig.notes;
+const applyLink = friendsPageConfig.applyLink;
+
+// 对话两侧头像：团子用站点标识，站长用站点头像
+const ownerAvatar = profileConfig.avatar;
+const catAvatar = botAvatar.src;
+
+const siteInfoRows = site
+	? [
+			{ label: i18n(I18nKey.siteNameLabel), value: site.name },
+			{ label: i18n(I18nKey.siteDescLabel), value: site.desc },
+			{ label: i18n(I18nKey.siteUrlLabel), value: site.url },
+			{ label: i18n(I18nKey.siteAvatarLabel), value: site.avatar },
+		].filter((row) => Boolean(row.value))
+	: [];
+
+// 「全部复制」的成稿：标题：值，一行一条
+const allSiteInfoText = siteInfoRows
+	.map((row) => `${row.label}：${row.value}`)
+	.join("\n");
+---
+
+<section class="friend-chat" data-friend-chat>
+  <!-- 对话气泡：滚动进入视口后逐个弹出，气泡内打字机逐字显示 -->
+  <div class="friend-chat__messages" aria-label={i18n(I18nKey.friendRulesTitle)}>
+    {messages.map((msg) => (
+      <div
+        class:list={[
+          "friend-chat__item",
+          msg.role === "owner" ? "friend-chat__item--right" : "friend-chat__item--left",
+        ]}
+        data-friend-chat-item
+        data-text={msg.text}
+      >
+        <span class="friend-chat__avatar" aria-hidden="true">
+          {msg.role === "cat" ? (
+            <img
+              class="friend-chat__avatar-img"
+              src={catAvatar}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          ) : ownerAvatar ? (
+            <img
+              class="friend-chat__avatar-img"
+              src={ownerAvatar}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <span class="friend-chat__avatar-text">{msg.name}</span>
+          )}
+        </span>
+        <div class="friend-chat__body">
+          <span class="friend-chat__name">{msg.name}</span>
+          <div class="friend-chat__bubble">
+            {/* 整句先由服务端渲染在 DOM 里：无 JS 时照常显示，脚本再逐字重打 */}
+            <p class="friend-chat__text" data-friend-chat-text>{msg.text}</p>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- 规则与复制区 -->
+  <div class="friend-apply">
+    <!-- 左：注意事项 -->
+    {(notes?.length || applyLink) && (
+      <div class="friend-apply__notes">
+        {notes && notes.length > 0 && (
+          <>
+            <h3 class="friend-apply__notes-title">
+              <Icon name="material-symbols:info-outline-rounded" class="friend-apply__notes-icon" />
+              {i18n(I18nKey.friendNotesTitle)}
+            </h3>
+            <ul class="friend-apply__note-list">
+              {notes.map((item) => (
+                <li class="friend-apply__note">
+                  <span class="friend-apply__note-dot" aria-hidden="true" />
+                  <p><strong>{item.title}</strong>：{item.content}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {applyLink && (
+          <a
+            class="friend-apply__btn"
+            href={applyLink}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="material-symbols:edit-square-outline" class="friend-apply__btn-icon" />
+            {i18n(I18nKey.friendApplyUnderstood)}
+          </a>
+        )}
+      </div>
+    )}
+
+    <!-- 右：本站信息（用于复制） -->
+    {site && siteInfoRows.length > 0 && (
+      <div class="friend-apply__site">
+        <div class="friend-apply__site-head">
+          <h3 class="friend-apply__site-title">
+            <Icon name="material-symbols:content-copy-outline-rounded" class="friend-apply__site-icon" />
+            {i18n(I18nKey.friendSiteInfo)}
+          </h3>
+          <button
+            type="button"
+            class="friend-apply__copy-all"
+            data-copy-text={allSiteInfoText}
+            aria-label={i18n(I18nKey.copyAll)}
+            title={allSiteInfoText}
+          >
+            <CopyCheckIcon class="friend-apply__copy-glyph" />
+            {/* 两个标签都渲染，靠 .is-copied 互换 */}
+            <span class="friend-apply__copy-idle">{i18n(I18nKey.copyAll)}</span>
+            <span class="friend-apply__copy-done">{i18n(I18nKey.copied)}</span>
+          </button>
+        </div>
+        <div class="friend-apply__rows">
+          {siteInfoRows.map((row) => (
+            <div class="friend-apply__row">
+              <div class="friend-apply__row-text">
+                <span class="friend-apply__row-label">{row.label}</span>
+                <span class="friend-apply__row-value" title={row.value}>{row.value}</span>
+              </div>
+              <button
+                type="button"
+                class="friend-apply__copy"
+                data-copy-text={row.value}
+                aria-label={`${i18n(I18nKey.copyPrefix)}${row.label}`}
+              >
+                <CopyCheckIcon class="friend-apply__copy-glyph" />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  import { definePageIsland } from "@/utils/swup-lifecycle";
+
+  // 已播放过的对话根节点，防止重复触发
+  const playedRoots = new WeakSet<HTMLElement>();
+
+  function sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  // 打字机：逐字写入气泡文本，打字期间显示光标
+  async function typewriter(el: HTMLElement, text: string): Promise<void> {
+    const speed = 40;
+    for (let i = 1; i <= text.length; i++) {
+      el.textContent = text.slice(0, i);
+      await sleep(speed);
+    }
+  }
+
+  async function playChat(root: HTMLElement): Promise<void> {
+    if (playedRoots.has(root)) return;
+    playedRoots.add(root);
+
+    const items = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-friend-chat-item]"),
+    );
+
+    // 尊重减少动态偏好：直接显示全部内容
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    for (const item of items) {
+      const text = item.dataset.text ?? "";
+      const textEl = item.querySelector<HTMLElement>("[data-friend-chat-text]");
+      const bubble = item.querySelector<HTMLElement>(".friend-chat__bubble");
+
+      item.classList.add("is-active");
+      if (!textEl || reduced) continue;
+
+      // 打字前先钉住终态宽度，避免气泡逐字变宽反复重排
+      if (bubble && !bubble.style.width) {
+        bubble.style.width = `${bubble.offsetWidth + 1}px`;
+      }
+
+      textEl.textContent = "";
+      item.classList.add("is-typing");
+      await sleep(350);
+      await typewriter(textEl, text);
+      item.classList.remove("is-typing");
+      await sleep(300);
+    }
+  }
+
+  function initFriendChat(): void {
+    const roots = document.querySelectorAll<HTMLElement>("[data-friend-chat]");
+    if (!roots.length) return;
+
+    roots.forEach((root) => {
+      if (playedRoots.has(root)) return;
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              observer.disconnect();
+              void playChat(root);
+            }
+          }
+        },
+        { threshold: 0.3 },
+      );
+      observer.observe(root);
+    });
+  }
+
+  // 复制按钮：确认写入成功后才切成对勾，1.5s 后复原
+  function initFriendCopy(): void {
+    document
+      .querySelectorAll<HTMLElement>(
+        ".friend-apply__copy[data-copy-text], .friend-apply__copy-all[data-copy-text]",
+      )
+      .forEach((btn) => {
+        if (btn.dataset.copyBound === "true") return;
+        btn.dataset.copyBound = "true";
+        btn.addEventListener("click", () => {
+          void navigator.clipboard
+            .writeText(btn.dataset.copyText ?? "")
+            .then(() => {
+              btn.classList.add("is-copied");
+              setTimeout(() => btn.classList.remove("is-copied"), 1500);
+            })
+            .catch(() => {
+              // 剪贴板被拒时保持原图标，不假装成功
+            });
+        });
+      });
+  }
+
+  function initAll(): void {
+    initFriendChat();
+    initFriendCopy();
+  }
+
+  // 只存在于 /friends/，随容器进出
+  definePageIsland({ name: "friend-chat", mount: initAll });
+</script>

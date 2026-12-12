@@ -2,11 +2,16 @@
 import Icon from "@/components/common/Icon.astro";
 import PageTitle from "@/components/common/PageTitle.astro";
 import AlbumCard from "@/components/pages/album/AlbumCard.astro";
+import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { getAlbums } from "@/utils/gallery-utils";
 import "@/styles/pages/album.css";
+
+if (!siteConfig.pages.album) {
+	return Astro.redirect("/404/");
+}
 
 // 2026-12-03 按明仔 my-blog 重构：
 // 相册 = public/gallery/<文件夹名>/，只展示本地图片；

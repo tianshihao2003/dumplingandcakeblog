@@ -835,23 +835,12 @@ export function mountHomeHero(): () => void {
 			hoverAnimations.clear();
 		};
 
-		let freezeFrame = 0;
-		const freezeScroll = () => {
-			freezeFrame = 0;
-			if (!isAnimating) return;
-			if (window.scrollY !== 0) window.scrollTo(0, 0);
-			freezeFrame = requestAnimationFrame(freezeScroll);
-		};
-
 		const lock = () => {
 			isAnimating = true;
 			coverFrozen = true;
 			stopHover();
 			window.scrollTo(0, 0);
 			scrollDriver?.progress(0);
-			// 只靠 preventDefault 不够稳：不可取消的滚轮、键盘、拖滚动条都能绕过，
-			// 所以动画期间每帧再把位置按回 0，pin 期间视觉本来就停在原处
-			if (!freezeFrame) freezeFrame = requestAnimationFrame(freezeScroll);
 		};
 
 		const unlock = () => {
@@ -957,13 +946,15 @@ export function mountHomeHero(): () => void {
 		}
 
 		const handleWheel = (event: WheelEvent) => {
+			// 已经离开首屏时这里什么都不做，先走这条廉价分支，
+			// 避免每个滚轮事件都去逐层测量可滚容器（会强制布局）。
+			if (window.scrollY > 1) return;
 			// 指针停在可滚列表（歌单、站点浮层、导航菜单）上时，这一下归列表消化
 			if (scrollConsumedBy(event.target)) return;
 			if (isAnimating) {
 				event.preventDefault();
 				return;
 			}
-			if (window.scrollY > 1) return;
 			if (event.deltaY > 0) {
 				if (form !== "cover") return;
 				event.preventDefault();
@@ -1057,7 +1048,6 @@ export function mountHomeHero(): () => void {
 
 		// 交给挂载入口在卸载时调用（不能走 animationContext.add —— 它会立即执行）
 		coverCleanup = () => {
-			if (freezeFrame) cancelAnimationFrame(freezeFrame);
 			stopHover();
 		};
 	};

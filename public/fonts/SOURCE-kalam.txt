@@ -1,0 +1,11 @@
+Kalam
+Author: Indian Type Foundry (Jonny Pinhorn) — https://www.indiantypefoundry.com/
+Source: Google Fonts — https://fonts.google.com/specimen/Kalam
+File: latin subset only (U+0000-00FF 等基础拉丁字符)，700 字重
+
+用于首页封面第一形态的主标题（displayName）。选它是因为 Permanent Marker 只有
+大写字形，写 DangoCake 也会显示成全大写；Kalam 有真正的小写，马克笔质感和粗细
+跟原来最接近。只有 latin 子集，标题里若出现中文会自动回退到站点的无衬线字体。
+
+许可：SIL Open Font License 1.1（可免费商用、可再分发，保留本说明即可）。
+许可证全文：https://openfontlicense.org/open-font-license-official-text/

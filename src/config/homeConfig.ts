@@ -105,7 +105,7 @@ export const homeConfig: HomeConfig = {
 			image: `${homeImage}/portrait/td.webp`,
 			alt: "团子引导贴纸",
 			lines: [
-				"欢迎来到团子和蛋糕的博客！",
+				"欢迎来到 DangoCake's Blog！",
 				"往下滑，封面会碎成拼图，再合拢成一张照片。",
 				"继续往下还有五幕影像和站点数据，慢慢逛。",
 			],

@@ -5,8 +5,8 @@ import type { FooterConfig } from "../types/config";
  * 巨型字用 4–9 个大写字母最好看；角色 letter 是巨型字里的字母下标（从 0 开始）。
  */
 export const footerConfig: FooterConfig = {
-	wordmark: "DUMPLING",
-	brand: "团子和蛋糕",
+	wordmark: "DANGOCAKE",
+	brand: "DangoCake's Blog",
 	blurb: "技术分享、生活记录，以及一些没什么用但很开心的小玩意。",
 	tagline: "记录技术，也记录生活里那些值得留下的瞬间。",
 
@@ -25,7 +25,11 @@ export const footerConfig: FooterConfig = {
 			links: [
 				{ label: "书架", href: "/books/" },
 				{ label: "影视与游戏", href: "/movies-games/" },
-				{ label: "相册", href: "/album/" },
+				{
+					label: "相册",
+					href: "https://gallery.tsh520.cn/",
+					external: true,
+				},
 				{ label: "足迹", href: "/life/places/" },
 			],
 		},
@@ -65,7 +69,7 @@ export const footerConfig: FooterConfig = {
 		},
 	],
 
-	copyright: "Copyright © 2025-2026 团子和蛋糕 保留版权所有.",
+	copyright: "Copyright © 2025-2026 DangoCake's Blog 保留版权所有.",
 
 	legal: [
 		{

@@ -314,7 +314,10 @@ if (isLocalSrcLogo) {
 			}
 
 			var isScrolled = navbar.classList.contains('scrolled');
-			if (wasScrolled !== isScrolled || isScrolled) {
+			// 只在收缩状态切换时重算左右段位置。收缩态下每帧重算会读 4 个
+			// getBoundingClientRect 再写 left/right，等于每帧强制一次整页布局；
+			// 容器宽度变化由 ResizeObserver 补（见下方 scheduleLayoutUpdate）。
+			if (wasScrolled !== isScrolled) {
 				requestAnimationFrame(updateCompactLayout);
 			}
 			ticking = false;

@@ -810,7 +810,6 @@ function setupScenes(
 			if (
 				event.ctrlKey ||
 				!event.cancelable ||
-				scrollConsumedBy(event.target) ||
 				(event.target instanceof Node && stands.contains(event.target))
 			)
 				return;
@@ -822,8 +821,11 @@ function setupScenes(
 					Math.abs(event.deltaX) > 1.2 * Math.abs(event.deltaY);
 			}
 			lastWheelTime = event.timeStamp;
+			// 只在真正要接管横向手势的区间里才问「指针下是不是可滚列表」：
+			// 逐层 getComputedStyle 很贵，页面其余位置的滚轮不该付这笔钱。
 			if (!horizontalGesture || scroll < galleryStart || scroll > galleryEnd)
 				return;
+			if (scrollConsumedBy(event.target)) return;
 			// 一次双轴手势锁定主方向，余下的纵向抖量不在临界点改变页面坐标。
 			const unit =
 				event.deltaMode === WheelEvent.DOM_DELTA_LINE

@@ -8,7 +8,7 @@ const SITE_LANG = "zh_CN";
 
 export const siteConfig: SiteConfig = {
 	// 站点标题
-	title: "团子和蛋糕的博客",
+	title: "DangoCake's Blog",
 
 	// 站点副标题
 	subtitle: "",
@@ -75,9 +75,7 @@ export const siteConfig: SiteConfig = {
 			alt: "🍀",
 		},
 		// 导航栏标题
-		title: "团子和蛋糕",
-		// 悬停时显示的互动颜文字
-		hoverTitle: "w(ﾟДﾟ)w 不要走！再看看嘛！",
+		title: "DangoCake's Blog",
 		// 全宽导航栏，导航栏是否占满屏幕宽度，true：占满，false：不占满
 		widthFull: false,
 		// 导航栏图标和标题是否跟随主题色
@@ -91,7 +89,7 @@ export const siteConfig: SiteConfig = {
 	portal: {
 		announcement: {
 			enable: true,
-			text: "欢迎来到团子和蛋糕的博客！这里有技术分享、生活记录和更多有趣内容。",
+			text: "欢迎来到 DangoCake's Blog！这里有技术分享、生活记录和更多有趣内容。",
 		},
 		dailyQuote: {
 			enable: true,
@@ -179,6 +177,8 @@ export const siteConfig: SiteConfig = {
 		changelog: true,
 		// 分类图谱页面开关（/categories/ 的四层知识图谱）
 		categories: true,
+		// 站点相册页面开关（/album/，本地 public/gallery/）：相册已迁到 gallery.tsh520.cn
+		album: false,
 	},
 
 	// 说说页面封面配置（微信朋友圈风格）
