@@ -30,7 +30,11 @@ export const footerConfig: FooterConfig = {
 					href: "https://gallery.tsh520.cn/",
 					external: true,
 				},
-				{ label: "足迹", href: "/life/places/" },
+				{
+					label: "足迹",
+					href: "https://gallery.tsh520.cn/map",
+					external: true,
+				},
 			],
 		},
 		{

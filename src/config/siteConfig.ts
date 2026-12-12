@@ -55,7 +55,7 @@ export const siteConfig: SiteConfig = {
 	favicon: [
 		{
 			// 图标文件路径
-			src: "/favicon/favicon-light-192.png",
+			src: "/favicon/favicon-dango-192.png",
 			// 可选，图标大小
 			sizes: "192x192",
 		},
@@ -71,8 +71,8 @@ export const siteConfig: SiteConfig = {
 		// 4. 网络图片: { type: "url", value: "https://example.com/logo.png", alt: "Logo" }
 		logo: {
 			type: "image",
-			value: "assets/images/firefly.png",
-			alt: "🍀",
+			value: "assets/images/dango.png",
+			alt: "团子",
 		},
 		// 导航栏标题
 		title: "DangoCake's Blog",
@@ -177,8 +177,8 @@ export const siteConfig: SiteConfig = {
 		changelog: true,
 		// 分类图谱页面开关（/categories/ 的四层知识图谱）
 		categories: true,
-		// 站点相册页面开关（/album/，本地 public/gallery/）：相册已迁到 gallery.tsh520.cn
-		album: false,
+		// 足迹页面开关（/life/places/）：已迁到 gallery.tsh520.cn/map，站内页面关闭
+		places: false,
 	},
 
 	// 说说页面封面配置（微信朋友圈风格）

@@ -1,5 +1,4 @@
 import type { FriendsPageConfig } from "../types/config";
-import { profileConfig } from "./profileConfig";
 import { siteConfig } from "./siteConfig";
 
 // 友链数据在 src/content/友链/ 目录下，每个 .md 一个友链；
@@ -25,10 +24,7 @@ export const friendsPageConfig: FriendsPageConfig = {
 		name: siteConfig.title,
 		desc: "团子和蛋糕的博客，分享技术见解与生活感悟的个人空间。",
 		url: siteConfig.site_url,
-		avatar: new URL(
-			profileConfig.avatar || "/assets/ziyuan/tx.webp",
-			siteConfig.site_url,
-		).href,
+		avatar: new URL("/assets/ziyuan/dango.webp", siteConfig.site_url).href,
 		email: "3109581507@qq.com",
 	},
 
@@ -56,18 +52,18 @@ export const friendsPageConfig: FriendsPageConfig = {
 	chat: [
 		{
 			role: "cat",
-			name: "团子",
-			text: "有人来访？报上名号，本团子最爱认识新朋友啦～",
+			name: "捣蛋团",
+			text: "哟，来了个新面孔？报上名来，不然本捣蛋团可要往你茶杯里撒辣椒粉咯～",
 		},
 		{
 			role: "owner",
 			name: "站长",
-			text: "团子不得无礼！欢迎各位大佬来小破站串门～",
+			text: "捣蛋团，收敛一点！欢迎各位大佬来小破站串门～",
 		},
 		{
 			role: "cat",
-			name: "团子",
-			text: "抱歉抱歉，第一时间没认出大佬，里边请，茶水管够，把这儿当自己家就好～",
+			name: "捣蛋团",
+			text: "嘿嘿，被抓包啦～里边请里边请，椅子随便坐，就是别碰我的恶作剧道具哦～",
 		},
 	],
 };

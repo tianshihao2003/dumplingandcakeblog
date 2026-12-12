@@ -112,7 +112,7 @@ export type SiteConfig = {
 		musicPage: boolean; // 音乐页面开关
 		changelog: boolean; // 更新日志页面开关
 		categories: boolean; // 分类图谱页面开关（/categories/）
-		album: boolean; // 站点相册开关（/album/），关闭后导航与页脚入口一并隐藏
+		places: boolean; // 足迹页面开关（/life/places/），关闭后跳 404
 	};
 
 	// 分类导航栏开关
@@ -941,23 +941,6 @@ export type BackgroundWallpaperConfig = {
 	};
 };
 
-// 相册配置
-// 图片放在 public/gallery/<文件夹名>/ 下，文件夹名就是相册 id；
-// folder 里没有图片的相册不会出现在页面上，也不会生成详情页。
-export type AlbumEntryConfig = {
-	id: string; // 相册 id，必须与 public/gallery/ 下的文件夹名一致
-	name?: string; // 显示名称，缺省用文件夹名
-	description?: string; // 相册描述
-	date?: string; // 日期 YYYY-MM-DD，用于排序
-	location?: string; // 拍摄地点
-	tags?: string[]; // 标签，用于顶部筛选
-	cover?: string; // 手动指定封面（public 路径或外链），缺省取 cover.* 或第一张
-};
-
-export type AlbumConfig = {
-	albums: AlbumEntryConfig[]; // 可选的相册元数据；未登记的文件夹也能自动显示
-};
-
 // 广告栏配置
 export type AdConfig = {
 	title?: string; // 广告栏标题
@@ -1010,7 +993,7 @@ export type FriendNote = {
 };
 
 export type FriendChatMessage = {
-	role: "cat" | "owner"; // cat=左侧（团子），owner=右侧（站长）
+	role: "cat" | "owner"; // cat=左侧（捣蛋团），owner=右侧（站长）
 	name: string; // 显示名字
 	text: string; // 对话内容，逐字显示
 };

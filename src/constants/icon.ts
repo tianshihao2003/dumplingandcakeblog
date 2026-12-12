@@ -17,7 +17,7 @@ export const defaultFavicons: Favicon[] = [
 		sizes: "180x180",
 	},
 	{
-		src: "/favicon/favicon-light-192.png",
+		src: "/favicon/favicon-dango-192.png",
 		theme: "light",
 		sizes: "192x192",
 	},
