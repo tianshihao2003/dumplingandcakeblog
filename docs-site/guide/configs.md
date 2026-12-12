@@ -15,8 +15,7 @@
 | `fontConfig.ts` | 站点字体、代码字体 | `selected`、`fontList` |
 | `coverImageConfig.ts` | 封面尺寸、随机图、API 回退 | `randomCoverImage` |
 | `expressiveCodeConfig.ts` | 代码块主题、折叠、语言徽章 | `theme`、`showLineNumbers` |
-| `albumConfig.ts` | 相册元数据（图片在 `public/gallery/`，开关在 `siteConfig.pages.album`） | `albums` |
-| `friendsConfig.ts` | 友链申请与默认友链分组 | `friends`、`apply` |
+| `friendsConfig.ts` | 友链页文案：对话气泡、注意事项、本站信息、申请链接（友链数据在 `content/友链/`） | `chat`、`notes`、`siteInfo`、`applyLink` |
 | `sponsorConfig.ts` | 打赏方式与名单 | `methods`、`sponsors` |
 | `announcementConfig.ts` | 公告内容（灵动岛设置面板也会读） | `title`、`content` |
 | `footerConfig.ts` | 页脚大字、栏目、社交 | `wordmark`、`columns` |
@@ -42,7 +41,7 @@
 | `PUBLIC_UMAMI_*` | Umami 统计与分享 ID |
 | `PUBLIC_WALINE_SERVER` | Waline 评论服务 |
 | `PUBLIC_IMAGEBED_*` | 图床上传 |
-| `PUBLIC_AMAP_KEY*` | 足迹页高德地图 |
+| `PUBLIC_AMAP_KEY*` | 原站内足迹页的高德地图（页面已关闭） |
 | `PUBLIC_TTS_SERVER` | 文章朗读服务 |
 | `DASHSCOPE_API_KEY` | 生成摘要脚本（服务端） |
 

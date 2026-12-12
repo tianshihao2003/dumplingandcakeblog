@@ -8,14 +8,13 @@
 | `/posts/` | 文章列表（列表 / 网格视图） | `siteConfig.pages.postList` |
 | `/posts/<slug>/` | 文章详情 | frontmatter |
 | `/archive/` | 归档 + 统计 | `siteConfig.archiveStats` |
-| `/categories/` | 分类知识图谱 | `siteConfig.pages.categories` |
+| `/categories/` | 分类知识图谱（分类没有独立页面，分类链接都落这里） | `siteConfig.pages.categories` |
 | `/moments/` | 说说 / 闪念 | `momentConfig` |
-| `/album/` | 相册列表（默认关闭） | `siteConfig.pages.album` + `albumConfig` + `public/gallery/` |
-| `/friends/` | 友链 | `friendsConfig` |
+| `/friends/` | 友链（按 tags 折叠分组 + 对话气泡 / 注意事项 / 本站信息复制） | `friendsConfig`（页面文案）+ `content/友链/`（数据） |
 | `/guestbook/` | 留言板 | `guestbookConfig` |
 | `/books/` | 书架 | `content/影视/book` |
 | `/movies-games/` | 影视与游戏 | `content/影视/game` |
-| `/life/places/` | 足迹地图 | 高德 Key、`content/足迹/` |
+| `/life/places/` | 足迹地图（已关闭，导航/页脚外链 gallery.tsh520.cn/map） | `siteConfig.pages.places`、`content/足迹/` |
 | `/projects/` | 导航站 / 好站收藏 | `content/导航/` |
 | `/changelog/` | 更新日志 | `content/更新日志/` |
 | `/circle/` | 朋友圈动态流 | `circleConfig` |
@@ -24,19 +23,15 @@
 
 ## 相册
 
-- 图片放 `public/gallery/<相册名>/`，文件夹名就是相册 id。
-- 元数据（日期、地点、标签、描述）在 `src/config/albumConfig.ts`；不登记也能显示。
-- 旧的 `src/content/相册/` 与图床相册已废弃。
-- 本站已把相册迁到独立站点 gallery.tsh520.cn，`siteConfig.pages.album` 设为 `false`：
-  导航、移动端菜单、快捷导航、页脚的相册入口一并隐藏，`/album/` 跳 404。
-  想恢复站内相册，把它改回 `true` 即可。
+站内相册已整体删除（2026-12-12），代码、`public/gallery/` 图片都不在了；相册由独立站点 gallery.tsh520.cn 承担，页脚「相册」是外链。
 
 ## 足迹
 
-- 条目在 `src/content/足迹/`，按时间线展示。
-- 地图用高德，`.env` 里配 `PUBLIC_AMAP_KEY`、`PUBLIC_AMAP_KEY_PLACES`。
-- 照片查看器与 Fancybox、Swup 兼容，换页会清理实例。
+站内足迹页已关闭（2026-12-12，`siteConfig.pages.places = false`，访问跳 404），导航「记录 → 足迹」、页脚、移动端菜单都改指 https://gallery.tsh520.cn/map。
+
+- 条目仍保留在 `src/content/足迹/`，站内统计（侧栏生活统计等）继续读这份数据。
+- 原页面的高德地图配置（`PUBLIC_AMAP_KEY*`）随页面一起不再使用。
 
 ## 无侧栏页面
 
-文章详情、文章列表、分类详情、导航站、归档、说说、留言板、更新日志、友链、影视与游戏、相册都是无侧栏布局。规则在 `MainGridLayout.astro` 的 `NO_SIDEBAR_PAGE_TYPES`，宽度在 `styles/features/no-sidebar-pages.css`。
+文章详情、文章列表、分类详情、导航站、归档、说说、留言板、更新日志、友链、影视与游戏都是无侧栏布局。规则在 `MainGridLayout.astro` 的 `NO_SIDEBAR_PAGE_TYPES`，宽度在 `styles/features/no-sidebar-pages.css`。

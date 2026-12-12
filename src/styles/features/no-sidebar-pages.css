@@ -125,16 +125,13 @@ html:has(#content-wrapper[data-no-sidebar="projects"]) #main-content-wrapper {
 	}
 }
 
-/* 友链 /friends/ —— 卡片改成「头像 + 名字」一行后要更宽才排得下多列，
-   站长要求从 932px 放宽到**视口的 4/5**（与导航站同一套写法） */
+/* 友链 /friends/ —— 2026-12-12 复刻参考站版式：内容区宽度对齐参考站
+   max-w-5xl(1024px) 减 px-6(24px×2) = 976px，并居中。
+   这样卡片内文字距屏幕边缘与参考站完全一致（(视口-1024)/2 + 24 + 36）。 */
 @media (min-width: 768px) {
 	html:has(#content-wrapper[data-no-sidebar="friends"]) #content-wrapper {
-		max-width: 100%;
-	}
-}
-@media (min-width: 1280px) {
-	html:has(#content-wrapper[data-no-sidebar="friends"]) #content-wrapper {
-		max-width: 80vw;
+		max-width: 61rem;
+		margin-inline: auto;
 	}
 }
 
@@ -153,33 +150,5 @@ html:has(#content-wrapper[data-no-sidebar="projects"]) #main-content-wrapper {
 /* 左栏要 position: sticky —— 祖先 #main-content-wrapper 是 overflow: hidden 会成为
    「滚动容器」而自身不滚，sticky 直接失效（动态页/导航页踩过同一个坑），本页换 clip */
 html:has(#content-wrapper[data-no-sidebar="movies-games"]) #main-content-wrapper {
-	overflow: clip;
-}
-
-/* 相册 /album/ —— 相册列表卡片，左右小组件去掉，整页占视口 4/5（与导航站/影视页同一套写法） */
-@media (min-width: 768px) {
-	html:has(#content-wrapper[data-no-sidebar="album-list"]) #content-wrapper {
-		max-width: 100%;
-	}
-}
-@media (min-width: 1280px) {
-	html:has(#content-wrapper[data-no-sidebar="album-list"]) #content-wrapper {
-		max-width: 80vw;
-	}
-}
-
-/* 相册详情 /album/<相册>/ —— 三列瀑布流，比列表更宽（参考明仔的 88rem 画布） */
-@media (min-width: 768px) {
-	html:has(#content-wrapper[data-no-sidebar="album"]) #content-wrapper {
-		max-width: 100%;
-	}
-}
-@media (min-width: 1280px) {
-	html:has(#content-wrapper[data-no-sidebar="album"]) #content-wrapper {
-		max-width: 88vw;
-	}
-}
-/* 背景是 fixed 模糊图，祖先的 overflow: hidden / transform 会让它整块抖动，这里换 clip */
-html:has(#content-wrapper[data-no-sidebar="album"]) #main-content-wrapper {
 	overflow: clip;
 }

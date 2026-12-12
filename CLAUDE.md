@@ -61,13 +61,12 @@ src/
 │   ├── layout/          # 布局组件：Navbar, Footer, SideBar, HomeHero... (23)
 │   ├── misc/            # License, RelatedPosts, SharePoster (3)
 │   ├── moments/         # 动态卡片与评论弹窗
-│   ├── pages/           # 页面级组件：album（AlbumCard/PhotoCard）, bangumi, books（Bookshelf/BookCard：3D 书本卡片 + 影视页同款胶囊筛选（分类+读过/在读/想读）+ ClientPagination 分页 8/6 本每页，SSR 隐藏非首页防闪烁）, movies-games, music (13)
+│   ├── pages/           # 页面级组件：bangumi, books（Bookshelf/BookCard：3D 书本卡片 + 影视页同款胶囊筛选（分类+读过/在读/想读）+ ClientPagination 分页 8/6 本每页，SSR 隐藏非首页防闪烁）, movies-games, music (11)
 │   └── widget/          # 侧栏 Widget (27)
-├── config/              # 站点配置（30 个 .ts，index.ts barrel export；含 albumConfig.ts）
+├── config/              # 站点配置（index.ts barrel export）
 ├── constants/           # 常量：页面尺寸、主题模式、图标、链接预设
 ├── content/             # Astro Content Collections（10 个集合；集合键名 posts/spec/moments/bangumi/places/daohang/ziyuan/friends/tombstones/changelog —— **键名是英文，不随磁盘目录改名，getCollection() 一律用键名**）
 │   ├── 文章/ 页面/ 动态/ 影视/ 足迹/ 导航/ 资源/ 更新日志/   # 对应集合键 posts/spec/moments/bangumi/places/daohang/ziyuan/changelog
-│   ├── 相册/            # ⚠️ 2026-12-03 起不在集合内：相册改为 public/gallery/<文件夹名>/（见 §5.12）
 │   ├── 页面/            # spec 集合：about.mdx 为组件化 Q&A，friends.md / guestbook.md 分别渲染进 /friends/ 与 /life/guestbook/ 下方正文
 │   ├── 友链/            # friends 集合；子目录 友链/墓碑/ 为 tombstones 集合（friends 的 glob 已加 `!墓碑/**` 排除，否则墓碑文件会被 friends 集合收进去导致 zod 校验失败）
 │   └── 笔记本归档/      # ⚠️ 不在任何集合内（2026-10-20 笔记功能下线）：私人笔记 78 篇 + 7 个 _index.json，已写入 .gitignore，只留在本地 Obsidian 库，**不进 git、不参与构建**
@@ -78,7 +77,6 @@ src/
 ├── content/notes/       # Obsidian 笔记（不发布；2026-10-08 从 src/notes 并入，Obsidian 库根 = src/content）
 ├── pages/               # 路由（36 个文件；admin 后台已删除，勿重建）
 │   ├── api/             # JSON API (3)：calendar.json.ts, home-stats.json.ts, knowledge-graph.json.ts
-│   ├── album/           # /album/ 列表 + /album/[album]/ 详情（2026-12-03 本地图片相册）
 │   ├── bangumi/ books/ categories/ life/ moments/ posts/ // moments/[slug] 已删除
 │   └── 404, about, archive, apps, changelog, circle, debug-urls, friends,
 │       guestbook, movies-games/, music, projects, search,
@@ -97,7 +95,7 @@ src/
 └── utils/               # 工具函数（60 个文件，含 changelog.ts / tag-graph 控制器 / tts-text 正文提取等）
     ├── graph/           # 四层知识图谱：geometry/mindmap/playback/renderer/scene/simulation/types
     ├── 8 个控制器模块   # 见第 10 节
-    └── 业务工具         # content-utils, category-tree（文件夹即分类，多级 `a/b` 推导 + CategoryNode 树）, date-utils, image-utils, url-utils, gallery-utils（本地相册扫描）, tts-text（朗读正文提取）...
+    └── 业务工具         # content-utils, category-tree（文件夹即分类，多级 `a/b` 推导 + CategoryNode 树）, date-utils, image-utils, url-utils, tts-text（朗读正文提取）...
 
 # 根目录其他重要文件
 .pages.yml                # PagesCMS 后台配置（8 集合声明，见第 19 节；相册已移出）
@@ -129,12 +127,10 @@ docs/                     # 部署文档（deploy-pagescms-vercel.md 等）+ ssh
 **`src/assets/images/`**（需 Astro 优化的小图）：
 - `avatars/` 首页头像池；`backgrounds/desktop|mobile/` 背景图池；`avatar.webp`/`avatar2.webp` 上/下班头像；`cover.avif` 封面兜底；`firefly.png` 导航 Logo
 
-**`public/gallery/<相册名>/`**（2026-12-03 新增，相册专用）：
-- 一个文件夹 = 一个相册，**文件夹名即相册 id**（URL 为 `/album/<文件夹名>/`），图片直接放本地，构建期扫描，不走图床
-- 这是「禁止中文目录」的**唯一例外**（站长要求按中文相册名分文件夹）；文件名仍建议 `01.webp` 这类数字编号
+**`public/gallery/`**：原站点相册目录，2026-12-12 相册页与图片一起删除（相册迁到 gallery.tsh520.cn），目录已移除，不要再往里放图。
 
 **硬性规则**：
-- 目录英文小写 kebab-case 按功能分组；**禁止拼音/中文目录、顶层散放文件**（`public/gallery/` 除外）
+- 目录英文小写 kebab-case 按功能分组；**禁止拼音/中文目录、顶层散放文件**
 - 文件名英文小写+连字符，**禁止空格、括号、拼音**
 - 转 webp 后删原始 png/jpg；新增图片必须进对应功能目录
 - 移动/重命名图片必须同步改全部引用，grep 旧路径验证零残留
@@ -199,24 +195,23 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 | spec | 特殊页面（about, friends, guestbook, privacy, user-agreement） |
 | moments | 说说/动态 |
 | bangumi | 番组/书籍/音乐/游戏追踪 |
-| places | 生活记录（足迹） |
+| places | 生活记录（足迹）；站内足迹页 2026-12-12 关闭，导航改指 gallery.tsh520.cn/map |
 | daohang | 导航链接 |
 | ziyuan | 资源/公告 |
 | friends | 友链（title/imgurl/desc/siteurl + tags 分组 + weight 排序 + enabled/added/group；2026-12-12 起页面按 tags 折叠分组，group 字段不再参与版式） |
 | tombstones | 友链墓碑（title/avatar/note，2026-08 新增，纪念下线友链） |
 | changelog | 更新日志 |
 
-> **相册已脱离 content 集合（2026-12-03）**：改为「`public/gallery/<文件夹名>/` 放本地图片 + `src/config/albumConfig.ts` 可选元数据」，页面按文件夹自动发现，不再读 `src/content/相册/`、不再请求图床。详见 §5.12。
+> **相册已整体下线（2026-12-12）**：原先的 `public/gallery/` 本地图片模型、`albumConfig.ts`、`/album/` 路由与组件全部删除，相册迁到独立站点 gallery.tsh520.cn；页脚「相册」是外链。
 
-> 友链页支撑系统（2026-08）：`.github/workflows/friend-status.yml`（每天 5:17 检测友链延迟 → public/friends-status.json，四档 fast/ok/slow/down）与 `friend-screenshots.yml`（每周日 3:23 全量补漏 + push main 变更 `src/content/friends/**` 时自动触发，Playwright 截图 → public/assets/friends-shots/{contentId}.webp，伪装真实浏览器 + load 后等字体就绪、网络空闲（6s 超时兜底）与 2s 缓冲，失败 3 次尝试）。前端 fetch 状态 JSON 注入徽标，无 JSON/无截图时优雅降级（卡片退化为纯头像卡）。改 friends 集合结构时注意同步这两个脚本（正则读 frontmatter）。**截图文件名必须是全小写**（Astro glob loader 的 entry id 为全小写 slug，脚本已按 `md 文件名.toLowerCase()` 输出；含大写的 webp 在 Windows dev 误判存在导致 404，线上 Linux 则直接退化）。
+> 友链页支撑系统（2026-08）：`.github/workflows/friend-status.yml`（每天 5:17 检测友链延迟 → public/friends-status.json，四档 fast/ok/slow/down）与 `friend-screenshots.yml`（每周日 3:23 全量补漏 + push main 变更 `src/content/friends/**` 时自动触发，Playwright 截图 → public/assets/friends-shots/{contentId}.webp，伪装真实浏览器 + load 后等字体就绪、网络空闲（6s 超时兜底）与 2s 缓冲，失败 3 次尝试）。前端 fetch 状态 JSON 注入徽标，无 JSON/无截图时优雅降级（卡片退化为纯头像卡）。**2026-12-12 起页面已不消费这两份产物**（截图预览与状态徽标随友链页复刻一起移除），Action 仍照常运行。改 friends 集合结构时注意同步这两个脚本（正则读 frontmatter）。**截图文件名必须是全小写**（Astro glob loader 的 entry id 为全小写 slug，脚本已按 `md 文件名.toLowerCase()` 输出；含大写的 webp 在 Windows dev 误判存在导致 404，线上 Linux 则直接退化）。
 
-> **友链卡片改版（2026-09-30）**：卡片换成「圆角头像（44px 圆角方块）+ 名字」一行（`src/components/features/FriendCard.astro` + `src/styles/components/friend-card.css`），**去掉了**卡片的截图背景 / 描述 / 域名 / 状态徽标与卡片外框（悬浮只留极淡底色 + 名字染主题色）；整页宽度从 932px 放宽到**视口 4/5**（`src/styles/features/no-sidebar-pages.css` 的 friends 段）。
-> - ⚠️ **悬浮时的站点截图预览（`#friend-preview`）是保留功能**，站长明确要它：靠卡片上的 `data-screenshot` 触发，`friend-preview.css` 与 `friends.astro` 里的预览脚本都没动（白边 2px 也保持原样）。只删了卡片自己的截图背景层。
-> - ⚠️ **朋友圈抓取点必须保留**：`.friend-card` 的 `data-title` / `data-siteurl` 与 `.friend-card-avatar__img` 的 `data-src` —— 解析器（`hexo-circle-of-friends` 的 `css_rules.yaml`）就靠它们，2026-08 曾因改 class 停更 6 天。
+> **友链页复刻（2026-12-12）**：整页换成参考站 `my-blog` 的版式：`PageTitle` stacked + 按 `tags` 折叠分组（`Favorites` 置顶，无标签归「未分类」）+ 悬停展开卡片（`FriendCard.astro`，来自参考站）+ `FriendChat.astro`（对话气泡逐字/注意事项/本站信息复制）+ 评论区。页面文案（对话、注意事项、本站信息、申请链接）在 `src/config/friendsConfig.ts`；样式在 `src/styles/pages/friends.css`（本站缺的 `--card-surface` / `--card-border` 等 token 在该文件顶部就地补）。**已删除**：新朋友/我的朋友们/更多伙伴三段、友链墓碑区块（数据仍留在 `content/友链/墓碑/`）、截图悬浮预览（`#friend-preview`）、友链申请表单（`FriendApply.astro`）。`friends-status.json` 注入脚本也不再运行，但 GitHub Action 仍会产出 `public/friends-shots/` 与状态 JSON（目前无人消费）。
+> - ⚠️ **朋友圈抓取点必须保留**：`.friend-card` 的 `data-title` / `data-siteurl` 与 `.friend-card-avatar__img` 的 `data-src` 已在新卡片模板里保留（`data-desc` 也一并输出），解析器（`hexo-circle-of-friends` 的 `css_rules.yaml`）就靠它们，2026-08 曾因改 class 停更 6 天。
 
 > ⚠️ **朋友圈数据链路（强制提醒义务）**：友链朋友圈页（`/circle/`）的数据来自 `cir.tsh520.cn/data.json`，由独立仓库 `E:\GithubProgect\OtherRunProject\hexo-circle-of-friends`（GitHub: tianshihao2003/hexo-circle-of-friends）每 2 小时生成并提交。该程序的 firefly 主题解析器**依赖本博客友链页卡片结构**（`css_rules.yaml`）：名字=[`.friend-card`]`data-title`、链接=[`.friend-card`]`data-siteurl`、头像=[`.friend-card-avatar__img`]`data-src`。**凡是修改友链页卡片 HTML/friends 集合字段/友链 Card 组件结构，必须同步检查并提醒站长**：一是确认 `css_rules.yaml` 的 firefly 选择器仍匹配新结构（必要时同步修改并推送到 hexo-circle-of-friends 仓库）；二是验证「data.json 的 last_updated_time 与文章数」确实更新（抓一次页面或等下一轮 Action）。2026-08 曾因友链卡 class 从 `.friend-card-name/.friend-card-link` 改为 data 属性导致朋友圈停更 6 天，务必引以为戒。
 
-> **分类系统（2026-08-20 文件夹即分类）**：`posts` 的 `category` 已从 `src/content.config.ts` 的 Zod schema 移除，分类 100% 由 `src/utils/category-tree.ts#getCategoryFromId(entry.id)` 的文件夹路径推导（`编程学习/Java学习` → `CategoryNode{fullPath, count, directCount, children}`），URL 分段编码 `src/utils/url-utils.ts#getCategoryUrl` + 路由 `src/pages/categories/[...category].astro`（catch-all，子树聚合 `startsWith(parent+"/")`），卡片 `src/components/widget/CategoryFolders.astro` 递归树（有子展开看子树/无子整卡跳转，已删右侧跳转按钮），`.pages.yml` 已删 `category` 字段，`scripts/新建文章/index.js` 不再写 `category`，Obsidian 插件 `plug-in/Obsidian/obsidian-category-autofill` 已废弃写入（`logic.ts#getTargetCategory` 恒返回 null，模板移除 `category`）。**禁止再写 `frontmatter.category`，分类只靠建文件夹**。
+> **分类系统（2026-08-20 文件夹即分类）**：`posts` 的 `category` 已从 `src/content.config.ts` 的 Zod schema 移除，分类 100% 由 `src/utils/category-tree.ts#getCategoryFromId(entry.id)` 的文件夹路径推导（`编程学习/Java学习` → `CategoryNode{fullPath, count, directCount, children}`），URL 分段编码 `src/utils/url-utils.ts#getCategoryUrl` + 路由 `src/pages/categories/[...category].astro`（catch-all，子树聚合 `startsWith(parent+"/")`），卡片 `src/components/widget/CategoryFolders.astro` 递归树（有子展开看子树/无子整卡跳转，已删右侧跳转按钮），`.pages.yml` 已删 `category` 字段，`scripts/新建文章/index.js` 不再写 `category`，Obsidian 插件 `plug-in/Obsidian/obsidian-category-autofill` 已废弃写入（`logic.ts#getTargetCategory` 恒返回 null，模板移除 `category`）。**禁止再写 `frontmatter.category`，分类只靠建文件夹**。⚠️ 2026-12-12 起单个分类页已彻底删除：`src/pages/categories/[...category].astro` 不再存在，`src/utils/url-utils.ts#getCategoryUrl` 恒返回 `/categories/`，`category-tree.ts` 里的 `CategoryNode.url` 与 `getCategoryTrail` 也已移除；导航不再有「分类」下拉（图谱入口在「文章 → 图谱」），分类标签/侧栏分类组件/知识图谱里的分类链接全部落到图谱页。不要再往 `/categories/<分类>/` 加任何链接。
 
 > **导航站分类（2026-09-21 文件夹即分类）**：`daohang` 同样移除了 `category`（schema 与 `.pages.yml` 都已删），改为按 `src/content/daohang/<分类>/xxx.md` 的**文件夹**归类，分类名 = 文件夹名。读取逻辑在 `src/pages/projects.astro`：`getFolderCategory(entry.id)` 取目录段，`getCategoryMeta()` 查 `CATEGORY_META` 表得到显示名/排序/图标/标语。**Astro 生成 entry id 时会把大写转小写、空格转连字符**（文件夹 `AI 工具` → id `ai-工具`），所以查表统一走 `normalizeCatKey`（小写 + 空格转连字符）归一化——新增分类时在 `CATEGORY_META` 里按正常写法（`"AI 工具": {...}`）补一条即可，未登记的文件夹会原样显示并排在末尾。**导航条目字段为 `name` / `url` / `icon` / `description`，外加可选的 `tags`**（2026-09-30 为导航页标题行的子标签加回；`color`/`featured`/`order`/`image` 仍是删除状态，分类内按 `name` 拼音排序）。
 
@@ -251,7 +246,7 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
   hideOnPages: ["posts-list"] },          // 黑名单：这些页面不显示
 ```
 
-- **页面类型（25 个）** 由 `src/utils/page-type.ts#getSidebarPageType(pathname)` 判定：`home` `posts-list` `post` `categories-list` `category` `archive` `moments` `projects` `friends` `about` `guestbook` `circle` `places` `album-list` `album` `books` `movies-games` `bangumi` `search` `changelog` `sponsor` `other`。
+- **页面类型** 由 `src/utils/page-type.ts#getSidebarPageType(pathname)` 判定：`home` `posts-list` `post` `categories-list` `category` `archive` `moments` `projects` `friends` `about` `guestbook` `circle` `places` `books` `movies-games` `bangumi` `search` `changelog` `sponsor` `other`。
 - **两个字段互斥**，同时配以 `showOnPages` 为准；都不写则回落到旧的 `showOnPostPage` / `showOnNonPostPage`。
 - **为什么必须"服务端渲染全部 + 运行期切 class"**：侧栏渲染在 Swup 容器之外（`#left-sidebar-wrapper` / `#right-sidebar-static`），客户端导航时不重新渲染。实现链路：`SideBar.astro` 输出 `data-show-pages` / `data-hide-pages` 并按当前页给出初始 `hidden`（防闪烁）→ `src/utils/sidebar-utils.ts#updateSidebarComponentsVisibility` 在首屏与 `swup:content:replaced` / `page:view` 后重算。**不要改成构建期过滤**——那样导航后侧栏不会更新。
 - **`/posts/` 列表页与 `/posts/<slug>/` 详情页是不同类型**：`isCurrentPagePost()`（`grid-layout-utils.ts`）已修正为严格匹配详情页（旧实现 `includes("/posts/")` 会把列表页误判成文章页）。所以 `showOnPostPage: false` 的组件现在**在文章列表页会显示**（原先被误隐藏）。
@@ -402,7 +397,7 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 
 ### 5.5 页面大标题（PageTitle，"签写"入场动效）
 
-`src/components/common/PageTitle.astro` + `src/styles/components/page-title.css`（动效复刻自参考博客 MMZMING）。用在需要页面大标题的页面 —— 2026-09-29 起**绝大多数列表页 / 独立页都换成了它**（about / projects / music / archive / categories / changelog / apps / sponsor / places / album / friends / notebooks / books / movies-games / bangumi / moments / bills / schedules / circle / guestbook）；**详情页**（文章 / 书籍 / 相册 / 笔记 / 追番详情）与 404 / rss / search / debug-urls 不挂。
+`src/components/common/PageTitle.astro` + `src/styles/components/page-title.css`（动效复刻自参考博客 MMZMING）。用在需要页面大标题的页面 —— 2026-09-29 起**绝大多数列表页 / 独立页都换成了它**（about / projects / music / archive / categories / changelog / apps / sponsor / friends / notebooks / books / movies-games / bangumi / moments / bills / schedules / circle / guestbook）；**详情页**（文章 / 书籍 / 笔记 / 追番详情）与 404 / rss / search / debug-urls 不挂。
 
 ```astro
 <PageTitle title="网站导航" eyebrow="Collections" description="一句话介绍" variant="stacked" />
@@ -508,7 +503,7 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 
 ### 5.20 站点名改为「团子和蛋糕的网站」（2026-10-22）
 
-- 定位从「博客」升级为「网站」（内容早就不止文章：动态 / 影视 / 足迹 / 相册 / 导航等），`siteConfig.title` 由「团子和蛋糕的博客」改为「团子和蛋糕的网站」。
+- 定位从「博客」升级为「网站」（内容早就不止文章：动态 / 影视 / 足迹 / 导航等），`siteConfig.title` 由「团子和蛋糕的博客」改为「团子和蛋糕的网站」。
 - ⚠️ **一处配置牵动多处**，改 `siteConfig.title` 前先想清楚：首页名字徽章 `homeConfig.nameBadge`（**直接取 `siteConfig.title`**）、浏览器标签页标题后缀（`Layout.astro` 的 `${title} - ${siteConfig.title}`）、`og:site_name`、SEO 结构化数据 `name`、Artalk 评论的 `site`、TTS 的 `artist`。
 - ⚠️ **导航栏标题不受影响**：它是 `siteConfig.navbar.title`（现为「团子和蛋糕」），`Navbar.astro` / `NavMenuPanel.astro` 只在 `navbar.title` 为空时才回退 `siteConfig.title`。要改导航栏名字得改那一处。
 - ⚠️ **两处硬编码文案必须手动跟着改**（grep `siteConfig.title` 抓不到）：`src/utils/tab-title-controller.ts` 的「欢迎回来，这里是…」、`src/config/homeConfig.ts` 的对话 intro。改名时**直接全仓 grep 中文旧名**最保险。
@@ -594,21 +589,16 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 - 当前隐藏 304 篇：编程学习/{JavaWeb学习笔记,Python学习笔记,LangChain学习笔记,MySQL学习笔记,JavaWebAI} + Java笔记本 + 学习路线 + **已弃用**（17 篇，2026-10-22 追加：内容过时，站长只想在归档页留档）。
 - ⚠️ 往这个数组加东西前先想清楚：**归档页永远看得到**（`archive.astro` 没包 excludeHiddenNotes，是刻意保留的回溯入口）。要连归档一起拿掉，得同时改 `archive.astro` 的调用点。
 
-### 5.12 相册（/album/，2026-12-03 按明仔 my-blog 重构）
+### 5.12 相册（已删除，2026-12-12）
 
-**模型：local-first，文件夹即相册。** 旧的图床相册（`imgbedFolder` + `/api/manage/list`）已整体废弃。
+站内相册（`/album/`、`/album/<相册>/`）连同代码一起删除了：
 
-> 2026-12-12 起站点相册默认关闭，搬到独立站点 gallery.tsh520.cn。开关是 `siteConfig.pages.album`（本站设为 `false`）：关掉后导航「动态 → 相册」、移动端菜单、快捷导航、页脚入口一并隐藏，`/album/` 跳 404、`[album].astro` 的 `getStaticPaths` 返回空。代码与 `public/gallery/` 都保留，改回 `true` 即恢复。
+- 路由 `src/pages/album/`、组件 `src/components/pages/album/`、样式 `album.css` / `album-detail.css`、`src/utils/gallery-utils.ts`、`src/utils/album-detail-controller.ts`、`src/config/albumConfig.ts` 与 `AlbumConfig` / `AlbumEntryConfig` 类型全部移除
+- `siteConfig.pages.album` 开关、导航「动态 → 相册」、移动端菜单、快捷导航里的相册入口、i18n 的 4 个 album 键、`page-type` 的 `album-list` / `album` 类型一并删掉
+- `public/gallery/` 图片（约 22MB）也已删除
+- 相册现由独立站点 gallery.tsh520.cn 承担，页脚「相册」是外链，导航「其他站点」里有入口
+- 要恢复只能从 git 历史里找回来，别再往 `public/gallery/` 放图
 
-- **放图**：`public/gallery/<文件夹名>/`，支持 jpg/jpeg/png/webp/avif/gif；**文件夹名就是相册 id**，详情页 URL 为 `/album/<文件夹名>/`。文件夹里没图就不会出现在列表、也不会生成详情页。
-- **元数据（可选）**：`src/config/albumConfig.ts` 的 `albums[]`，字段 `id / name / description / date / location / tags / cover`。未登记的文件夹也能自动发现，名称缺省用文件夹名。`cover` 缺省取 `cover.*`，再缺省取第一张。
-- **页面**：列表 `src/pages/album/index.astro`（卡片 + 标签胶囊筛选），详情 `src/pages/album/[album].astro`（模糊封面背景 + 三列瀑布流）。组件在 `src/components/pages/album/`，样式在 `src/styles/pages/album.css` 与 `album-detail.css`（由页面 import，§4.3）。
-- **动效/性能（照搬明仔）**：构建期用 `sharp` 读宽高写进 `aspect-ratio` → 图片加载前后不跳动；图片加载完成前显示占位图标、`decode()` 后淡入；详情页背景是封面压成 480px 模糊 WebP 内联 data URI；GSAP 懒加载 + IntersectionObserver 做滚动入场，首屏照片直接定格完成态；`prefers-reduced-motion` 下全部关闭。
-- **详情页控制器**：`src/utils/album-detail-controller.ts`。⚠️ 它由 `Layout.astro` 的初始化链调用并监听 `swup:content:replaced`，**不能只在详情页里写 `<script>` 注册**——Astro 打包后的模块脚本在 Swup 换页时不会重新执行，从列表点进详情会完全没有动画/加载态。
-- **灯箱**：照片用 `data-fancybox="album-<id>"`，交给已有的 `FancyboxManager`（content:replace 时自动重绑）。
-- **布局**：`album-list` 与 `album` 都在 `NO_SIDEBAR_PAGE_TYPES`（`MainGridLayout.astro`）；宽度与 `overflow: clip` 规则在 `no-sidebar-pages.css` 各自的 album 段。
-- ⚠️ 文件夹名可以中文（URL 会编码）；`scanAlbumPhotos` 会 `encodeURIComponent`，背景图读取时再 `decodeURIComponent`。新增图片后**重启/刷新 dev** 即可，页面在构建期扫描目录，不需要改代码。
-- 旧的 8 个相册 md 仍在 Obsidian 库（`src/content/相册/`），但已从站点集合与 `.gitignore` 放行名单移除，**不参与构建**；需要时把图放进 `public/gallery/<同名文件夹>/` 并保留 `albumConfig` 元数据即可恢复。
 ### 5.11 影视与游戏页（/movies-games/）左栏筛选（2026-09-30）
 
 页面自包含在 `src/pages/movies-games/index.astro`（数据来自 bangumi 集合里 anime/game/real 三类，78 条），布局 CSS 追加在 `src/styles/features/movies-games.css` 末尾。
