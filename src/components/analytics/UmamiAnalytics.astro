@@ -8,4 +8,24 @@ const { websiteId, scriptUrl = "https://cloud.umami.is/script.js" } =
 	Astro.props;
 ---
 
-<script is:inline data-swup-ignore-script defer src={scriptUrl} data-website-id={websiteId}></script>
+<script is:inline data-swup-ignore-script define:vars={{ websiteId, scriptUrl }}>
+	// 统计服务偶尔几十秒才响应：用 defer 放 head 会一直拖住 DOMContentLoaded，
+	// 首页加载器就会卡在 0%。改成 load 之后空闲时再注入，统计晚几秒无所谓。
+	(function () {
+		if (window.__umamiInjected) return;
+		window.__umamiInjected = true;
+		var inject = function () {
+			var s = document.createElement('script');
+			s.src = scriptUrl;
+			s.setAttribute('data-website-id', websiteId);
+			document.head.appendChild(s);
+		};
+		window.addEventListener('load', function () {
+			if ('requestIdleCallback' in window) {
+				requestIdleCallback(inject, { timeout: 2000 });
+			} else {
+				setTimeout(inject, 0);
+			}
+		}, { once: true });
+	})();
+</script>
