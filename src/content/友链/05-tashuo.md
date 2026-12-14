@@ -7,4 +7,6 @@ enabled: true
 desc: 梁栋烨的博客网站。
 added: 2026-04-26
 group: friend
+tags:
+  - Blog
 ---

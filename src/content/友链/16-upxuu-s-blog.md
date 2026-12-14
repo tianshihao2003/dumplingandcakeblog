@@ -5,5 +5,7 @@ desc: 逐光而上
 siteurl: "https://upxuu.com"
 added: 2026-06-30
 group: other
+tags:
+  - Blog
 ---
 

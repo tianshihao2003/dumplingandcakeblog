@@ -5,5 +5,7 @@ desc: Enjoy life
 siteurl: "https://jerry-nis.top"
 added: 2026-07-20
 group: other
+tags:
+  - Blog
 ---
 

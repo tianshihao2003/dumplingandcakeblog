@@ -5,5 +5,7 @@ desc: "记录与分享技术的每一刻,同时不要忘记享受生活的点滴
 siteurl: "https://fuqikilroy.github.io/HEXO/"
 added: 2026-07-13
 group: other
+tags:
+  - Blog
 ---
 

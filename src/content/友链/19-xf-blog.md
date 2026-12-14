@@ -5,5 +5,7 @@ desc: 立志用 cloudflare workers，GitHub pages 和 vercel 做出整个互联�
 siteurl: "https://xfcnl.github.io"
 added: 2026-06-30
 group: other
+tags:
+  - Blog
 ---
 

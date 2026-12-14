@@ -5,5 +5,7 @@ desc: 随手笔记，技术心得分享
 siteurl: "https://yfblog.asia/"
 added: 2026-06-30
 group: other
+tags:
+  - Blog
 ---
 

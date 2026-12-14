@@ -38,9 +38,9 @@ for (const friend of items) {
 	}
 }
 
-/* 分组置顶顺序：人工精选的「Favorites」排最前，其余分组按码位序跟在后面。
+/* 分组置顶顺序：人工精选的「收藏」排最前，其余分组按码位序跟在后面。
    用码位序而不是 localeCompare，避免本机与 CI 的系统语言不同导致顺序不一致 */
-const GROUP_ORDER = ["Favorites"];
+const GROUP_ORDER = ["收藏"];
 const groupRank = (label: string): number => {
 	const index = GROUP_ORDER.indexOf(label);
 	return index === -1 ? GROUP_ORDER.length : index;

@@ -5,5 +5,7 @@ desc: 循此苦旅，以达星辰
 siteurl: "https://wcowin.work/"
 added: 2026-06-30
 group: other
+tags:
+  - Blog
 ---
 
