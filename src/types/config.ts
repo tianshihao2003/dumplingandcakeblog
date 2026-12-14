@@ -644,15 +644,6 @@ export type FooterColumn = {
 	links: FooterLink[];
 };
 
-export type FooterAction = {
-	label: string;
-	href: string;
-	icon?: DoodleKind;
-	variant?: "solid" | "outline";
-	external?: boolean;
-	noSwup?: boolean;
-};
-
 export type CrewMember = {
 	kind: CrewKind;
 	/** 巨型字里的字母下标 */
@@ -671,9 +662,7 @@ export type FooterConfig = {
 	wordmark: string;
 	brand: string;
 	blurb?: string;
-	tagline: string;
 	columns: FooterColumn[];
-	actions: FooterAction[];
 	copyright: string;
 	legal: FooterLink[];
 	socials: FooterLink[];

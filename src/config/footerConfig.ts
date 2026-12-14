@@ -8,7 +8,6 @@ export const footerConfig: FooterConfig = {
 	wordmark: "DANGOCAKE",
 	brand: "DangoCake's Blog",
 	blurb: "技术分享、生活记录，以及一些没什么用但很开心的小玩意。",
-	tagline: "记录技术，也记录生活里那些值得留下的瞬间。",
 
 	columns: [
 		{
@@ -54,22 +53,6 @@ export const footerConfig: FooterConfig = {
 				{ label: "搜索", href: "/search/" },
 				{ label: "RSS", href: "/rss.xml", noSwup: true },
 			],
-		},
-	],
-
-	actions: [
-		{
-			label: "开始阅读",
-			href: "/posts/",
-			icon: "bolt",
-			variant: "solid",
-		},
-		{
-			label: "RSS 订阅",
-			href: "/rss.xml",
-			icon: "star",
-			variant: "outline",
-			noSwup: true,
 		},
 	],
 

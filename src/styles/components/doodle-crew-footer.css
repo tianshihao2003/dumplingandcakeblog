@@ -431,8 +431,7 @@
 	pointer-events: none;
 }
 
-.dcf-doodle svg,
-.dcf-icon {
+.dcf-doodle svg {
 	display: block;
 	stroke: var(--dcf-ink);
 	stroke-width: 1.9;
@@ -450,91 +449,6 @@
 
 .dcf-paperfill {
 	fill: var(--dcf-bg);
-}
-
-/* ---- 文案与按钮 ---------------------------------------------------------- */
-
-.dcf-cta {
-	position: relative;
-	z-index: 3;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 20px;
-	padding: clamp(20px, 3vw, 34px) 0 clamp(30px, 4vw, 48px);
-	text-align: center;
-}
-
-.dcf-tagline {
-	font-family: var(--dcf-serif);
-	font-size: clamp(17px, 1.9vw, 22px);
-	line-height: 1.4;
-	letter-spacing: -0.005em;
-	max-width: 44ch;
-	text-wrap: balance;
-}
-
-.dcf-word {
-	display: inline-block;
-	white-space: pre;
-}
-
-.dcf-actions {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 12px;
-}
-
-.dcf-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	height: 46px;
-	padding: 0 20px 0 16px;
-	border-radius: 999px;
-	border: 2px solid var(--dcf-ink);
-	font-size: 14.5px;
-	font-weight: 750;
-	letter-spacing: -0.01em;
-	box-shadow: 0 3px 0 var(--dcf-ink);
-	transition:
-		transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1),
-		box-shadow 0.18s cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-
-.dcf-btn.is-outline {
-	background: var(--dcf-bg);
-	color: var(--dcf-ink);
-}
-
-.dcf-btn.is-solid {
-	background: var(--dcf-ink);
-	color: var(--dcf-bg);
-	box-shadow: 0 3px 0 var(--dcf-accent);
-}
-
-.dcf-btn.is-solid .dcf-icon {
-	stroke: var(--dcf-bg);
-}
-
-.dcf-btn:hover {
-	transform: translateY(-2px) rotate(-1.2deg);
-	box-shadow: 0 5px 0 var(--dcf-ink);
-}
-
-.dcf-btn.is-solid:hover {
-	box-shadow: 0 5px 0 var(--dcf-accent);
-}
-
-.dcf-btn:active {
-	transform: translateY(2px);
-	box-shadow: 0 1px 0 var(--dcf-ink);
-	transition-duration: 0.06s;
-}
-
-.dcf-btn.is-solid:active {
-	box-shadow: 0 1px 0 var(--dcf-accent);
 }
 
 /* ---- 底部信息条 ---------------------------------------------------------- */
@@ -578,7 +492,6 @@
 
 .dcf[data-play="0"] .dcf-letter,
 .dcf[data-play="0"] .dcf-arrive,
-.dcf[data-play="0"] .dcf-word,
 .dcf[data-play="0"] .dcf-pop,
 .dcf[data-play="0"] .dcf-rise,
 .dcf[data-play="0"] .dcf-fade,
@@ -624,10 +537,6 @@
 		animation: dcf-peek 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) var(--d) both;
 	}
 
-	.dcf[data-play="1"] .dcf-word {
-		animation: dcf-word 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) var(--d) both;
-	}
-
 	.dcf[data-play="1"] .dcf-pop {
 		animation: dcf-popin 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d) both;
 	}
@@ -666,10 +575,6 @@
 
 	.dcf-bubble {
 		animation: dcf-bubble 0.32s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-	}
-
-	.dcf-btn:hover .dcf-icon {
-		animation: dcf-wiggle 0.5s ease-in-out;
 	}
 }
 
@@ -770,17 +675,6 @@
 		transform: translateY(-6%);
 	}
 	100% {
-		opacity: 1;
-		transform: none;
-	}
-}
-
-@keyframes dcf-word {
-	from {
-		opacity: 0;
-		transform: translateY(0.6em) rotate(3deg);
-	}
-	to {
 		opacity: 1;
 		transform: none;
 	}
@@ -924,7 +818,6 @@
 /* 减少动态效果时连小过渡也关掉（不新增 !important） */
 @media (prefers-reduced-motion: reduce) {
 	.dcf-logo,
-	.dcf-btn,
 	.dcf-link,
 	.dcf-squiggle path {
 		transition: none;
@@ -940,7 +833,6 @@
 
 	.dcf[data-play="0"] .dcf-letter,
 	.dcf[data-play="0"] .dcf-arrive,
-	.dcf[data-play="0"] .dcf-word,
 	.dcf[data-play="0"] .dcf-pop,
 	.dcf[data-play="0"] .dcf-rise,
 	.dcf[data-play="0"] .dcf-fade,
@@ -989,12 +881,6 @@
 }
 
 @media (max-width: 480px) {
-	.dcf-btn {
-		height: 42px;
-		font-size: 13.5px;
-		padding: 0 16px 0 13px;
-	}
-
 	.dcf-bubble {
 		font-size: 12px;
 		padding: 6px 10px;

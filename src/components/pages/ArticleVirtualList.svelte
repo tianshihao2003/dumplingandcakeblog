@@ -211,7 +211,6 @@ function goToPinned(index: number) {
 		((index % pinnedPosts.length) + pinnedPosts.length) % pinnedPosts.length;
 	stopPinnedCarousel();
 	startPinnedCarousel();
-	requestAnimationFrame(() => initCoverLifecycles());
 }
 
 function handlePinnedWheel(event: WheelEvent) {
@@ -592,7 +591,7 @@ $effect(() => {
 							</div>
 							<p class="article-list-pinned-item__description">{pinnedPost.description}</p>
 						</div>
-						<div class="article-list-pinned-item__cover-wrap image-pixel-reveal-host" data-article-list-cover-wrap>
+						<div class="article-list-pinned-item__cover-wrap image-pixel-reveal-host" data-article-list-cover-wrap data-cover-no-reveal>
 							<span class="article-list-pinned-item__cover-loader" aria-hidden="true">
 								<span class="article-list-pinned-item__cover-loader-dot"></span>
 								<span class="article-list-pinned-item__cover-loader-dot"></span>

@@ -165,12 +165,26 @@ const guide = homeConfig.hero.guideSticker;
 		// 刚进首屏：欢迎语
 		if (lines.length > 0) showLine(0, false);
 
-		// 鼠标在首屏移动/触碰拼图块：切成“往下滑”的引导，只切一次
+		// 鼠标在首屏移动/触碰拼图块：累计走过一段距离再切成第二句，只切一次。
+		// 原来一像素抖动就切，鼠标路过扫一眼也会弹，定个 240px 的门槛（得特意划一下）。
+		const MOVE_THRESHOLD = 240;
 		if (hero) {
+			let travel = 0;
+			let lastX = Number.NaN;
+			let lastY = Number.NaN;
 			hero.addEventListener(
 				"pointermove",
-				() => {
+				(event) => {
 					if (stage >= 1) return;
+					if (Number.isNaN(lastX)) {
+						lastX = event.clientX;
+						lastY = event.clientY;
+						return;
+					}
+					travel += Math.hypot(event.clientX - lastX, event.clientY - lastY);
+					lastX = event.clientX;
+					lastY = event.clientY;
+					if (travel < MOVE_THRESHOLD) return;
 					stage = 1;
 					showLine(1);
 				},
@@ -187,6 +201,11 @@ const guide = homeConfig.hero.guideSticker;
 		const syncStage = () => {
 			frame = 0;
 			if (stage >= 2) return;
+			// 没动鼠标直接开滚，也算进过第二步
+			if (stage < 1 && window.scrollY > 120) {
+				stage = 1;
+				showLine(1);
+			}
 			if (window.scrollY < secondScreenOffset()) return;
 			stage = 2;
 			showLine(2);

@@ -2,7 +2,6 @@
 import { onDestroy } from "svelte";
 import type {
 	DoodleKind,
-	FooterAction,
 	FooterConfig,
 	FooterLink,
 } from "@/types/config";
@@ -31,9 +30,7 @@ let {
 	wordmark = "DUMPLING",
 	brand = "团子和蛋糕",
 	blurb = "",
-	tagline = "",
 	columns = [],
-	actions = [],
 	copyright = "",
 	legal = [],
 	socials = [],
@@ -133,10 +130,7 @@ const vb = $derived(
 	`${view.x.toFixed(1)} ${view.y.toFixed(1)} ${view.w.toFixed(1)} ${view.h.toFixed(1)}`,
 );
 
-const words = $derived(Array.from(tagline));
-const tl = $derived(
-	timeline(chars.length, placed.length, words.length, actions.length),
-);
+const tl = $derived(timeline(chars.length, placed.length, 0, 0));
 
 const ground = $derived.by(() => {
 	const x0 = view.x + 6;
@@ -264,10 +258,6 @@ function bubbleStyle(p: Placed): string {
 	const left = pct(p.x, view.x, view.w);
 	const top = pct(p.y + p.art.box.t * p.scale - 6, view.y, view.h);
 	return `left: ${left}; top: ${top}`;
-}
-
-function actionClass(a: FooterAction): string {
-	return `dcf-btn dcf-pop ${a.variant === "outline" ? "is-outline" : "is-solid"}`;
 }
 
 function onPointerMove(e: PointerEvent) {
@@ -884,41 +874,6 @@ onDestroy(() => clearTimeout(talkTimer));
 				{/each}
 			</div>
 		{/if}
-
-		<div class="dcf-cta">
-			<p class="dcf-tagline">
-				{#each words as w, k (k)}
-					<span class="dcf-word" style="--d: {tl.word(k)}ms">{w}</span>
-				{/each}
-			</p>
-			{#if actions.length > 0}
-				<div class="dcf-actions">
-					{#each actions as a, k (a.label)}
-						<a
-							class={actionClass(a)}
-							style="--d: {tl.action(k)}ms"
-							href={a.href}
-							target={a.external ? "_blank" : undefined}
-							rel={a.external ? "noopener noreferrer" : undefined}
-							data-no-swup={a.noSwup ? "" : undefined}
-						>
-							{#if a.icon}
-								<svg
-									class="dcf-icon"
-									viewBox="-16 -16 32 32"
-									width="18"
-									height="18"
-									aria-hidden="true"
-								>
-									<DoodleShape kind={a.icon}></DoodleShape>
-								</svg>
-							{/if}
-							<span>{a.label}</span>
-						</a>
-					{/each}
-				</div>
-			{/if}
-		</div>
 	</div>
 
 	<div class="dcf-bar dcf-rise" style="--d: 120ms">

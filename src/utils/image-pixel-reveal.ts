@@ -170,6 +170,7 @@ export async function revealImageWithPixels(
 		if (signal?.aborted || !isCurrentReveal(host, token)) return;
 		if (
 			!overlay ||
+			host.hasAttribute("data-cover-no-reveal") ||
 			window.matchMedia("(prefers-reduced-motion: reduce)").matches
 		) {
 			setImageVisible(host, overlay);
