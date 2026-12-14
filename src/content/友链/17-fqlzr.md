@@ -6,6 +6,6 @@ siteurl: "https://fqzlr.com/"
 added: 2026-06-30
 group: friend
 tags:
-  - Blog
+  - Favorites
 ---
 
