@@ -1,0 +1,122 @@
+---
+interface Props {
+	library: unknown;
+}
+
+const { library } = Astro.props;
+const libraryJson = JSON.stringify(library).replace(/</g, "\\u003c");
+---
+
+<div class="books-wall-page" data-books-wall-page>
+	<book-shelf id="books-shelf" lang="zh-CN"></book-shelf>
+	<script
+		is:inline
+		type="application/json"
+		data-books-library
+		set:html={libraryJson}
+	></script>
+</div>
+
+<script>
+	import type { Labels } from "./bookwall/wall/labels";
+	import "./bookwall/shelf";
+
+	interface BookShelfElement extends HTMLElement {
+		library: unknown;
+		labels: Partial<Labels>;
+	}
+
+	const ZH_LABELS: Partial<Labels> = {
+		hint: "拖动或滚动浏览书架",
+		reading: "正在阅读",
+		open: "打开",
+		flip: "翻转",
+		flipLabel: "拖动旋转书本",
+		close: "关闭",
+		read: "已读",
+		readIn: (when) => `${when} 读完`,
+		rating: (n) => `评分 ${n} / 5`,
+		pages: (n) => `${n} 页`,
+		quote: (q) => `“${q}”`,
+		empty: "书架上还没有书",
+	};
+
+	function applyTheme(shelf: HTMLElement): void {
+		shelf.setAttribute(
+			"theme",
+			document.documentElement.classList.contains("dark") ? "dark" : "light",
+		);
+	}
+
+	function initBooksShelf(): void {
+		const page = document.querySelector<HTMLElement>("[data-books-wall-page]");
+		if (!page) return;
+		const shelf = page.querySelector<BookShelfElement>("book-shelf");
+		if (!shelf) return;
+
+		applyTheme(shelf);
+
+		const win = window as Window & { __booksShelfThemeBound?: boolean };
+		if (!win.__booksShelfThemeBound) {
+			win.__booksShelfThemeBound = true;
+			const syncThemes = () => {
+				document.querySelectorAll<HTMLElement>("book-shelf").forEach(applyTheme);
+			};
+			window.addEventListener("theme-change", syncThemes);
+			new MutationObserver(syncThemes).observe(document.documentElement, {
+				attributes: true,
+				attributeFilter: ["class"],
+			});
+		}
+
+		if (shelf.dataset.initialized === "true") return;
+		shelf.dataset.initialized = "true";
+
+		const dataEl = page.querySelector<HTMLScriptElement>(
+			"script[data-books-library]",
+		);
+		try {
+			const library = JSON.parse(dataEl?.textContent || "null");
+			if (library) shelf.library = library;
+		} catch (error) {
+			console.error("books library parse failed", error);
+		}
+		shelf.labels = ZH_LABELS;
+	}
+
+	initBooksShelf();
+	document.addEventListener("astro:page-load", initBooksShelf);
+	document.addEventListener("swup:content:replaced", initBooksShelf);
+</script>
+
+<style>
+	.books-wall-page {
+		--bw-canvas: var(--page-bg);
+		--bw-fg: var(--deep-text);
+		--bw-accent: var(--link-color);
+		--bw-font-display: "LXGW WenKai", "Noto Serif SC", ui-serif, Georgia, serif;
+		--bw-font-body: "LXGW WenKai", var(--font-sans, ui-sans-serif, system-ui), sans-serif;
+		--bw-display-weight: 600;
+		--bw-rating-shape: star;
+		/* 与博客色调统一的低饱和书脊/封面色板 */
+		--bw-tone-bone: #e9e5dc;
+		--bw-tone-sage: #6e8f88;
+		--bw-tone-mist: #c5cfcc;
+		--bw-tone-ochre: #c2b28f;
+		--bw-tone-moss: #4c635e;
+		--bw-tone-clay: #9a8076;
+		--bw-tone-ink: #2f3639;
+		--bw-tone-oxblood: #7c5659;
+		--bw-tone-slate: #58656e;
+		--bw-ink-dark: #1d2221;
+		--bw-ink-light: #f1efe9;
+		--bw-paper: #f1eee6;
+		--bw-paper-line: #d7d2c7;
+		width: 100%;
+	}
+
+	.books-wall-page book-shelf {
+		display: block;
+		width: 100%;
+	}
+</style>

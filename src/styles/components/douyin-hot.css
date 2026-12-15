@@ -4,28 +4,7 @@
 
 .douyin-hot-widget {
   width: 100%;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: none;
   padding: 0.75rem 1rem;
-  transition: border-color 0.3s ease;
-}
-
-:root.dark .douyin-hot-widget {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: #181818;
-  box-shadow: none;
-}
-
-.douyin-hot-widget:hover {
-  border-color: rgba(0, 0, 0, 0.15);
-  box-shadow: 0 0 20px 4px rgba(0, 0, 0, 0.08);
-}
-
-:root.dark .douyin-hot-widget:hover {
-  border-color: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 0 20px 4px rgba(0, 0, 0, 0.4);
 }
 
 .douyin-hot-header {

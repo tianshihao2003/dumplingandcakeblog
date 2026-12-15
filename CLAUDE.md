@@ -14,7 +14,7 @@
 | `pnpm check` | astro check（类型 + 诊断）；比重跑 build 快，大改动时先用它兜底 |
 | `pnpm type-check` | tsc --noEmit 类型检查 |
 | `pnpm lint` / `pnpm format` | Biome 检查自动修复 / 格式化（针对 ./src） |
-| `pnpm sync` / `pnpm sync:clean` | 从 Obsidian 库 `blog/` 复制内容到 `src/content`（`--clean` 删除目标多余文件） |
+| `pnpm sync` / `pnpm sync:clean` / `pnpm sync:dry` | 与 Obsidian 库三方同步 `文章/动态/书影音游(book/anime)`（远端改动反写回源库，双改报冲突不覆盖；`--clean` 同步本地删除；基线 `scripts/.content-sync-state.json` 不入库） |
 | `pnpm images` / `pnpm images:dry` | 把 `src/content` 副本里的本地图压 WebP 并上传图床、回写正文（失败退化为本地 WebP） |
 | `pnpm new-post` | 交互式新建文章（scripts/新建文章） |
 | `pnpm icons` | 重新生成图标（scripts/生成图标，build 自动前置执行） |
@@ -61,12 +61,12 @@ src/
 │   ├── layout/          # 布局组件：Navbar, Footer, SideBar, HomeHero... (23)
 │   ├── misc/            # License, RelatedPosts, SharePoster (3)
 │   ├── moments/         # 动态卡片与评论弹窗
-│   ├── pages/           # 页面级组件：bangumi, books（Bookshelf/BookCard：3D 书本卡片 + 影视页同款胶囊筛选（分类+读过/在读/想读）+ ClientPagination 分页 8/6 本每页，SSR 隐藏非首页防闪烁）, movies-games, music (11)
-│   └── widget/          # 侧栏 Widget (27)
+│   ├── pages/           # 页面级组件：bangumi, books（BooksWall：移植 book-wall 的有限 3D 书架 + 阅读器；/books/<slug> 笔记页复用文章详情 UI；bookwall/ 下保留 MIT 许可）, movies-games, music (11)
+│   └── widget/          # 侧栏 Widget (20 个组件 + registry.ts；16 个注册到侧栏)
 ├── config/              # 站点配置（index.ts barrel export）
 ├── constants/           # 常量：页面尺寸、主题模式、图标、链接预设
 ├── content/             # Astro Content Collections（10 个集合；集合键名 posts/spec/moments/bangumi/places/daohang/ziyuan/friends/tombstones/changelog —— **键名是英文，不随磁盘目录改名，getCollection() 一律用键名**）
-│   ├── 文章/ 页面/ 动态/ 影视/ 足迹/ 导航/ 资源/ 更新日志/   # 对应集合键 posts/spec/moments/bangumi/places/daohang/ziyuan/changelog
+│   ├── 文章/ 页面/ 动态/ 书影音游/ 足迹/ 导航/ 资源/ 更新日志/   # 对应集合键 posts/spec/moments/bangumi/places/daohang/ziyuan/changelog
 │   ├── 页面/            # spec 集合：about.mdx 为组件化 Q&A，friends.md / guestbook.md 分别渲染进 /friends/ 与 /life/guestbook/ 下方正文
 │   ├── 友链/            # friends 集合；子目录 友链/墓碑/ 为 tombstones 集合（friends 的 glob 已加 `!墓碑/**` 排除，否则墓碑文件会被 friends 集合收进去导致 zod 校验失败）
 │   └── 笔记本归档/      # ⚠️ 不在任何集合内（2026-10-20 笔记功能下线）：私人笔记 78 篇 + 7 个 _index.json，已写入 .gitignore，只留在本地 Obsidian 库，**不进 git、不参与构建**
@@ -224,7 +224,7 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 - `order` 只在**同一天发布**时才参与：日期不同就完全按日期倒序，`order` 不生效。`order` **未写（`undefined`）表示排在该目录最后**（不要再给它设 Zod `default(0)`，否则未写的文章会插到有编号的文章前面，表现为「order 又没生效」）。`.pages.yml` 的字段描述需与此同步。
 - 组间按目录名排序而非「组内极值 order」——后者不满足传递性，排序结果会依赖比较顺序，**改动此处务必保持比较函数传递**。
 - 首页「最新更新」（`home-guide-grid.js`，只取前 4 篇）与侧栏「最近更新」（`widget/RecentItems.astro`）不参与此规则，按日期取最新即可。
-- **侧栏小组件默认无阴影（2026-09-21 起）**：`.profile-card`、`.weather-widget`、`.douyin-hot-widget`、`.profile-widget-card` 以及所有走 `WidgetLayout`（`src/components/common/WidgetLayout.astro` 内的 `widget-layout` 选择器）的小组件，静态 `box-shadow: none`，只在 `:hover` 才浮起（`0 0 20px 4px`）。这五处是同一套视觉语言，**改一处必须同步其余**，否则侧栏会出现有的带阴影、有的干净。
+- **侧栏小组件无阴影（2026-12-15 起）**：`.profile-card`、`.weather-widget`、`.douyin-hot-widget`、`.profile-widget-card` 以及所有走 `WidgetLayout`（`src/components/common/WidgetLayout.astro` 内的 `widget-layout` 选择器）的小组件，静态和 `:hover` 都保持 `box-shadow: none`，hover 只改变边框色。这五处是同一套视觉语言，**改一处必须同步其余**，否则侧栏会出现有的带阴影、有的干净。
 - **侧栏宽度全局默认 280px**，定义在四处且必须保持同步：`src/utils/responsive-utils.ts`（`17.5rem` 列宽 + `md:max-w-70`）、`src/utils/grid-layout-utils.ts`、`src/utils/swup-lifecycle-controller.ts`、`src/pages/guestbook.astro`（移除 grid 类的清单）。**改这几个值等于全站每页侧栏一起变宽、中间内容被挤窄**——2026-09-21 曾误改全局导致所有页面布局变化。只想让某类页面变宽时写**页面级覆盖**：`src/styles/pages/article-list.css` 顶部用 `#main-grid:has(.article-list-page--compact)` 只给**文章列表页**侧栏 320px。注意选择器必须用列表页独有的 `--compact` 修饰类——分类页同样带 `.article-list-page`，用它会让分类页一起变宽（2026-09-22 修过一次）。
 - **左侧「全部文章」目录（`PostDirectoryList.astro`）每行不显示日期**，只留标题；标题过长会被省略号截断，侧栏宽度直接决定可读性。目录行的垂直排序仍用 `publishedAt` + `order`，与显示无关。
 
@@ -413,7 +413,7 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 
 ### 5.6 文章页信息面板组与文章目录（2026-09-28，复刻自参考博客）
 
-**信息面板组** —— `src/pages/posts/[...slug].astro` 的 Layer 2 + `post-hero.css` 的「信息面板组」一节：标题下方一张浅灰卡 `post-intro-card`，内含三个用**原生 `<details>`** 折叠的面板：① 过期提示（服务端只输出骨架，客户端按当前日期算天数，超 `siteConfig.outdatedThreshold` 才显示；隐藏时用 `+` 选择器把分隔线一起收起）② AI 摘要（内容即 frontmatter 的 `description`——参考站也没真的调 AI，模型名是写死的）③ 封面图。底板色是新变量 `--intro-surface-bg`（项目的 `--card-bg` 是 transparent，别复用）。
+**文章页整体版式（2026-12-15 完整复刻参考站 my-blog）** —— 标题区 `.post-hero`（返回控件 `PostHeaderNav` + 居中标题 + 分享弹窗宿主）、元信息手风琴 `.post-accordion`（过期提示 / 文章数据 / 分类标签 / 介绍 / 封面，控制器 `post-accordion-controller.ts`）、正文、许可协议卡（纸边 `PaperDeckleDefs` + `License.astro`）、分隔线与上下篇文字链（`PostSectionDivider` / `post-pager`）、相关文章、评论区全部按参考站结构；旧版面包屑 `PostBreadcrumb`、`post-intro-card` 信息面板、`ArticleTtsPlayer`、`SharePoster` 已移除。正文宽度规则集中在 `styles/features/markdown.css`（55rem 列 / 56.5rem 正文卡 / 评论 55rem），文章页专属样式 `post-hero.css`、`post-accordion.css`、`post-header-nav.css`、`article-toc-panel.css`、`related-post-cards.css` 均由 `[...slug].astro` 按页引入。
 
 **文章目录（右侧栏）**：
 
@@ -425,9 +425,9 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 - ⚠️ **连线绘制必须「先把坐标一次读完，再批量写 path」**：`getBoundingClientRect()` 与 `appendChild` 交替会让每次读都触发一轮完整同步布局（本项目约 1.3 万 DOM，24 个节点实测吃掉 446ms，打开导图 1.2 秒）。`drawLines` / `drawMindmapLines` 都按这个顺序写，改的时候别把读写交叉回去；滚轮缩放同理走 `scheduleLines()` 按帧合并。
 - 图标沿用参考站：`mingcute:list-collapse-line`（手风琴）、`mdi:unfold-more/less-horizontal`（展开收起）、`ri:node-tree`（思维导图）——前两个图标集为此新增依赖 `@iconify-json/mingcute` 与 `@iconify-json/ri`，**新增图标前先确认图标集已安装**，否则 astro-icon 会整页报错。
 - Swup 导航会替换面板 DOM，靠 `astro:page-load` / `swup:content:replaced` 重新 `initArticleToc()`（内部先销毁旧实例，重复调用安全）。
-- 面板是**正文右侧的固定浮层**（对齐参考博客，2026-09-29 从侧栏搬出来）：`position: fixed; top: 8rem; left: calc(50% + 31.5rem + 1rem); width: 18rem`，仅在 `min-width: 101rem` + `hover:hover` + `pointer:fine` 下显示（门槛按「正文半宽 + 1rem + 面板 18rem 不溢出视口」反算，正文卡宽 63rem）。
-- 垂直位置由控制器的 `syncDock()` 管：滚动 0 时面板顶与 `.post-intro-card` 顶对齐；信息卡上移越过 8rem 停靠线后钳制在 8rem 跟随；面板底边触到 `#post-container` 底后随文档滚走，不悬浮在评论区上。
-- 为了给浮层让位，**文章页隐藏左右侧栏**（`MainGridLayout` 的 `NO_SIDEBAR_PAGE_TYPES` 已含 `"post"`），正文宽度在 `no-sidebar-pages.css` 里锁回 1008px —— 这个值原本由网格列算出，改成单列后会撑满整行、把浮层的位置挤没。侧栏组件配置仍在，只是文章页不渲染。
+- 面板是**正文右侧的固定浮层**（2026-12-15 再次对齐参考站 my-blog）：`position: fixed; top: 8rem; left: calc(50% + 28.25rem + var(--space-4)); width: 18rem`，仅在 `min-width: 96rem` + `hover:hover` + `pointer:fine` 下显示；正文列宽 55rem、正文卡片 56.5rem。
+- 垂直位置由控制器的 `syncDock()` 管：滚动 0 时面板顶与 `.post-accordion` 顶对齐；手风琴上移越过 8rem 停靠线后钳制在 8rem 跟随；面板底边触到页脚顶后随页脚上移滑出视口（顶边可为负），不悬浮在页脚上。
+- 为了给浮层让位，**文章页隐藏左右侧栏**（`MainGridLayout` 的 `NO_SIDEBAR_PAGE_TYPES` 已含 `"post"`），正文选择器宽度在 `no-sidebar-pages.css` 里锁为 61rem（参考站 max-w-5xl 减 px-6），内部 `.post-hero` / `.post-accordion` / `#post-container` / `.post-pager-row` / 评论区按 `markdown.css` 控制在 55rem / 56.5rem 居中。侧栏组件配置仍在，只是文章页不渲染。
 - 组件改由 `MainGridLayout` 在 `#swup-container` 内直接渲染（`{isPostPage && <SidebarTOC />}`，与参考实现的挂载位置一致）；`sidebarConfig` 里的 `sidebarToc` 已 `enable: false` 避免重复渲染，**要改回侧栏形式这两处必须一起改**。
 - ⚠️ **旧的 `TOCManager`（`src/utils/tocUtils.ts`）已不在侧栏使用**，但仍被移动端 dock 的目录抽屉（`UnifiedDock.astro`）复用——要删之前先处理那一处。
 - 左侧栏「全部文章」（`type: "postDirectory"` → `PostDirectory.astro`）已按站长要求全站关闭（`sidebarConfig.ts` 里 `enable: false`，配置保留便于恢复）。
@@ -464,16 +464,15 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 - ⚠️ **CSS 里三者的顺序决定胜负**（特异性相同）：`.wx-feed-pinned-copy`（置顶副本默认隐藏）→ `.is-filter-hide` → `.is-filter-match`（**必须放最后**）。顺序一改，置顶副本就会从筛选结果里消失（踩过一次）。
 - 置顶那 2 条**也渲染进 feed**（排最后、默认隐藏），筛选时作为普通项被匹配；无筛选时仍由顶部置顶块展示，不重复。
 - 卡片 wrapper 的筛选属性：`data-tags` / `data-date` / `data-month` / `data-search`（正文去 Markdown + 标签 + 位置的小写串）；日历数据（每天/每月条数）由构建期内联。
-- **手机档（≤768px，与 MobileDock 同断点）左栏整块收进右下角**：右下角竖排 3 个按钮（`.wx-mobile-tools` / `.wx-mobile-tool`，结构在 `moments.astro`、样式在 `moments-filter.css`，只在本页存在）。**默认不显示**，浮岛一收起（`is-hidden`）才和 FloatingDock 那列一起出现、排在它上方同列；点谁弹谁 —— 浮层就是左栏那块 `.wx-filter`，`data-mobile-view` 决定显示哪一组、`.is-mobile-open` 决定开合；再点一次同按钮 / 点外部 / Esc 收起，点浮层内部（选日期、选标签）不收起；浮岛回来时浮层自动关。769–1023px 没有浮岛，保持「左栏堆叠在内容上方」的原形态，两档互不干扰。
+- **手机档（≤768px，与 MobileDock 同断点）左栏整块收进右下角统一悬浮坞**：`moments.astro` 把 3 个按钮（`.wx-mobile-tools` / `.ud-btn.wx-mobile-tool`）通过 `slot="dock-tools"` 交给 `MainGridLayout` 的 `Astro.slots.render("dock-tools")`，再渲染进 `UnifiedDock` 的 `.ud-dock` 内部，与评论、回顶部同一 flex 列；不再用独立 fixed 容器和固定 `bottom` 偏移。按钮复用 `UnifiedDock` 的全局 `.ud-btn` UI/动效（`.ud-btn-icon` 旋转淡出 + `.ud-btn-label` 旋转淡入），选中态是 `.ud-btn.is-active`。点谁弹谁：浮层就是 `.wx-filter`，`data-mobile-view` 决定显示哪一组、`.is-mobile-open` 决定开合；再点同按钮 / 点外部 / Esc 收起，点浮层内部不收起；浮岛回来、统一坞隐藏时浮层自动关。窄屏（≤1023px）一律不再把左栏堆叠在内容上方：平板 769–1023px 按钮常驻统一坞，手机 ≤768px 随 MobileDock 显隐。
   - ⚠️ 手机上给 `.wx-filter` 改 `position: fixed` 时**必须显式写 `top: auto`**：基础规则里的 sticky `top: 5.5rem` 仍在，`fixed` 同时拿到 `top` 与 `bottom` 时按 `top` 定位，浮层会被顶到屏幕上方（踩过一次）。
-  - ⚠️ **显示时机与列位由站长定死**（2026-09-30 反复三轮才对）：浮岛在 = 这 3 个按钮不显示；浮岛收起（右下角冒出 FloatingDock 的 `···`/`↑`）= 它们出现并**与 FloatingDock 同一右边缘、接在它上方**（`bottom` 让开浮坞两个按钮），整列连成一串。别再改成"一直显示"或"另起一列"。
-  - ⚠️ **手机档另外藏掉了 FloatingDock 的「展开」**（`#ud-toggle-btn` / `#ud-stack`，只在本页、≤768px）：它展开的那一列会和这三个按钮叠在一起，本页也用不到那几个抽屉（标签/搜索/日历本页左栏都有）。规则在 `moments-filter.css` 末尾，用页面级 `:has()` 限定；**「回顶部」保留**、**桌面档不动**（桌面没有这三个按钮、不会重叠，浮坞还是本站唯一的主题/音乐入口）。这一列因此只剩一个按钮，三个按钮与浮层的 `bottom` 也相应只让开一个按钮的高度。
+  - ⚠️ **手机档藏掉统一坞的「展开」列**（`#ud-toggle-btn` / `#ud-stack`，只在本页、≤768px）：本页用不到那几个抽屉（标签/搜索/日历左栏都有），规则在 `moments-filter.css` 末尾，用页面级 `:has()` 限定；**「回顶部」保留**、**桌面档不动**。
   - ⚠️ 信号来源：浮岛（`MobileDock`）在**布局里排在本页内容之后**，本页脚本执行时它还不存在 —— 所以 `#mobile-dock` 一律「用的时候再取」（滚动事件 + 元素首次出现时才挂 `MutationObserver`），别在脚本顶部就 `getElementById` 存起来（会永远绑不上，踩过一次）。
 
 ### 5.9 右下角浮动按钮规格（2026-09-30，对齐参考博客）
 
 - ⚠️ **2026-10-05 起悬浮坞不再有「标签 / 分类 / 公告」三个按钮**（站长要求，桌面端与移动端同时去掉）：那三个抽屉（`#dock-drawer-tags` / `#dock-drawer-categories` / `#dock-drawer-announcement`）、按钮→抽屉映射、以及只服务它们的 `.dock-tag-*` / `.dock-tags-list` 样式（`src/styles/components/floating-dock.css`）一并删除。展开列（`#ud-stack`）现在只剩 **音乐 + 主题**；标签/分类走导航栏入口，公告走 `Announcement` 小组件（别再往悬浮坞里加回去，除非站长明确要求）。
-- **桌面端悬浮坞**（`src/components/layout/UnifiedDock.astro` 的 `<style>`）：按钮 50×50（`3.125rem`）、圆角 `1.25rem`、**2px 实色描边**（`--deep-text`）、纯色底（`--page-bg`）、无毛玻璃无阴影，悬停/按下**反色**；图标 `1.875rem`；悬浮坞贴边 1.25rem、按钮间距 0.75rem（对齐参考站 `.dock-btn` / `.floating-dock`）。
+- **桌面/平板/移动端统一悬浮坞**（`src/components/layout/UnifiedDock.astro` 的全局 `.ud-btn` 样式）：按钮 50×50（`3.125rem`）、圆角 `1.25rem`、`--navbar-bg` 底色、无描边，图标 `1.875rem`；悬停/聚焦/选中时图标旋出、文字旋入（`.ud-btn.is-active` 反色）；悬浮坞贴边 1.25rem、按钮间距 0.75rem（对齐参考站 `.dock-btn` / `.floating-dock`）。页面专属的移动端工具通过 `slot="dock-tools"` 注入同一个 `.ud-dock`，不另写 fixed 容器或第二套按钮样式。
   - ⚠️ **收起状态那一列要 `display: none`**（`.ud-stack:not([data-expanded="true"])`），否则它虽然没内容却仍占一个 0.75rem 的间距，悬浮坞里会多出一道空档。
 - ⚠️ **手机底部那条浮岛（`MobileDock` + `src/styles/components/mobile-dock.css`）不在这次统一范围内，保持原样**（透明按钮 + 中间凸出的黑色圆钮 + 胶囊圆角）—— 站长 2026-09-30 明确要求改回来，别再顺手「统一规格」。它的总高 `4.25rem`（按钮 3.25rem + 上下留白 0.5rem）被 `dock-drawer`、动态页那 3 个按钮的 `bottom` 偏移按写死的值引用，**改它高度要同步改那两处**。
 - ⚠️ **图标空白 = sprite 丢符号**（本次踩到）：页面里的 `<Icon>` 默认走 astro-icon 的 sprite（`<use href="#ai:…">`），这份 sprite 有已知的丢符号问题（`src/components/common/Icon.astro` 就是为绕开它而写的包装组件）。症状是图标**整块空白**而不报错，`document.querySelector("symbol#ai:…")` 能确认缺没缺。判断/修复：给那个 `<Icon>` 加 `is:inline`（路径直接内联），或改用 `@/components/common/Icon.astro`。
@@ -605,7 +604,7 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 
 - **左栏六块**（sticky，顺序站长指定）：搜索 → 观看日期（月历，按条目的 `published`）→ 排序（日期↑↓ / 评分↑↓）→ 类型（原页面上方那排 tab）→ 观看状态（原那排筛选）→ 标签（条目 `tags` 的并集）。排序/类型/观看状态**默认收起**（details），观看日期与标签默认展开。
 - **全部纯前端**：不命中加 `.mg-item.is-hide` 隐藏；排序按顺序重新 append 回网格。数据属性是契约：`data-type` / `data-status` / `data-tags` / `data-date` / `data-month` / `data-score` / `data-search`。
-- **移动端**（≤768px）：左栏整块收进右下角按钮（`[data-mg-tools]` 六个按钮），与动态页 /moments/ 完全同一套行为（浮岛在时不显示、浮岛收起时与 FloatingDock 同列出现、点谁弹谁）。本页手机档还额外藏掉了 FloatingDock 的「展开」按钮与展开列（会和这排按钮叠在一起）。
+- **移动端**（≤1023px）：左栏整块收进右下角统一悬浮坞槽位（`slot="dock-tools"` → `[data-mg-tools]` 六个按钮），按钮与桌面 FloatingDock、评论、回顶部共用同一套 `.ud-btn` UI/动效与 flex 列，不再单独排 fixed 列，也不会有「回顶部」出现时盖住筛选按钮的问题。本页手机档额外藏掉了统一坞的「展开」列（用不到音乐/主题抽屉）。
 - ⚠️ **类名撞车（踩过）**：左栏标签块最初也叫 `.mg-tags` / `.mg-tag`，和**卡片封面上的标签胶囊同名**，把卡片胶囊覆盖成透明底 + 深色字，压在封面上等于没字。已把左栏那组规则限定到 `.mg-side` 前缀下。加组件前先搜类名是否被卡片占用（卡片用的是 `.mg-card` / `.mg-cover` / `.mg-img` / `.mg-gradient` / `.mg-status` / `.mg-score` / `.mg-info` / `.mg-title` / `.mg-tags` / `.mg-tag` / `.mg-overlay` / `.mg-comment`）。
 - **卡片圆角只改 `.mg-card`**（0.75rem），**不要动全局 `--radius-large`**（它是 0，全站其它卡片靠它保持直角）。
 - 本页在 `NO_SIDEBAR_PAGE_TYPES` 里（左右小组件全去掉），整页宽度 4/5 与左栏 sticky 的 `overflow: clip` 都写在 `src/styles/features/no-sidebar-pages.css` 的 movies-games 段。
@@ -874,7 +873,7 @@ export function initMyFeature() {
 
 - ⚠️ **必须监听 `window`**（2026-10-20 归档页踩到）：事件由 `swup-lifecycle-controller.ts` 里的 `window.dispatchEvent(new CustomEvent("swup:content:replaced"))` 派发，**派发目标是 window**，事件传播路径里不包含 `document` —— 写成 `document.addEventListener` 会**永远收不到**（不报错、无告警）。
   症状是「首次进入正常、切到别的页再回来就坏了」：只有首屏 SSR 或完整刷新才会初始化。归档页的表现是面包屑/筛选胶囊/全部收起整块消失。
-- 现存若干组件（`Bookshelf`、`bangumi/FilterControls`、`TabNav`、`PostDirectoryList` 等）里仍写着 `document.addEventListener("swup:content:replaced")`，如果发现这些页面「换页回来功能失效」，先怀疑这一处，改成 `window` 即可。
+- 现存若干组件（`bangumi/FilterControls`、`TabNav`、`PostDirectoryList` 等）里仍写着 `document.addEventListener("swup:content:replaced")`，如果发现这些页面「换页回来功能失效」，先怀疑这一处，改成 `window` 即可。
 
 ### 11.5 切页性能：进度条与样式预取（2026-09-29）
 
@@ -940,10 +939,9 @@ return controller;
 
 ### 14.2 添加新侧栏组件
 
-1. 创建 `src/components/widget/MyWidget.astro`
-2. `src/types/config.ts` 的 `WidgetComponentType` 添加类型
-3. `src/components/layout/SideBar.astro` 的 `componentMap` 注册
-4. `src/config/sidebarConfig.ts` 添加配置
+1. 创建 `src/components/widget/MyWidget.astro`（卡片外壳加 `widget-card` 类或使用 `WidgetLayout`；数据请求用 `src/utils/widget-cache.ts`，组件专属 CSS 在组件内 `import`）
+2. `src/components/widget/registry.ts` 的 `widgetComponentMap` 登记（`WidgetComponentType` 自动推导，`SideBar.astro` 只引注册表）
+3. `src/config/sidebarConfig.ts` 添加配置
 
 ### 14.3 添加新内容集合
 
@@ -1139,6 +1137,7 @@ EdgeOne Pages（GitHub 集成自动构建：pnpm build → dist/，需配 13 个
    - **Obsidian 插件 `plug-in/Obsidian/obsidian-image-manager/` 功能变更 → 必须同步更新博客文章 `src/content/文章/技术分享/Obsidian插件系列-ImageManager图床上传管理指南.md`（功能说明/设置项/操作步骤），并在文末"版本历史"加一行；同时升插件 manifest.json 版本号并重新 `pnpm build`**
    - **博客的功能/结构发生变化 → 必须同步更新文档站 `docs-site/`**（新增/删除页面时同时改 `docs-site/.vitepress/config.mts` 的侧栏），改完跑一次 `pnpm docs:build`；配置字段、命令、目录结构、页面路由、首页/导航行为都算"文档站内容"，不允许博客改了文档还停在旧版本
    - **image-manager 已独立开源**：`tianshihao2003/obsidian-image-manager`（该目录自己就是独立 git 仓库，与本站 git 无关）。发版 = `pnpm build` + `gh release create vX.Y.Z main.js manifest.json styles.css`（manifest 与 package 的 version 一起升，BRAT 靠它判断更新）；**绝不提交 `data.json`**（图床管理员密码明文）。
+   - **自定义 skill 变更 → 必须三处同步更新**：生效 skill（如 `C:\Users\dumplingandcake\.config\opencode\skills\博客站同步\SKILL.md`）、Obsidian 库留存副本 `B:\Obsidian Vault Collection\Obsidian Vault content\AI\skill\<skill名>\SKILL.md`、使用说明 `B:\Obsidian Vault Collection\Obsidian Vault content\AI\skill\自定义skill使用说明\<skill名>.md`。只改一处视为文档不同步；新增 skill 也要在库内 `AI\skill\` 与 `AI\skill\自定义skill使用说明\` 各留一份（`博客站同步` 为第一个按此规则维护的 skill，负责 `git pull` → `pnpm sync:clean` → `pnpm images` → 只提交内容 → push 的内容发布链路）。
 3. **新增规范**（本次添加）：文档不准确时（数字过时、功能删除等），及时修正，禁止"文档写的和实际不一致还照着做"
 4. **验证**：按第 18 节分级——日常小改不必 build，**推送线上前**跑 `pnpm build`；文档修改与代码修改在同一提交或相邻提交
 
@@ -1261,9 +1260,8 @@ git check-ignore -v --no-index ".obsidian/plugins/x/data.json.bak-xxx"  # 有输
 B:\Obsidian Vault Collection\Obsidian Vault content\   ← Obsidian 库根（content-backup 私有仓库）
 ├── .git\                      备份仓（obsidian-git 每 30 分钟 commit，自动 push）
 ├── .obsidian\
-├── blog\                      博客内容源（9 个集合目录 + 相册旧 md + 公众号等）
-│   ├── 文章\ 页面\ 动态\ 影视\ 足迹\ 导航\ 资源\ 友链\（含 墓碑）\ 更新日志\
-│   └── 相册\ 公众号\ …        不在集合内，博客不跟踪
+├── blog\                      博客内容源（2026-12-15 起只维护 文章\ 动态\ 书影音游\，书影音游只留 book\ anime\）
+│   └── 其余集合（页面/友链/导航/资源/足迹/更新日志）与书影音游 music/game 只在博客仓 src/content 维护
 ├── 学习笔记\ 本地笔记\ 工作\ 临时收集\ …（博客不跟踪）
 └── AGENTS.md                  库级规范
 
@@ -1273,19 +1271,21 @@ E:\GithubProgect\MyRunProject\dumplingandcakeblog\     ← 博客主仓（公开
 
 | | 博客主仓 | 备份仓（`B:\…\Obsidian Vault content\.git`） |
 |---|---|---|
-| 能看到的内容 | 仅 `src\content\` 下放行的 9 个集合目录（约 800 个文件） | 整个 Obsidian 库（含 blog、学习笔记、`.obsidian`） |
+| 能看到的内容 | `src\content\` 下放行的 9 个集合目录；其中只有 `文章/动态/书影音游(book\|anime)` 与源库同步 | 整个 Obsidian 库（含 blog、学习笔记、`.obsidian`；`blog/` 只保留 3 个目录） |
 | 路径规则 | 根 `.gitignore`：`src/content/*` 全忽略 + 9 条 `!src/content/xx/` 放行 | `.git/info/exclude` 黑名单 |
 | 新增公开集 | `.gitignore` 加放行 + `content.config.ts` + 路由 + `.pages.yml` | 自动全量备份，无需改动 |
 
 **新铁律：**
 
-1. `src/content` 是 **副本**，由 `pnpm sync` 从 `B:\…\Obsidian Vault content\blog` 复制。
-   想改博客内容，改 Obsidian 库里的 `blog/`，再 `pnpm sync` 同步过来。
+1. `src/content` 里 `文章/动态/书影音游(book|anime)` 与 `B:\…\Obsidian Vault content\blog` **三方同步**
+   （基线 `scripts/.content-sync-state.json`，本地图与图床 URL 归一后比较）：Obsidian 改了就推到博客仓，
+   从 GitHub 拉下来的远端改动会反写回源库；两边同时改同一篇则停下报冲突、不覆盖任何一边。
+   `pnpm images` 改写图床 URL 后自动刷新基线。其余 6 个集合及书影音游 `music/game` 只在博客仓维护，同步脚本不碰。
 2. **禁止在 `src\content`（即复制出来的 `blog/`）下放 `.gitignore`**：博客主仓会读它，导致集合目录被整体忽略。
 3. **命令作用域**：在 `dumplingandcakeblog\` 里 `git` 是博客主仓；在 `B:\…\Obsidian Vault content\`
    里才是备份仓；`src\content\` 只是副本，在里面跑 git 仍属于博客主仓。
-4. **直接删 `src/content` 里的内容没有用**：下次 `pnpm sync` 会从库里恢复。
-   要下线内容请改 Obsidian 库或改集合定义。
+4. **直接删 `src/content` 里同步范围的内容没有用**：下次 `pnpm sync` 会从库里恢复。
+   下线内容请删源库文件后跑 `pnpm sync:clean`；博客仓侧删除的文件下次同步会移入源库 `.trash/content-sync-*`。
 5. **禁止在博客仓根跑 `git clean -xdf`**：会删掉 `public/gallery/`、`assets/` 里未被跟踪的图片。
 6. 库根的 `AGENTS.md` **不在 `src/content/AGENTS.md`**；它只在
    `B:\…\Obsidian Vault content\AGENTS.md`。

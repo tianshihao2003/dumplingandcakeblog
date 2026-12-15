@@ -9,7 +9,7 @@ const bioText = Array.isArray(profileConfig.bio)
 	: profileConfig.bio;
 ---
 
-<div class="profile-card">
+<div class="profile-card widget-card">
 	<!-- 顶部背景区域 -->
 	<div class="profile-card__bg">
 		<img
@@ -68,28 +68,7 @@ const bioText = Array.isArray(profileConfig.bio)
 <style>
 	.profile-card {
 		position: relative;
-		border-radius: 10px;
 		overflow: hidden;
-		background: #fff;
-		border: 1px solid rgba(0, 0, 0, 0.08);
-		box-shadow: none;
-		transition: border-color 0.3s ease;
-	}
-
-	:root.dark .profile-card {
-		background: #181818;
-		border-color: rgba(255, 255, 255, 0.1);
-		box-shadow: none;
-	}
-
-	.profile-card:hover {
-		border-color: rgba(0, 0, 0, 0.15);
-		box-shadow: 0 0 20px 4px rgba(0, 0, 0, 0.08);
-	}
-
-	:root.dark .profile-card:hover {
-		border-color: rgba(255, 255, 255, 0.15);
-		box-shadow: 0 0 20px 4px rgba(0, 0, 0, 0.4);
 	}
 
 	/* 顶部背景 */
@@ -118,15 +97,7 @@ const bioText = Array.isArray(profileConfig.bio)
 		background: linear-gradient(
 			to bottom,
 			transparent,
-			#fff
-		);
-	}
-
-	:root.dark .profile-card__bg-fade {
-		background: linear-gradient(
-			to bottom,
-			transparent,
-			#181818
+			var(--widget-card-bg)
 		);
 	}
 

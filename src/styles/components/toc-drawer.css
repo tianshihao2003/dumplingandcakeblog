@@ -1,0 +1,186 @@
+/* 右下角目录抽屉（对齐参考站 my-blog FloatingDock 的 #dock-drawer-toc）：
+   贴住视窗底部的宽面板，顶部圆角、可拖拽/点按 grabber 展开，列表内部滚动。 */
+
+.dock-drawer.dock-drawer-toc {
+	--dock-drawer-radius: 1.25rem;
+	position: fixed;
+	left: 50%;
+	right: auto;
+	bottom: 0;
+	z-index: 70;
+	display: flex;
+	flex-direction: column;
+	width: min(48rem, calc(100vw - 2.5rem));
+	max-height: min(70vh, 34rem);
+	padding: 0.75rem 1.5rem max(1.25rem, env(safe-area-inset-bottom));
+	overflow: visible;
+	background: var(--card-surface);
+	border: 1px solid var(--line-divider);
+	border-bottom: 0;
+	border-radius: 1.25rem 1.25rem 0 0;
+	box-shadow: 0 -18px 40px -28px rgb(0 0 0 / 0.45);
+	color: var(--deep-text);
+	isolation: isolate;
+	visibility: visible;
+	opacity: 1;
+	transform: translateX(-50%);
+	transform-origin: bottom center;
+	will-change: transform, height;
+	transition:
+		opacity 0.22s ease,
+		transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+		height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+		max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+		visibility 0s linear;
+}
+
+.dock-drawer.dock-drawer-toc[data-dragging] {
+	user-select: none;
+	transition: none !important;
+}
+
+.dock-drawer-grabber {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 1.25rem;
+	margin: -0.25rem 0 0.25rem;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	cursor: grab;
+	touch-action: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.dock-drawer-grabber-bar {
+	width: 2.75rem;
+	height: 0.25rem;
+	border-radius: 999px;
+	background: var(--line-divider);
+	transition:
+		background-color 0.18s ease,
+		width 0.18s ease;
+}
+
+.dock-drawer-grabber:hover .dock-drawer-grabber-bar,
+.dock-drawer-grabber:focus-visible .dock-drawer-grabber-bar {
+	background: var(--content-meta);
+}
+
+.dock-drawer-grabber:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 2px;
+	border-radius: var(--radius-small);
+}
+
+.dock-drawer.dock-drawer-toc[data-dragging] .dock-drawer-grabber {
+	cursor: grabbing;
+}
+
+.dock-drawer.dock-drawer-toc.dock-drawer-closed {
+	visibility: hidden;
+	opacity: 0;
+	pointer-events: none;
+	transform: translate(-50%, 100%);
+	transition:
+		opacity 0.18s ease,
+		transform 0.3s cubic-bezier(0.4, 0, 1, 1),
+		visibility 0s linear 0.3s;
+}
+
+.dock-drawer-toc .dock-drawer-title {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 0.625rem;
+	margin: 0 0 0.5rem;
+	padding: 0 0 0.75rem;
+	border-bottom: 1px solid var(--line-divider);
+	color: var(--deep-text);
+	font-family: inherit;
+	font-size: 1.125rem;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+.dock-drawer-title-icon {
+	width: 1.875rem;
+	height: 1.875rem;
+	flex: 0 0 auto;
+	color: var(--primary);
+}
+
+.dock-drawer-toc .dock-drawer-title-icon {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
+/* 目录列表：标题固定，列表内部滚动 */
+.dock-drawer-toc .dock-toc-scroll {
+	flex: 1 1 auto;
+	min-height: 0;
+	max-height: none;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	/* 主滚动条在 html/body 上的 scrollbar-color 会继承进来，显式交还 webkit 造型 */
+	scrollbar-color: auto;
+}
+
+.dock-drawer-toc .toc-item {
+	transition:
+		background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+		color 140ms ease,
+		border-color 120ms ease;
+}
+
+.dock-drawer-toc .toc-item:hover,
+.dock-drawer-toc .toc-item:focus-visible {
+	background: var(--btn-plain-bg-hover);
+	border-color: transparent !important;
+	transform: none;
+}
+
+/* 平板/窄桌面：让开右侧浮动按钮列，面板改为左右边缘定位 */
+@media (max-width: 1023px) {
+	.dock-drawer.dock-drawer-toc {
+		left: 1.25rem;
+		right: 5.5rem;
+		width: auto;
+		transform: none;
+	}
+
+	.dock-drawer.dock-drawer-toc.dock-drawer-closed {
+		transform: translateY(100%);
+	}
+}
+
+/* 移动端：底部全宽抽屉，保留顶部圆角与 grabber */
+@media (max-width: 768px) {
+	.dock-drawer.dock-drawer-toc {
+		left: 1rem;
+		right: 1rem;
+		bottom: 0;
+		width: auto;
+		max-height: min(80vh, 34rem);
+		padding: 0.75rem 1rem max(1.25rem, env(safe-area-inset-bottom));
+		transform: none;
+	}
+
+	.dock-drawer.dock-drawer-toc.dock-drawer-closed {
+		transform: translateY(100%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dock-drawer.dock-drawer-toc,
+	.dock-drawer.dock-drawer-toc.dock-drawer-closed,
+	.dock-drawer-toc .toc-item {
+		transition: none !important;
+	}
+}

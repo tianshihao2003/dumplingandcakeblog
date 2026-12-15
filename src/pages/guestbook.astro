@@ -1,68 +1,52 @@
 ---
-import GuestbookChat from "@components/features/GuestbookChat.svelte";
-import GuestbookChatFallback from "@components/features/GuestbookChatFallback.astro";
+import Comment from "@components/comment/index.astro";
 import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import "../styles/components/guestbook-chat.css";
 
-// 检查页面是否启用
 if (!siteConfig.pages.guestbook) {
 	return Astro.redirect("/404/");
 }
 
-// 页面标题和描述
 const title = i18n(I18nKey.guestbook);
 const description = i18n(I18nKey.guestbookDescription);
 ---
 
 <MainGridLayout title={title} description={description}>
-
-
-<div class="guestbook-page">
-		<GuestbookChat client:only="svelte">
-			<GuestbookChatFallback slot="fallback" />
-		</GuestbookChat>
-	</div>
+  <div class="guestbook-page">
+    <header class="guestbook-page__header">
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </header>
+    <Comment customPath="/guestbook/" />
+  </div>
 </MainGridLayout>
 
-<script is:inline>
-	// 修复 Swup 过渡后留言板布局被 updateMainGridCols 覆盖的问题
-	// Swup 生命周期：content:replace → page:view（同步调用 updateMainGridCols）→ visit:end
-	// swup:content:replaced 在 content:replace 的 200ms setTimeout 后触发，
-	// 但它可能在 page:view 之前或之后触发（取决于动画时长）。
-	// 最可靠的方式：监听 page:view 后用双重 requestAnimationFrame 确保最后执行。
-	function enforceGuestbookLayout() {
-		if (!document.querySelector('.guestbook-page')) return;
-		var mainGrid = document.getElementById('main-grid');
-		if (!mainGrid) return;
-		['grid-cols-1', 'md:grid-cols-[17.5rem_1fr]', 'md:grid-cols-[1fr_17.5rem]', 'xl:grid-cols-[17.5rem_1fr_17.5rem]']
-			.forEach(function(cls) { mainGrid.classList.remove(cls); });
-		mainGrid.style.setProperty('display', 'block', 'important');
-	}
+<style>
+  .guestbook-page {
+    width: 100%;
+    max-width: calc(55rem + 2rem);
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
 
-	// 首次加载
-	enforceGuestbookLayout();
+  .guestbook-page__header {
+    padding-top: 1.5rem;
+  }
 
-	// Swup 导航后：在 page:view 回调之后执行
-	// 使用 swup:enable 确保 Swup 已初始化
-	function bindSwupHook() {
-		if (window.swup && window.swup.hooks) {
-			window.swup.hooks.on('page:view', function() {
-				// 双重 rAF：第一帧等同步回调完成，第二帧确保布局已计算
-				requestAnimationFrame(function() {
-					requestAnimationFrame(function() {
-						enforceGuestbookLayout();
-					});
-				});
-			});
-		}
-	}
+  .guestbook-page__header h1 {
+    margin: 0;
+    color: var(--deep-text);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
 
-	if (window.swup) {
-		bindSwupHook();
-	} else {
-		document.addEventListener('swup:enable', bindSwupHook);
-	}
-</script>
+  .guestbook-page__header p {
+    margin: 0.5rem 0 0;
+    color: var(--content-meta);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+</style>

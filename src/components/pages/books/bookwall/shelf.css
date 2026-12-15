@@ -1,0 +1,75 @@
+/* The finite shelf built on book-wall's book-box styles. Kept separate from
+   wall.css so the 3D geometry is shared while the layout is not infinite. */
+
+:host {
+	--book-w: clamp(44px, 8.4vw, 104px);
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+	container-type: normal;
+	background: transparent;
+}
+
+.shelf-mount {
+	display: flex;
+	flex-direction: column;
+	gap: clamp(1.8rem, 4vw, 3rem);
+	padding: 0.5rem 0 1.25rem;
+	perspective: 1500px;
+	perspective-origin: 50% 40%;
+}
+
+.shelf {
+	position: relative;
+	padding-bottom: 16px;
+	transform-style: preserve-3d;
+}
+
+.shelf-books {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	align-items: flex-end;
+	gap: clamp(0.4rem, 1.1vw, 0.9rem);
+}
+
+.shelf .lib-slot {
+	--w: var(--book-w);
+	flex: 0 0 auto;
+}
+
+.shelf .lib-ledge {
+	left: 0;
+	right: 0;
+	bottom: 0;
+	--shelf-depth: calc(var(--book-w) * 0.42);
+}
+
+.shelf .lib-ledge-cast {
+	left: 0;
+	right: 0;
+	bottom: -40px;
+	height: 40px;
+}
+
+.shelf-empty {
+	margin: 0;
+	padding: 3rem 0;
+	text-align: center;
+	font-size: 0.85rem;
+	color: color-mix(in srgb, var(--_fg) 55%, transparent);
+}
+
+/* The reader is a page-level dialog, not a panel inside the shelf. It is also
+   the container for the reader's cqw/cqh sizing and desktop @container grid. */
+.bw-reader {
+	position: fixed;
+	container-type: size;
+}
+
+@media (max-width: 559px) {
+	:host {
+		--book-w: clamp(46px, 14.5vw, 72px);
+	}
+}

@@ -92,7 +92,8 @@ export function getSidebarPageType(pathname: string): SidebarPageType {
 	if (path === "/life/places") return "places";
 
 	// 收藏
-	if (path === "/books" || path.startsWith("/books/")) return "books";
+	if (path === "/books") return "books";
+	if (path.startsWith("/books/")) return "post";
 	if (path === "/movies-games") return "movies-games";
 	if (path === "/bangumi" || path.startsWith("/bangumi/")) return "bangumi";
 

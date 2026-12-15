@@ -1,11 +1,21 @@
 ---
 import { getCollection, render } from "astro:content";
-import Markdown from "@/components/common/Markdown.astro";
+import Comment from "@components/comment/index.astro";
+import Icon from "@components/common/Icon.astro";
+import Markdown from "@components/common/Markdown.astro";
+import PaperDeckleDefs from "@components/common/PaperDeckleDefs.astro";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import { extractAuthor } from "@/utils/book-meta";
+import { formatDateI18n } from "@/utils/date-utils";
 import { removeFileExtension } from "@/utils/url-utils";
+
+import "@/styles/features/toc.css";
+import "@/styles/components/article-toc-panel.css";
+import "@/styles/components/post-accordion.css";
+import "@/styles/components/post-hero.css";
+import "@/styles/components/post-header-nav.css";
 
 export async function getStaticPaths() {
 	const bangumiEntries = await getCollection("bangumi", ({ data }) => {
@@ -19,6 +29,13 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
+const slug = removeFileExtension(entry.id);
+const body = entry.body || "";
+const author = extractAuthor(body, entry.data.tags);
+const tags = (entry.data.tags ?? []).filter((tag) => tag.trim());
+const publishedLabel = entry.data.published
+	? formatDateI18n(entry.data.published, false, true)
+	: "";
 
 const getStatusText = (status: number) => {
 	switch (status) {
@@ -36,54 +53,183 @@ const getStatusText = (status: number) => {
 			return i18n(I18nKey.bangumiStatusUnknown);
 	}
 };
+
+const metaDescription = entry.data.comment || entry.data.title;
 ---
 
 <MainGridLayout
 	title={entry.data.title}
-	banner={typeof entry.data.image === "string" ? entry.data.image : entry.data.image.src}
+	description={metaDescription}
+	setOGTypeArticle={true}
+	postSlug={entry.id}
 	headings={headings}
 >
-	<div class="flex w-full rounded-(--radius-large) overflow-hidden relative mb-4">
-		<div data-pagefind-body class="card-base z-10 px-3 md:px-5 pt-6 pb-4 relative w-full">
-			<!-- title -->
-			<div class="relative onload-animation">
-				<h1 data-pagefind-meta="title" data-pagefind-weight="10" class="">
-					{entry.data.title}
-				</h1>
-			</div>
+	<div class="post-hero rounded-(--radius-large) mb-2 onload-animation">
+		<div class="post-hero__content">
+			<nav class="post-nav" aria-label="返回书架">
+				<a class="post-nav__back" href="/books/" title="返回书架">
+					<svg class="post-nav__icon" viewBox="0 0 24 24" aria-hidden="true">
+						<path
+							d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"
+						></path>
+					</svg>
+					<span>返回书架</span>
+				</a>
+			</nav>
 
-			<!-- metadata -->
-			<div class="onload-animation mb-6">
-				<div class="flex flex-wrap gap-4 text-neutral-500 dark:text-neutral-400 text-sm">
-					{entry.data.published && (
-						<div class="flex items-center gap-1">
-							<span>发布于: {formatDateToYYYYMMDD(entry.data.published)}</span>
+			<h1
+				data-pagefind-body
+				data-pagefind-weight="10"
+				data-pagefind-meta="title"
+				class="post-hero__title"
+			>
+				{entry.data.title}
+			</h1>
+		</div>
+	</div>
+
+	<PaperDeckleDefs />
+
+	<div class="post-accordion mb-8" data-post-accordion>
+		<section class="post-accordion__item" data-post-accordion-item data-open>
+			<button
+				type="button"
+				class="post-accordion__header"
+				aria-expanded="true"
+				aria-controls="book-notes-info"
+			>
+				<span class="post-accordion__title-wrap">
+					<span class="post-accordion__title">书籍信息</span>
+				</span>
+				<Icon
+					name="material-symbols:keyboard-arrow-down-rounded"
+					class="post-accordion__arrow"
+					aria-hidden="true"
+				/>
+			</button>
+			<div class="post-accordion__panel" id="book-notes-info">
+				<div class="post-accordion__panel-inner">
+					<div class="post-accordion__content">
+						<div class="post-accordion__stats">
+							{publishedLabel && (
+								<>
+									<span class="post-accordion__stat">
+										<Icon
+											name="material-symbols:calendar-month-outline"
+											aria-hidden="true"
+										/>
+										<span>{publishedLabel}</span>
+									</span>
+									<span class="post-accordion__stat-separator" aria-hidden="true">·</span>
+								</>
+							)}
+							<span class="post-accordion__stat">
+								<Icon
+									name="material-symbols:menu-book-outline"
+									aria-hidden="true"
+								/>
+								<span>{getStatusText(entry.data.status)}</span>
+							</span>
+							<span class="post-accordion__stat-separator" aria-hidden="true">·</span>
+							<span class="post-accordion__stat">
+								<Icon
+									name="material-symbols:person-outline"
+									aria-hidden="true"
+								/>
+								<span>{author}</span>
+							</span>
+							{entry.data.score && entry.data.score > 0 && (
+								<>
+									<span class="post-accordion__stat-separator" aria-hidden="true">·</span>
+									<span class="post-accordion__stat">
+										<Icon
+											name="material-symbols:star-outline"
+											aria-hidden="true"
+										/>
+										<span>{entry.data.score}/10</span>
+									</span>
+								</>
+							)}
 						</div>
-					)}
-					<div class="flex items-center gap-1">
-						<span>分类: 书籍</span>
 					</div>
-					<div class="flex items-center gap-1">
-						<span>状态: {getStatusText(entry.data.status)}</span>
-					</div>
-					{entry.data.score && entry.data.score > 0 && (
-						<div class="flex items-center gap-1">
-							<span>评分: {entry.data.score}/10</span>
-						</div>
-					)}
-					{entry.data.tags && entry.data.tags.length > 0 && (
-						<div class="flex flex-wrap gap-2">
-							{entry.data.tags.map(tag => (
-								<span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 rounded text-xs">#{tag}</span>
-							))}
-						</div>
-					)}
 				</div>
 			</div>
+		</section>
 
-			<Markdown class="mb-6 markdown-content onload-animation">
+		{tags.length > 0 && (
+			<section class="post-accordion__item" data-post-accordion-item data-open>
+				<button
+					type="button"
+					class="post-accordion__header"
+					aria-expanded="true"
+					aria-controls="book-notes-tags"
+				>
+					<span class="post-accordion__title-wrap">
+						<span class="post-accordion__title">分类与标签</span>
+					</span>
+					<Icon
+						name="material-symbols:keyboard-arrow-down-rounded"
+						class="post-accordion__arrow"
+						aria-hidden="true"
+					/>
+				</button>
+				<div class="post-accordion__panel" id="book-notes-tags">
+					<div class="post-accordion__panel-inner">
+						<div class="post-accordion__content">
+							<div class="post-accordion__terms">
+								{tags.map((tag) => (
+									<span class="post-accordion__term-link">
+										<Icon
+											name="material-symbols:sell-outline"
+											aria-hidden="true"
+										/>
+										<span>{tag.trim()}</span>
+									</span>
+								))}
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+		)}
+	</div>
+
+	<div class="flex w-full rounded-(--radius-large) overflow-hidden relative mb-2">
+		<div
+			id="post-container"
+			class="card-base z-10 px-3 pb-4 pt-0 relative w-full"
+		>
+			<Markdown class="mb-6! markdown-content onload-animation">
 				<Content />
 			</Markdown>
 		</div>
 	</div>
+
+	<div class="book-notes-comments">
+		<Comment customPath={`/books/${slug}/`} />
+	</div>
+
+	<script>
+		import { mountPostAccordion } from "@/utils/post-accordion-controller";
+		import { definePageIsland } from "@/utils/swup-lifecycle";
+
+		let cleanup: (() => void) | null = null;
+
+		definePageIsland({
+			name: "book-notes",
+			mount: () => {
+				cleanup = mountPostAccordion();
+			},
+			unmount: () => {
+				cleanup?.();
+				cleanup = null;
+			},
+		});
+	</script>
 </MainGridLayout>
+
+<style>
+	.book-notes-comments {
+		margin-top: 2rem;
+	}
+</style>

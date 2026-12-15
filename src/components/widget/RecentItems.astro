@@ -105,7 +105,7 @@ const style = Astro.props.style;
 
 <WidgetLayout name={i18n(I18nKey.recentItems)} id="recent-items" class={className} style={style}>
   <Icon name="material-symbols:history" slot="title-icon" class="text-xl" />
-  <div class="flex flex-col" id="recent-items-list">
+  <div class="flex flex-col">
     {/* Gist 远程获取已移除，仅使用本地数据 */}
     {recentItems.map((item, i) => (
       <a href={item.url} class="recent-item group" style={`animation-delay: ${i * 50}ms`}>

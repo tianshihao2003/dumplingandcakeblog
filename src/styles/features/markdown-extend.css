@@ -84,8 +84,11 @@
 }
 
 .custom-md hr {
+  margin: 2.5em 0;
+  border-width: 0.25em 0 0;
+  border-style: dashed none none;
   border-color: var(--line-divider);
-  border-style: dashed;
+  background: transparent;
 }
 
 .custom-md iframe {

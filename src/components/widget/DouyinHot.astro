@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import "@/styles/components/douyin-hot.css";
 
 interface Props {
 	class?: string;
@@ -8,7 +9,7 @@ interface Props {
 const { class: className, style } = Astro.props;
 ---
 
-<div class:list={["douyin-hot-widget", className]} style={style}>
+<div class:list={["douyin-hot-widget", "widget-card", className]} data-douyin-hot-widget style={style}>
   <div class="douyin-hot-header">
     <div class="douyin-hot-title">
       <svg class="douyin-hot-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
@@ -16,11 +17,11 @@ const { class: className, style } = Astro.props;
       </svg>
       <span>抖音热搜</span>
     </div>
-    <button class="douyin-hot-refresh" id="douyin-hot-refresh" title="刷新" aria-label="刷新" type="button">
+    <button class="douyin-hot-refresh" data-douyin-hot-refresh title="刷新" aria-label="刷新" type="button">
       <Icon name="material-symbols:refresh" class="text-sm" />
     </button>
   </div>
-  <div class="douyin-hot-list" id="douyin-hot-list">
+  <div class="douyin-hot-list" data-douyin-hot-list>
     <div class="douyin-hot-loading">
       <div class="douyin-hot-skeleton"></div>
       <div class="douyin-hot-skeleton"></div>
@@ -29,131 +30,132 @@ const { class: className, style } = Astro.props;
       <div class="douyin-hot-skeleton"></div>
     </div>
   </div>
-  <div class="douyin-hot-error" id="douyin-hot-error" style="display:none">
+  <div class="douyin-hot-error" data-douyin-hot-error style="display:none">
     <span class="text-xs text-(--content-meta)">加载失败，点击刷新重试</span>
   </div>
 </div>
 
-<script is:inline>
-(function() {
-  var API_URL = "https://v2.xxapi.cn/api/douyinhot";
-  var CACHE_KEY = "__douyinHotCache";
-  var CACHE_TTL = 5 * 60 * 1000; // 5分钟缓存
+<script>
+import { clearWidgetCache, fetchWidgetJson } from "@/utils/widget-cache";
 
-  function formatHotValue(val) {
-    if (val >= 10000) return (val / 10000).toFixed(1) + "万";
-    return String(val);
-  }
+interface DouyinHotItem {
+  position?: number;
+  word?: string;
+  hot_value?: number;
+  word_cover?: { url_list?: string[] };
+}
 
-  function renderList(data) {
-    var list = document.getElementById("douyin-hot-list");
-    if (!list || !data || !data.length) return;
+interface DouyinHotResponse {
+  code?: number;
+  data?: DouyinHotItem[];
+}
 
-    var html = "";
-    for (var i = 0; i < Math.min(data.length, 5); i++) {
-      var item = data[i];
-      var pos = item.position || (i + 1);
-      var word = item.word || "";
-      var hotVal = item.hot_value ? formatHotValue(item.hot_value) : "";
-      var coverUrl = "";
-      if (item.word_cover && item.word_cover.url_list && item.word_cover.url_list.length > 0) {
+const API_URL = "https://v2.xxapi.cn/api/douyinhot";
+const CACHE_KEY = "__douyinHotCache";
+const CACHE_TTL = 5 * 60 * 1000;
+
+function formatHotValue(val: number): string {
+  if (val >= 10000) return (val / 10000).toFixed(1) + "万";
+  return String(val);
+}
+
+function escHtml(text: string): string {
+  const node = document.createElement("div");
+  node.textContent = text;
+  return node.innerHTML;
+}
+
+function initDouyinHotWidget(root: HTMLElement): void {
+  const list = root.querySelector<HTMLElement>("[data-douyin-hot-list]");
+  const err = root.querySelector<HTMLElement>("[data-douyin-hot-error]");
+  const refreshBtn = root.querySelector<HTMLButtonElement>("[data-douyin-hot-refresh]");
+
+  function renderList(data: DouyinHotItem[]): void {
+    if (!list || !Array.isArray(data) || data.length === 0) return;
+
+    let html = "";
+    for (let i = 0; i < Math.min(data.length, 5); i++) {
+      const item = data[i];
+      const pos = item.position || i + 1;
+      const word = item.word || "";
+      const hotVal = item.hot_value ? formatHotValue(item.hot_value) : "";
+      let coverUrl = "";
+      if (item.word_cover?.url_list && item.word_cover.url_list.length > 0) {
         coverUrl = item.word_cover.url_list[0];
       }
 
-      var rankClass = pos <= 3 ? " douyin-hot-rank--top" : "";
-      var searchUrl = "https://www.douyin.com/search/" + encodeURIComponent(word);
+      const rankClass = pos <= 3 ? " douyin-hot-rank--top" : "";
+      const searchUrl =
+        "https://www.douyin.com/search/" + encodeURIComponent(word);
 
-      html += '<a class="douyin-hot-item' + rankClass + '" href="' + escHtml(searchUrl) + '" target="_blank" rel="noopener noreferrer">';
-      html += '  <span class="douyin-hot-rank">' + pos + '</span>';
+      html +=
+        '<a class="douyin-hot-item' +
+        rankClass +
+        '" href="' +
+        escHtml(searchUrl) +
+        '" target="_blank" rel="noopener noreferrer">';
+      html += '  <span class="douyin-hot-rank">' + pos + "</span>";
       html += '  <div class="douyin-hot-item-body">';
-      html += '    <span class="douyin-hot-word">' + escHtml(word) + '</span>';
+      html += '    <span class="douyin-hot-word">' + escHtml(word) + "</span>";
       if (hotVal) {
-        html += '    <span class="douyin-hot-value">' + hotVal + '</span>';
+        html += '    <span class="douyin-hot-value">' + hotVal + "</span>";
       }
-      html += '  </div>';
+      html += "  </div>";
       if (coverUrl) {
-        html += '  <img class="douyin-hot-thumb" src="' + escHtml(coverUrl) + '" alt="" loading="lazy" />';
+        html +=
+          '  <img class="douyin-hot-thumb" src="' +
+          escHtml(coverUrl) +
+          '" alt="" loading="lazy" />';
       }
-      html += '</a>';
+      html += "</a>";
     }
     list.innerHTML = html;
   }
 
-  function escHtml(t) {
-    var d = document.createElement("div");
-    d.textContent = t;
-    return d.innerHTML;
-  }
-
-  function showError() {
-    var err = document.getElementById("douyin-hot-error");
-    var list = document.getElementById("douyin-hot-list");
+  function showError(): void {
     if (err) err.style.display = "";
     if (list) list.style.display = "none";
   }
 
-  function hideError() {
-    var err = document.getElementById("douyin-hot-error");
-    var list = document.getElementById("douyin-hot-list");
+  function hideError(): void {
     if (err) err.style.display = "none";
     if (list) list.style.display = "";
   }
 
-  function fetchHot() {
+  async function fetchHot(force = false): Promise<void> {
     hideError();
-
-    // 检查缓存
     try {
-      var cached = sessionStorage.getItem(CACHE_KEY);
-      if (cached) {
-        var parsed = JSON.parse(cached);
-        if (parsed.time > Date.now() - CACHE_TTL && parsed.data) {
-          renderList(parsed.data);
-          return;
-        }
-      }
-    } catch(e) {}
-
-    fetch(API_URL)
-      .then(function(r) { return r.json(); })
-      .then(function(res) {
-        if (res.code === 200 && Array.isArray(res.data)) {
-          renderList(res.data);
-          // 缓存
-          try {
-            sessionStorage.setItem(CACHE_KEY, JSON.stringify({
-              data: res.data,
-              time: Date.now()
-            }));
-          } catch(e) {}
-        } else {
-          showError();
-        }
-      })
-      .catch(function() {
-        showError();
+      const res = await fetchWidgetJson<DouyinHotResponse>(API_URL, {
+        cacheKey: CACHE_KEY,
+        ttlMs: CACHE_TTL,
+        storage: "session",
+        force,
       });
+      if (res?.code === 200 && Array.isArray(res.data)) {
+        renderList(res.data);
+      } else {
+        showError();
+      }
+    } catch {
+      showError();
+    }
   }
 
-  // 刷新按钮
-  var refreshBtn = document.getElementById("douyin-hot-refresh");
-  if (refreshBtn) {
-    refreshBtn.addEventListener("click", function() {
-      try { sessionStorage.removeItem(CACHE_KEY); } catch(e) {}
-      fetchHot();
-    });
+  function refresh(): void {
+    clearWidgetCache(CACHE_KEY, "session");
+    void fetchHot(true);
   }
 
-  // 错误区域点击重试
-  var errEl = document.getElementById("douyin-hot-error");
-  if (errEl) {
-    errEl.style.cursor = "pointer";
-    errEl.addEventListener("click", function() {
-      try { sessionStorage.removeItem(CACHE_KEY); } catch(e) {}
-      fetchHot();
-    });
+  refreshBtn?.addEventListener("click", refresh);
+  if (err) {
+    err.style.cursor = "pointer";
+    err.addEventListener("click", refresh);
   }
 
-  fetchHot();
-})();
+  void fetchHot();
+}
+
+document
+  .querySelectorAll<HTMLElement>("[data-douyin-hot-widget]")
+  .forEach(initDouyinHotWidget);
 </script>

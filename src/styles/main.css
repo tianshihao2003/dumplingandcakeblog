@@ -7,9 +7,24 @@
    ========================================================================== */
 
 /* --- Tailwind v4 鏍稿績 --- */
+@import '@fontsource-variable/jetbrains-mono/wght.css';
 @import 'tailwindcss';
 
 @plugin '@tailwindcss/typography';
+
+/* 文章详情页与共享部件使用的表面/纸张变量（对齐参考站 my-blog main.css） */
+:root {
+  --card-surface: color-mix(in oklab, var(--deep-text) 5%, var(--page-bg));
+  --card-surface-hover: color-mix(in oklab, var(--deep-text) 11%, var(--page-bg));
+  --card-border: color-mix(in oklab, var(--deep-text) 14%, transparent);
+  --card-border-hover: color-mix(in oklab, var(--deep-text) 30%, transparent);
+
+  --paper-deckle-rim: color-mix(in srgb, var(--deep-text) 22%, transparent);
+  --paper-deckle-filter: url("#paper-deckle")
+    drop-shadow(0 0 0.5px var(--paper-deckle-rim))
+    drop-shadow(0 1px 2px rgb(0 0 0 / 6%))
+    drop-shadow(0 2px 6px rgb(0 0 0 / 10%));
+}
 
 /* 鏆楄壊妯″紡閫夋嫨鍣ㄩ厤缃?*/
 @custom-variant dark (&:where(.dark, .dark *));
@@ -36,6 +51,7 @@
 /* --- 缁勪欢鏍峰紡 --- */
 @import './components/theme-transition.css';
 @import './components/cards.css';
+@import './components/widget-card.css';
 @import './components/buttons.css';
 @import './components/links.css';
 @import './components/dropdown.css';
@@ -68,7 +84,6 @@
 @import './widgets/knowledge-graph.css';
 @import './widgets/graph-dock.css';
 @import './widgets/graph-detail-panel.css';
-@import './features/tts-player.css';
 @import './components/about-profile-card.css';
 @import './components/about-chat-bubble.css';
 @import './components/about-social-links.css';
@@ -86,9 +101,8 @@
 
 /* --- 绉诲姩绔粍浠?--- */
 @import './components/mobile-dock.css';
+@import './components/toc-drawer.css';
 @import './components/mobile-menu-sheet.css';
-@import './components/douyin-hot.css';
-@import './components/weather.css';
 
 /* --- 杩囨浮鍔ㄧ敾 --- */
 @import './transitions/swup.css';

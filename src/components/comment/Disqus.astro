@@ -25,13 +25,26 @@ const shortname = commentConfig.disqus.shortname;
     this.page.title = title
   }
 
-  ;(function () {
-    var d = document,
-      s = d.createElement('script')
-    s.src = 'https://' + shortname + '.disqus.com/embed.js'
-    s.setAttribute('data-timestamp', new Date().toString())
-    ;(d.head || d.body).appendChild(s)
-  })()
+  // Disqus SPA 重初始化：已加载时重置，未加载时首次嵌入
+  // @ts-ignore
+  if (window.DISQUS) {
+    // @ts-ignore
+    DISQUS.reset({
+      reload: true,
+      config: function () {
+        this.page.url = url
+        this.page.identifier = identifier
+        this.page.title = title
+      }
+    })
+  } else {
+    ;(function () {
+      var d = document,
+        s = d.createElement('script')
+      s.src = 'https://' + shortname + '.disqus.com/embed.js'
+      s.setAttribute('data-timestamp', new Date().toString())
+      ;(d.head || d.body).appendChild(s)
+    })()
+  }
 </script>
 <noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
-<style is:global></style>

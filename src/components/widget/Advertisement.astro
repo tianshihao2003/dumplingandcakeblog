@@ -62,7 +62,7 @@ const paddingClass = getPaddingStyle();
 
 <div
   class:list={[
-    "card-base",
+    "widget-card",
     "advertisement-widget",
     "relative",
     "overflow-hidden",
@@ -247,45 +247,8 @@ const paddingClass = getPaddingStyle();
 
 <style>
   .advertisement-widget {
-    /* 完全跟随主题的背景和边框 */
-    background: var(--card-bg);
-    border: 1px solid var(--line-divider);
-    border-radius: var(--radius-large);
     color: var(--primary-text-color);
     /* padding由配置控制，不在CSS中设置 */
-    transition: all 0.3s ease;
-
-    /* 阴影效果跟随主题 */
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-
-    /* 深色模式下的特殊处理 */
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
-
-  /* 深色模式阴影（is:global 块处理，避免 scoped :global 触发 minify 警告） */
-
-  /* 文字颜色由Tailwind类处理，这里不需要额外的CSS */
-
-  .advertisement-widget:hover {
-    /* 浅色模式阴影 */
-    box-shadow:
-      0 4px 12px rgba(0, 0, 0, 0.08),
-      0 0 0 1px var(--line-divider);
-    transform: translateY(-2px);
-    border-color: oklch(0.75 0 0);
-  }
-
-  /* 深色模式特殊效果 */
-  :global(.dark) .advertisement-widget:hover {
-    box-shadow:
-      0 4px 20px rgba(0, 0, 0, 0.3),
-      0 0 0 1px oklch(0.75 0 0);
-    background: color-mix(
-      in srgb,
-      var(--card-bg),
-      oklch(0.75 0 0) 5%
-    );
   }
 
   .close-ad-btn {
@@ -327,22 +290,6 @@ const paddingClass = getPaddingStyle();
   @media (max-width: 768px) {
     .advertisement-widget {
       margin: 0; /* 与其他组件保持一致的边距（由外层布局控制） */
-      border-radius: var(--radius-large);
-      /* 保持左右边框，避免与其他卡片不一致 */
-      backdrop-filter: blur(8px);
-    }
-
-    .advertisement-widget:hover {
-      transform: none;
-      box-shadow:
-        0 2px 8px rgba(0, 0, 0, 0.06),
-        0 0 0 1px var(--line-divider);
-    }
-
-    :global(.dark) .advertisement-widget:hover {
-      box-shadow:
-        0 2px 12px rgba(0, 0, 0, 0.2),
-        0 0 0 1px oklch(0.75 0 0);
     }
   }
 
@@ -365,15 +312,5 @@ const paddingClass = getPaddingStyle();
     .advertisement-widget a {
       transition: none;
     }
-
-    .advertisement-widget:hover {
-      transform: none;
-    }
   }
-</style>
-
-<style is:global>
-    .dark .advertisement-widget {
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    }
 </style>

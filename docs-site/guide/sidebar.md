@@ -19,7 +19,7 @@ sidebarLayoutConfig = {
 
 ## 组件清单
 
-`src/components/widget/` 下常用小组件：
+侧栏组件的唯一注册表是 `src/components/widget/registry.ts`（导出 `widgetComponentMap` 和 `WidgetComponentType`），`SideBar.astro` 只从注册表取组件，不再逐个 import。
 
 | 组件 | 内容 |
 | --- | --- |
@@ -31,11 +31,12 @@ sidebarLayoutConfig = {
 | `SiteStats.astro` | 站点统计 |
 | `Music.astro` | 音乐播放器 |
 | `Weather.astro` | 天气 |
-| `QuickNav.astro` | 快捷导航 |
 | `RelationshipTimer.astro` | 纪念日计时 |
 | `DouyinHot.astro` | 抖音热榜 |
 | `LifeStats.astro` | 生活数据 |
 | `PostDirectory.astro` | 文章目录浮层 |
+
+所有卡片共用 `widget-card` 外壳（`src/styles/components/widget-card.css`，`WidgetLayout` 自带 `widget-layout` 外壳），统一直角边框、10px 圆角、无阴影，hover 只改变边框颜色。需要拉取数据的小组件用 `src/utils/widget-cache.ts` 的 `fetchWidgetJson` 统一缓存与请求（`Weather`、`DouyinHot` 已接入）。
 
 配置里写成：
 
@@ -45,10 +46,11 @@ sidebarLayoutConfig = {
 
 ## 新增一个组件
 
-1. 在 `src/components/widget/` 新建 `.astro`（有交互就放对应 controller 到 `src/utils/`）。
-2. 在 `sidebarConfig.ts` 的组件数组里加一项。
-3. 样式放到 `src/styles/widgets/`，经 `main.css` 引入。
-4. `pnpm dev` 检查左右栏、移动端抽屉、文章页三种布局。
+1. 在 `src/components/widget/` 新建 `.astro`；卡片外壳加 `widget-card` 类（或使用 `WidgetLayout`）。
+2. 在 `src/components/widget/registry.ts` 的 `widgetComponentMap` 里登记，类型自动推导。
+3. 在 `sidebarConfig.ts` 的组件数组里加一项。
+4. 组件专属样式在组件内 `import`；数据请求走 `widget-cache.ts`。
+5. `pnpm dev` 检查左右栏、移动端底部和文章页布局。
 
 ## sticky 失效
 

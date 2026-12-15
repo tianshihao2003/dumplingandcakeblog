@@ -1,4 +1,6 @@
 ---
+import "@/styles/components/weather.css";
+
 interface Props {
 	class?: string;
 	style?: string;
@@ -6,84 +8,88 @@ interface Props {
 const { class: className, style } = Astro.props;
 ---
 
-<div class:list={["weather-widget", className]} style={style}>
-  <div class="weather-card" id="weather-main">
+<div class:list={["weather-widget", "widget-card", className]} data-weather-widget style={style}>
+  <div class="weather-card" data-weather-main>
     <div class="weather-loading">
       <div class="weather-loading-icon">☁️</div>
       <span class="weather-loading-text">获取天气中...</span>
     </div>
   </div>
-  <div class="weather-error" id="weather-error" style="display:none">
-    <span class="weather-error-text" id="weather-error-text">天气加载失败</span>
+  <div class="weather-error" data-weather-error style="display:none">
+    <span class="weather-error-text" data-weather-error-text>天气加载失败</span>
   </div>
 </div>
 
-<script is:inline>
-(function() {
-  var WEATHER_API = "https://uapis.cn/api/v1/misc/weather";
-  var CACHE_KEY = "__weatherCache_v2";
-  var WEATHER_TTL = 30 * 60 * 1000;
+<script>
+import { fetchWidgetJson } from "@/utils/widget-cache";
 
-  function getCached(key, ttl) {
-    try {
-      var raw = localStorage.getItem(key);
-      if (!raw) return null;
-      var data = JSON.parse(raw);
-      if (data.time > Date.now() - ttl) return data.value;
-    } catch(e) {}
-    return null;
-  }
+interface WeatherAlert {
+	level?: string;
+	title?: string;
+	type?: string;
+}
 
-  function setCache(key, value) {
-    try {
-      localStorage.setItem(key, JSON.stringify({ value: value, time: Date.now() }));
-    } catch(e) {}
-  }
+interface WeatherData {
+	temperature?: number;
+	weather?: string;
+	city?: string;
+	district?: string;
+	temp_max?: number;
+	temp_min?: number;
+	aqi?: number;
+	aqi_category?: string;
+	alerts?: WeatherAlert[];
+	message?: string;
+}
 
-  function showError(msg) {
-    var main = document.getElementById("weather-main");
-    var err = document.getElementById("weather-error");
-    var errText = document.getElementById("weather-error-text");
+const WEATHER_API = "https://uapis.cn/api/v1/misc/weather";
+const CACHE_KEY = "__weatherCache_v2";
+const WEATHER_TTL = 30 * 60 * 1000;
+
+function esc(text: string): string {
+  const node = document.createElement("div");
+  node.textContent = text;
+  return node.innerHTML;
+}
+
+function initWeatherWidget(root: HTMLElement): void {
+  const main = root.querySelector<HTMLElement>("[data-weather-main]");
+  const err = root.querySelector<HTMLElement>("[data-weather-error]");
+  const errText = root.querySelector<HTMLElement>("[data-weather-error-text]");
+  let slideTimer: number | undefined;
+
+  function showError(msg?: string): void {
     if (main) main.style.display = "none";
     if (err) err.style.display = "";
     if (errText) errText.textContent = msg || "天气加载失败";
   }
 
-  function esc(t) {
-    var d = document.createElement("div");
-    d.textContent = t;
-    return d.innerHTML;
-  }
-
-  function renderWeather(data) {
-    var main = document.getElementById("weather-main");
+  function renderWeather(data: WeatherData): void {
     if (!main || !data) return;
 
-    var temp = data.temperature != null ? Math.round(data.temperature) : "--";
-    var desc = data.weather || "未知";
-    var city = data.city || data.district || "未知";
-    var tempMax = data.temp_max != null ? Math.round(data.temp_max) : "--";
-    var tempMin = data.temp_min != null ? Math.round(data.temp_min) : "--";
-    var aqi = data.aqi;
-    var aqiCategory = data.aqi_category || "";
+    const temp = data.temperature != null ? Math.round(data.temperature) : "--";
+    const desc = data.weather || "未知";
+    const city = data.city || data.district || "未知";
+    const tempMax = data.temp_max != null ? Math.round(data.temp_max) : "--";
+    const tempMin = data.temp_min != null ? Math.round(data.temp_min) : "--";
+    const aqi = data.aqi;
+    const aqiCategory = data.aqi_category || "";
 
-    // 构建右上角信息
-    var rightTop = "高 " + tempMax + "° 低 " + tempMin + "°";
-    var rightBottom = "";
+    const rightTop = "高 " + tempMax + "° 低 " + tempMin + "°";
+    let rightBottom = "";
     if (aqi != null && aqiCategory) {
       rightBottom = "AQI: " + aqi + " (" + aqiCategory + ")";
     }
 
-    // 构建右下角轮播内容
-    var slides = [];
+    const slides: Array<{ text: string; cls: string }> = [];
     slides.push({ text: rightTop, cls: "" });
     if (rightBottom) slides.push({ text: rightBottom, cls: " weather-slide--aqi" });
     if (data.alerts && data.alerts.length > 0) {
-      for (var i = 0; i < data.alerts.length; i++) {
-        var alert = data.alerts[i];
-        var level = alert.level || "";
-        var title = "⚠️ " + (alert.title || alert.type || "气象预警");
-        var alertCls = " weather-slide--alert";
+      for (let i = 0; i < data.alerts.length; i++) {
+        const alert = data.alerts[i];
+        const level = alert.level || "";
+        const title = "⚠️ " + (alert.title || alert.type || "气象预警");
+        let alertCls = " weather-slide--alert";
         if (level.indexOf("红") !== -1) alertCls += " weather-slide--red";
         else if (level.indexOf("橙") !== -1) alertCls += " weather-slide--orange";
         else if (level.indexOf("黄") !== -1) alertCls += " weather-slide--yellow";
@@ -92,65 +98,68 @@ const { class: className, style } = Astro.props;
       }
     }
 
-    var html = '';
-    // 左上：图标 + 标题
+    let html = "";
     html += '<div class="weather-header">';
     html += '  <img class="weather-header-icon" src="/assets/images/emoji/13428669372241106.gif" alt="" />';
     html += '  <span class="weather-header-title">天气预报</span>';
-    html += '</div>';
-
-    // 主体：左侧温度 + 右侧轮播
+    html += "</div>";
     html += '<div class="weather-body">';
     html += '  <div class="weather-left">';
-    html += '    <span class="weather-temp">' + temp + '°</span>';
-    html += '    <span class="weather-location">' + esc(city) + '，' + esc(desc) + '</span>';
-    html += '  </div>';
-    html += '  <div class="weather-right" id="weather-slides">';
-    for (var s = 0; s < slides.length; s++) {
-      html += '    <span class="weather-slide' + slides[s].cls + (s === 0 ? ' is-active' : '') + '">' + esc(slides[s].text) + '</span>';
+    html += '    <span class="weather-temp">' + temp + "°</span>";
+    html += '    <span class="weather-location">' + esc(city) + "，" + esc(desc) + "</span>";
+    html += "  </div>";
+    html += '  <div class="weather-right" data-weather-slides>';
+    for (let s = 0; s < slides.length; s++) {
+      html +=
+        '    <span class="weather-slide' +
+        slides[s].cls +
+        (s === 0 ? " is-active" : "") +
+        '">' +
+        esc(slides[s].text) +
+        "</span>";
     }
-    html += '  </div>';
-    html += '</div>';
+    html += "  </div>";
+    html += "</div>";
 
     main.innerHTML = html;
 
-    // 启动轮播
     if (slides.length > 1) {
-      var idx = 0;
-      var slideEls = main.querySelectorAll('.weather-slide');
-      if (window.__weatherSlideInterval) clearInterval(window.__weatherSlideInterval);
-      window.__weatherSlideInterval = setInterval(function() {
-        slideEls[idx].classList.remove('is-active');
+      let idx = 0;
+      const slideEls = main.querySelectorAll(".weather-slide");
+      if (slideTimer) clearInterval(slideTimer);
+      slideTimer = window.setInterval(() => {
+        slideEls[idx]?.classList.remove("is-active");
         idx = (idx + 1) % slides.length;
-        slideEls[idx].classList.add('is-active');
+        slideEls[idx]?.classList.add("is-active");
       }, 3000);
     }
   }
 
-  function fetchWeather() {
-    var cached = getCached(CACHE_KEY, WEATHER_TTL);
-    if (cached) {
-      renderWeather(cached);
-      return;
-    }
-
-    fetch(WEATHER_API + "?extended=true&forecast=true&hourly=false&minutely=false&indices=false&lang=zh")
-      .then(function(r) { return r.json(); })
-      .then(function(res) {
+  function fetchWeather(): void {
+    const url = `${WEATHER_API}?extended=true&forecast=true&hourly=false&minutely=false&indices=false&lang=zh`;
+    fetchWidgetJson<WeatherData>(url, {
+      cacheKey: CACHE_KEY,
+      ttlMs: WEATHER_TTL,
+      storage: "local",
+    })
+      .then((res) => {
         if (res && res.weather) {
           renderWeather(res);
-          setCache(CACHE_KEY, res);
         } else if (res && res.message) {
           showError(res.message);
         } else {
           showError("天气数据获取失败");
         }
       })
-      .catch(function() {
+      .catch(() => {
         showError("网络请求失败");
       });
   }
 
   fetchWeather();
-})();
+}
+
+document
+  .querySelectorAll<HTMLElement>("[data-weather-widget]")
+  .forEach(initWeatherWidget);
 </script>

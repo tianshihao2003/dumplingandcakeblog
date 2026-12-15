@@ -39,7 +39,9 @@ image: https://img.tsh520.cn/file/blog/article/9Rttnmm7.webp
 
 ## 2. 安装 Windows Terminal
 
+```powershell
 winget install --id Microsoft.WindowsTerminal -e
+```
 
 > 想装预览版就把 ID 换成 `Microsoft.WindowsTerminal.Preview`。
 
@@ -49,7 +51,9 @@ winget install --id Microsoft.WindowsTerminal -e
 
 ## 3. 安装 Oh My Posh（提示符美化）
 
+```powershell
 winget install --id JanDeDobbeleer.OhMyPosh -e
+```
 
 装完会出现 `oh-my-posh` 命令。
 
@@ -57,7 +61,9 @@ winget install --id JanDeDobbeleer.OhMyPosh -e
 
 ## 4. 安装字体 CaskaydiaCove NF（Nerd Font）
 
+```powershell
 oh-my-posh font install CascadiaCode
+```
 
 看到类似下面的提示就成功了：
 
@@ -78,18 +84,22 @@ Oh My Posh 是通过「PowerShell 配置文件」生效的。
 
 在 **PowerShell** 里运行：
 
+```powershell
 # 确保配置文件目录存在  
 $dir = Split-Path -Parent $PROFILE  
 if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }  
 ​  
 # 写入初始化命令（如果文件里还没有）  
 Add-Content -Path $PROFILE -Value "`n# Oh My Posh`noh-my-posh init pwsh | Invoke-Expression"
+```
 
 ### 方法 B：手动创建文件
 
 用记事本/VS Code 创建下面任意一个文件（两个都建最保险），内容只有一行：
 
+```powershell
 oh-my-posh init pwsh | Invoke-Expression
+```
 
 |Shell|配置文件路径|
 |---|---|
@@ -102,11 +112,15 @@ oh-my-posh init pwsh | Invoke-Expression
 
 Oh My Posh 默认主题就是 Powerline 风格。想看全部主题：
 
+```powershell
 oh-my-posh themes
+```
 
 用某个主题时，把配置文件里那一行改成：
 
+```powershell
 oh-my-posh init pwsh --config "$env:POSH_THEMES_PATH\主题名.omp.json" | Invoke-Expression
+```
 
 ---
 
@@ -127,7 +141,9 @@ oh-my-posh init pwsh --config "$env:POSH_THEMES_PATH\主题名.omp.json" | Invok
 
 在文件**最外层**（和 `"profiles"` 同级）加一行：
 
+```json
 "theme": "light",
+```
 
 > 官方 Frost 主题就是浅色窗口。想跟随系统亮/暗色就用 `"system"`。
 
@@ -135,6 +151,7 @@ oh-my-posh init pwsh --config "$env:POSH_THEMES_PATH\主题名.omp.json" | Invok
 
 找到 `"profiles"` 里面的 `"defaults": {}`，替换成：
 
+```json
 "defaults": {
     "backgroundImage": "C:\\Users\\你的用户名\\Pictures\\桌面壁纸\\bj.jpg",
     "backgroundImageAlignment": "center",
@@ -148,6 +165,7 @@ oh-my-posh init pwsh --config "$env:POSH_THEMES_PATH\主题名.omp.json" | Invok
     "opacity": 70,
     "useAcrylic": true
 }
+```
 
 **字段解释：**
 
@@ -166,6 +184,7 @@ oh-my-posh init pwsh --config "$env:POSH_THEMES_PATH\主题名.omp.json" | Invok
 
 找到 `"schemes": []`，替换成下面内容（注意保留外层中括号）：
 
+```json
 "schemes": [
     {
         "name": "Frost",
@@ -190,6 +209,7 @@ oh-my-posh init pwsh --config "$env:POSH_THEMES_PATH\主题名.omp.json" | Invok
         "brightYellow": "#991070"
     }
 ]
+```
 
 > 如果你原来的 `"schemes"` 里已经有别的方案，把上面这个对象**追加**进去（注意逗号）。
 
@@ -251,6 +271,7 @@ oh-my-posh init pwsh --config "$env:POSH_THEMES_PATH\主题名.omp.json" | Invok
 
 WT 的**背景图是画在毛玻璃之上的**，所以它本身不会被毛玻璃模糊。如果你想要官方截图那种「图片透过毛玻璃模糊透出」的效果，需要把图片设为**桌面壁纸**：
 
+```powershell
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
@@ -260,6 +281,7 @@ public class Wallpaper {
 }
 '@
 [Wallpaper]::SystemParametersInfo(20, 0, "C:\Users\你的用户名\Pictures\桌面壁纸\bj.jpg", 3)
+```
 
 > 如果不想改桌面壁纸，又想换背景图，把 WT 的 `backgroundImage` 指向 `"desktopWallpaper"` 也能直接跟随壁纸。
 
@@ -269,6 +291,7 @@ public class Wallpaper {
 
 把下面内容保存为 `install-font.ps1`，右键「使用 PowerShell 运行」，或在该文件夹打开 PowerShell 执行 `powershell -ExecutionPolicy Bypass -File .\install-font.ps1`。
 
+```powershell
 $ErrorActionPreference = 'Stop'
 $version = 'v3.5.1'          # nerd-fonts 版本，必要时去 GitHub 查看最新
 $archive = 'CascadiaCode.tar.xz'
@@ -302,6 +325,7 @@ $zip = Join-Path $env:TEMP 'CascadiaCode.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $extract '*') -DestinationPath $zip -Force
 oh-my-posh font install $zip
+```
 
 ---
 
@@ -309,6 +333,7 @@ oh-my-posh font install $zip
 
 把下面内容存成 `setup.ps1` 运行，可自动完成第 2~5 步（背景图/配色仍需按第 6 步手动合并 JSON）。
 
+```powershell
 # 1. 安装 Windows Terminal
 winget install --id Microsoft.WindowsTerminal -e
 
@@ -330,6 +355,7 @@ foreach ($f in $files) {
 }
 
 Write-Output '安装完成，接下来按第 6 步配置 settings.json'
+```
 
 ---
 

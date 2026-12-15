@@ -36,7 +36,7 @@ export interface RelatedPostCard {
 /* 面板卡宽 18rem（288px）；底部窄屏在主栏内（主栏 max-w-5xl，内容至多 ~60rem） */
 export const RELATED_COVER_WIDTHS = [320, 480, 640, 960];
 export const RELATED_COVER_SIZES =
-	"(min-width: 101rem) 18rem, (min-width: 64rem) 60rem, calc(100vw - 3rem)";
+	"(min-width: 96rem) 18rem, (min-width: 64rem) 60rem, calc(100vw - 3rem)";
 
 interface GetRelatedOptions {
 	currentId: string;

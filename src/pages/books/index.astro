@@ -1,21 +1,36 @@
 ---
 import { getCollection } from "astro:content";
 import Comment from "@components/comment/index.astro";
-import { Icon } from "astro-icon/components";
-import PageTitle from "@/components/common/PageTitle.astro";
-import Bookshelf from "@/components/pages/books/Bookshelf.astro";
+import PageTitle from "@components/common/PageTitle.astro";
+import BooksWall from "@components/pages/books/BooksWall.astro";
 import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import { formatDateI18nWithTime } from "@/utils/date-utils";
+import {
+	extractAuthor,
+	extractDescription,
+	extractQuote,
+	shortenNote,
+} from "@/utils/book-meta";
+import {
+	formatDateI18nWithTime,
+	formatDateToYYYYMMDD,
+} from "@/utils/date-utils";
 import { removeFileExtension } from "@/utils/url-utils";
 
 if (!siteConfig.pages.books) {
 	return Astro.redirect("/404/");
 }
 
-const buildTime = formatDateI18nWithTime(new Date());
+function hashString(value: string): number {
+	let hash = 2166136261;
+	for (let i = 0; i < value.length; i += 1) {
+		hash ^= value.charCodeAt(i);
+		hash = Math.imul(hash, 16777619);
+	}
+	return hash >>> 0;
+}
 
 const customBangumi = await getCollection("bangumi");
 
@@ -25,169 +40,135 @@ const bookItems = customBangumi
 		const dateA = a.data.published?.getTime() || 0;
 		const dateB = b.data.published?.getTime() || 0;
 		return dateB - dateA;
-	})
-	.map((item) => {
-		const imageSrc =
-			typeof item.data.image === "string"
-				? item.data.image
-				: item.data.image.src;
-		const slug = removeFileExtension(item.id);
-		const link = `/books/${slug}/`;
-		// 子分类来自 bangumi/book/ 下的目录名（book/分类/书名）；根目录下的条目归为未分类
-		const idParts = item.id.replace(/\\/g, "/").split("/");
-		const category = idParts.length >= 3 ? idParts[1] : "未分类";
-
-		return {
-			title: item.data.title,
-			coverImage: imageSrc,
-			link,
-			status: item.data.status,
-			score: item.data.score || 0,
-			category,
-		};
 	});
 
-const readingCount = bookItems.filter((b) => b.status === 3).length;
-const readCount = bookItems.filter((b) => b.status === 2).length;
-const wishCount = bookItems.filter((b) => b.status === 1).length;
+const books = bookItems.map((item) => {
+	const imageSrc =
+		typeof item.data.image === "string" ? item.data.image : item.data.image.src;
+	const body = item.body || "";
+	const reading = item.data.status === 3;
+	const slug = removeFileExtension(item.id);
+	const description = extractDescription(body);
+	return {
+		id: `book-${hashString(slug)}`,
+		title: item.data.title,
+		author: extractAuthor(body, item.data.tags),
+		cover: imageSrc,
+		href: `/books/${slug}/`,
+		read:
+			item.data.status === 2 && item.data.published
+				? formatDateToYYYYMMDD(item.data.published)
+				: undefined,
+		...(reading ? { status: "reading" as const } : {}),
+		note: description ? shortenNote(description) : undefined,
+		quote: extractQuote(body) || undefined,
+		rating: item.data.score ? item.data.score / 2 : undefined,
+	};
+});
 
-// 书籍分类筛选（子分类来自 bangumi/book/ 下的目录名；根目录下的条目归为未分类）
-const categoryCounts: Record<string, number> = {};
-for (const book of bookItems) {
-	categoryCounts[book.category] = (categoryCounts[book.category] || 0) + 1;
-}
-const bookTabs = [
-	{
-		value: "all",
-		label: i18n(I18nKey.bangumiFilterAll),
-		count: bookItems.length,
-	},
-	...Object.entries(categoryCounts).map(([value, count]) => ({
-		value,
-		label: value,
-		count,
-	})),
-];
-
-// 状态筛选（读过/在读/想读/搁置/抛弃，与影视页一致）
-const statusMap: Record<number, string> = {
-	1: "wish",
-	2: "collect",
-	3: "doing",
-	4: "on_hold",
-	5: "dropped",
-};
-const statusCounts: Record<string, number> = {};
-for (const book of bookItems) {
-	const s = statusMap[book.status] || "unknown";
-	statusCounts[s] = (statusCounts[s] || 0) + 1;
-}
-const statusFilters = [
-	{
-		value: "all",
-		label: i18n(I18nKey.bangumiFilterAll),
-		count: bookItems.length,
-	},
-	{
-		value: "collect",
-		label: i18n(I18nKey.bangumiFilterBookRead),
-		count: statusCounts.collect || 0,
-	},
-	{
-		value: "doing",
-		label: i18n(I18nKey.bangumiFilterBookReading),
-		count: statusCounts.doing || 0,
-	},
-	{
-		value: "wish",
-		label: i18n(I18nKey.bangumiFilterBookWish),
-		count: statusCounts.wish || 0,
-	},
-	{
-		value: "on_hold",
-		label: i18n(I18nKey.bangumiFilterOnHold),
-		count: statusCounts.on_hold || 0,
-	},
-	{
-		value: "dropped",
-		label: i18n(I18nKey.bangumiFilterDropped),
-		count: statusCounts.dropped || 0,
-	},
-];
+const library = { version: 1, books };
+const readingCount = bookItems.filter((item) => item.data.status === 3).length;
+const readCount = bookItems.filter((item) => item.data.status === 2).length;
+const wishCount = bookItems.filter((item) => item.data.status === 1).length;
+const buildTime = formatDateI18nWithTime(new Date());
+const title = i18n(I18nKey.booksTitle);
+const description = i18n(I18nKey.booksSubtitle);
 ---
 
-<MainGridLayout title={i18n(I18nKey.booksTitle)} description={i18n(I18nKey.booksSubtitle)}>
-	<div class="books-page-wrapper flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
-		<div data-pagefind-body class="card-base z-10 px-4 py-6 md:px-9 relative w-full">
-					<!-- Page header -->
-		<header class="books-header relative w-full mb-6">
-			<PageTitle
-				title={i18n(I18nKey.booksTitle)}
-				eyebrow="Books"
-				description={i18n(I18nKey.booksSubtitle)}
-			/>
-			<div class="flex items-center gap-4 mt-2">
-				<p class="text-xs text-neutral-400 dark:text-neutral-500">
+<MainGridLayout title={title} description={description}>
+	<div class="books-page" data-pagefind-body>
+		<header class="books-header">
+			<PageTitle title={title} eyebrow="Books" description={description} />
+			<div class="books-meta">
+				<p class="books-meta__updated">
 					{i18n(I18nKey.bangumiLastUpdated)} {buildTime}
 				</p>
-				<div class="flex items-center gap-3 text-xs text-neutral-500 dark:text-neutral-400">
-					<span class="flex items-center gap-1">
-						<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+				<div class="books-meta__stats">
+					<span class="books-stat">
+						<span class="books-stat__dot books-stat__dot--read"></span>
 						{i18n(I18nKey.bookshelfRead)} {readCount}
 					</span>
-					<span class="flex items-center gap-1">
-						<span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
+					<span class="books-stat">
+						<span class="books-stat__dot books-stat__dot--reading"></span>
 						{i18n(I18nKey.bookshelfReading)} {readingCount}
 					</span>
-					<span class="flex items-center gap-1">
-						<span class="w-2 h-2 rounded-full bg-sky-500 inline-block"></span>
+					<span class="books-stat">
+						<span class="books-stat__dot books-stat__dot--wish"></span>
 						{i18n(I18nKey.bookshelfWantRead)} {wishCount}
 					</span>
 				</div>
 			</div>
 		</header>
 
-			{bookItems.length > 0 ? (
-				<Bookshelf books={bookItems} tabs={bookTabs} statusFilters={statusFilters} />
-			) : (
-				<div class="w-full p-12 text-center">
-					<Icon name="material-symbols:auto-stories" class="text-6xl text-neutral-300 dark:text-neutral-600 mb-4" />
-					<p class="text-neutral-500 dark:text-neutral-400">{i18n(I18nKey.booksNoData)}</p>
-				</div>
-			)}
+		<BooksWall library={library} />
+
+		<div id="books-comments" class="books-comments">
+			<Comment customPath="/books/" />
 		</div>
 	</div>
-
-	<Comment customPath="/books/" />
 </MainGridLayout>
 
 <style>
-	.books-page-wrapper {
-		border-radius: var(--radius-large);
+	.books-page {
+		width: 100%;
+		max-width: 64rem;
+		margin: 0 auto;
+		padding: clamp(1.25rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2rem) 3rem;
 	}
 
 	.books-header {
-		animation: fadeSlideIn 0.4s ease-[var(--ease-standard)] both;
+		margin-bottom: clamp(0.75rem, 3vw, 1.5rem);
 	}
 
-	.books-icon {
-		transition: transform 0.2s ease-[var(--ease-standard)];
-	}
-	.books-icon:hover {
-		transform: scale(1.05);
-	}
-
-	@keyframes fadeSlideIn {
-		from { opacity: 0; transform: translateY(8px); }
-		to { opacity: 1; transform: translateY(0); }
+	.books-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1.5rem;
+		margin-top: 0.9rem;
+		font-size: 0.75rem;
+		color: var(--content-meta);
 	}
 
-	@media (max-width: 640px) {
-		.card-base {
-			padding-left: 1rem;
-			padding-right: 1rem;
-			padding-top: 1.5rem;
-			padding-bottom: 1.5rem;
-		}
+	.books-meta__updated {
+		margin: 0;
+	}
+
+	.books-meta__stats {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.25rem;
+	}
+
+	.books-stat {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+	}
+
+	.books-stat__dot {
+		display: inline-block;
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 9999px;
+	}
+
+	.books-stat__dot--read {
+		background: #10b981;
+	}
+
+	.books-stat__dot--reading {
+		background: #f59e0b;
+	}
+
+	.books-stat__dot--wish {
+		background: #0ea5e9;
+	}
+
+	.books-comments {
+		width: 100%;
+		max-width: calc(55rem + 2rem);
+		margin: 0 auto;
+		padding: 0 1rem 3rem;
 	}
 </style>

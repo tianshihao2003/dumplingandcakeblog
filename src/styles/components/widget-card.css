@@ -1,0 +1,48 @@
+/* ============================================
+   侧栏小组件统一卡片外壳
+   Profile / Weather / DouyinHot / Advertisement / WidgetLayout 共用，
+   统一直角边框、圆角、背景与无阴影 hover 规范
+   ============================================ */
+
+:root {
+  --widget-card-bg: #fff;
+  --widget-card-border: rgba(0, 0, 0, 0.08);
+  --widget-card-border-hover: rgba(0, 0, 0, 0.15);
+  --widget-card-radius: 10px;
+}
+
+:root.dark {
+  --widget-card-bg: #181818;
+  --widget-card-border: rgba(255, 255, 255, 0.1);
+  --widget-card-border-hover: rgba(255, 255, 255, 0.15);
+}
+
+.widget-card,
+widget-layout {
+  border: 1px solid var(--widget-card-border);
+  border-radius: var(--widget-card-radius);
+  background: var(--widget-card-bg);
+  box-shadow: none;
+  transition: border-color 0.3s ease;
+}
+
+.widget-card:hover,
+widget-layout:hover {
+  border-color: var(--widget-card-border-hover);
+  box-shadow: none;
+}
+
+widget-layout {
+  display: block;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-bottom: 0.75rem;
+}
+
+widget-layout.widget-layout--flat,
+widget-layout.widget-layout--flat:hover {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}

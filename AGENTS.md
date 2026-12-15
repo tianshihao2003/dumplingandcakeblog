@@ -7,7 +7,7 @@
 ## 开工前
 
 - 写/改内容（文章、动态、友链、更新日志、导航……）先读库根的 **`B:\Obsidian Vault Collection\Obsidian Vault content\AGENTS.md`**：那里的 schema / 字段坑比代码坑更容易静默搞坏页面。⚠️ 该文件只在本地库（备份仓）里，**主仓不跟踪**，新 clone 可能没有。
-- `src/content` 是 `pnpm sync` 从 `B:\Obsidian Vault Collection\Obsidian Vault content\blog` **复制出来的副本**（2026-12-01 起，不再是 junction，也不是独立 git 仓库）。发文章流程：Obsidian 改稿 → `pnpm sync`（必要时 `pnpm sync:clean`）→ `pnpm images` 图床化 → 回仓库根 commit。
+- `src/content` 是 `pnpm sync` 从 `B:\Obsidian Vault Collection\Obsidian Vault content\blog` 同步的副本（2026-12-01 起不再是 junction）。**2026-12-15 起源库只维护 `文章` / `动态` / `书影音游`（书影音游只留 `book` / `anime`）**；其余 6 个集合和书影音游 `music` / `game` 只在博客仓 `src/content` 维护，`pnpm sync` 不碰。发文章流程：Obsidian 改稿 → `pnpm sync`（删除用 `pnpm sync:clean`）→ `pnpm images` 图床化 → 回仓库根 commit。GitHub/PagesCMS 改过之后先 `git pull` 再 `pnpm sync`，脚本会把远端改动反写回源库，同篇双改会报冲突不覆盖。
 - 在 `src/content/` 里跑的 `pnpm` 一定失败（没有 package.json）；所有命令回仓库根执行。
 - 技术栈：Astro 7.1.6 + Svelte 5（runes）+ Tailwind v4，**无 `tailwind.config.js`**，勿照 Astro 6 / Tailwind 3 文档操作。
 - pnpm 9.14 是唯一包管理器（`preinstall` only-allow 强制），Node ≥ 22。
@@ -39,7 +39,7 @@
 - **日常小改不必 build**，只有推送 main 前 / 完成模块才跑（三档分级见 CLAUDE §18.1；改集合、schema、`src/config/`、`main.css` 即使看起来小也算高档）。
 - 无测试框架：验证 = dev 实测 + 结构性改动 `pnpm check` + 推送前 `pnpm build`。
 - 没 `.env` 也能跑，但 `PUBLIC_*`（Waline、Umami、高德、图床、TTS）缺失会**静默降级**，照 `.env.example` 建。
-- 内容同步/图床：`pnpm sync`（`--clean` 删目标多余文件）、`pnpm images`（`--dry-run` 只统计）。
+- 内容同步/图床：`pnpm sync`（三方同步，基线 `scripts/.content-sync-state.json` 不入库；`--clean` 同步本地删除，`--dry-run` 预检）、`pnpm images`（`--dry-run` 只统计，上传改写后自动刷新同步基线）。
 - 其它：`pnpm new-post`、`pnpm cli cover|desc`、`pnpm icons`、`pnpm compress-images`（`--dry-run` 预检）。
 - `pnpm cli media` / `music` 本身是 Python 脚本，那是正常工具；但**禁止用 Python 脚本读写/替换仓库文件**（曾改坏文件），要写脚本用 Node。
 
@@ -47,7 +47,8 @@
 
 - 私有备份仓在 Obsidian 库根 `B:\Obsidian Vault Collection\Obsidian Vault content\`（obsidian-git 自动 commit），**不是** `src/content`。`src/content` 只是 `blog/` 的复制副本，发布仍要回博客仓根提交推送。
 - 主仓 `.gitignore` 先 `src/content/*` 全忽略，再逐条 `!src/content/xx/` 放行。**新增公开集合必须补一行放行**，否则本地 dev 正常、线上永远缺内容。
-- `src/content` 是副本：直接删这里的内容，下次 `pnpm sync` 会从库里恢复；要下线内容请改库或改集合。
+- `src/content` 里同步范围内的文件是副本：直接删 `文章/动态/书影音游(book|anime)`，下次 `pnpm sync` 会从库里恢复（除非库里也删了并跑 `sync:clean`）。`页面/友链/导航/资源/足迹/更新日志` 与书影音游 `music/game` 不在同步范围，只在博客仓维护。
+- 同步状态：`scripts/.content-sync-state.json` 记录上次同步的规范化内容 hash（本地图会按 `.imagebed-cache.json` 归一成图床 URL）。只有一边改自动推/拉；两边同时改同一篇会停下报冲突、不覆盖任何一边。
 - **绝不在 `src/content/` 下新建 `.gitignore`**：主仓会一并读取，把整个集合目录忽略掉，新文章静默提交不上去。备份仓规则只能写 `.git/info/exclude`。
 - 验证：`git check-ignore -v --no-index "src/content/文章/某分类/x.md"`（无输出 = 会跟踪）；新建目录应为「有输出 = 忽略」。
 - 主仓里 `文章/**` 常有一批 `M` 但 `git diff` 为空 = Windows CRLF 噪声，别提交、也别顺手「修」。

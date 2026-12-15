@@ -6,58 +6,55 @@ if (!commentConfig?.giscus) {
 }
 
 const giscus = commentConfig.giscus;
-const lightTheme = "light";
-const darkTheme = "dark";
 ---
 
-<script is:inline type="module" src="https://esm.sh/giscus"></script>
+<!-- Giscus 评论容器 -->
+<div class="giscus"></div>
 
-<!-- 
-  Giscus 官方Web Component用法，兼容Astro静态输出，无需import包，无需NPM依赖！
-  参考：https://giscus.app/ 详情配置说明
--->
-<giscus-widget
-  id="comments"
-  repo={giscus.repo}
-  repoId={giscus.repoId}
-  category={giscus.category}
-  categoryId={giscus.categoryId}
-  mapping={giscus.mapping}
-  strict={giscus.strict}
-  reactionsEnabled={giscus.reactionsEnabled}
-  emitMetadata={giscus.emitMetadata}
-  inputPosition={giscus.inputPosition}
-  theme={lightTheme}
-  lang={giscus.lang}
-  loading={giscus.loading}
-/>
-
-<script is:inline define:vars={{ lightTheme, darkTheme }}>
-  function updateGiscusTheme() {
-    const isDark = document.documentElement.classList.contains('dark');
-    const theme = isDark ? darkTheme : lightTheme;
-    const widget = document.querySelector('giscus-widget');
-    if (widget) {
-      widget.setAttribute('theme', theme);
-    }
+<script is:inline define:vars={{ giscus }}>
+  function getGiscusTheme() {
+    return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
   }
 
-  // Initial update
-  updateGiscusTheme();
-
-  // Clean up previous observer if exists
-  if (window.giscusThemeObserver) {
-    window.giscusThemeObserver.disconnect();
+  function syncGiscusTheme() {
+    var iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe) return;
+    iframe.contentWindow.postMessage({ giscus: { setConfig: { theme: getGiscusTheme() } } }, 'https://giscus.app');
   }
 
-  // Create new observer
-  window.giscusThemeObserver = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
-        updateGiscusTheme();
-      }
-    });
-  });
+  function loadGiscus() {
+    var container = document.querySelector('.giscus');
+    if (!container) return;
+    container.innerHTML = '';
 
-  window.giscusThemeObserver.observe(document.documentElement, { attributes: true });
+    var s = document.createElement('script');
+    s.src = 'https://giscus.app/client.js';
+    s.setAttribute('data-repo', giscus.repo);
+    s.setAttribute('data-repo-id', giscus.repoId);
+    s.setAttribute('data-category', giscus.category);
+    s.setAttribute('data-category-id', giscus.categoryId);
+    s.setAttribute('data-mapping', giscus.mapping);
+    s.setAttribute('data-strict', giscus.strict);
+    s.setAttribute('data-reactions-enabled', giscus.reactionsEnabled);
+    s.setAttribute('data-emit-metadata', giscus.emitMetadata);
+    s.setAttribute('data-input-position', giscus.inputPosition);
+    s.setAttribute('data-theme', getGiscusTheme());
+    s.setAttribute('data-lang', giscus.lang);
+    s.setAttribute('data-loading', giscus.loading);
+    s.crossOrigin = 'anonymous';
+    s.async = true;
+    container.appendChild(s);
+  }
+
+  // 本脚本是 is:inline 且没有 data-swup-ignore-script，SwupScriptsPlugin 会在每次
+  // content:replace 时把它整段重新执行一遍，所以这句顶层调用已经同时覆盖了
+  // 首次加载和每次导航。原先还额外挂了一个 content:replace 钩子去 setTimeout(loadGiscus, 200)，
+  // 那是在同一次导航里把评论区又装了一遍
+  loadGiscus();
+
+  // theme-change 是常驻监听，必须防住上面说的重复执行，否则每访问一次评论页就多叠一个
+  if (!window.__giscus_listeners_done) {
+    window.__giscus_listeners_done = true;
+    window.addEventListener('theme-change', syncGiscusTheme);
+  }
 </script>

@@ -37,15 +37,16 @@ draft: false
 
 ## 内容同步
 
-`src/content` 是副本，真正的内容在 Obsidian 库：
+Obsidian 源库只维护 `文章`、`动态`、`书影音游`（书影音游只留 `book` / `anime`）；其余集合与书影音游 `music` / `game` 只在博客仓 `src/content` 维护。同步是三方同步（基线 `scripts/.content-sync-state.json`，不入库）：
 
 ```bash
-pnpm sync          # 复制 vault/blog → src/content
-pnpm sync:clean    # 同时删除目标里多余文件
-pnpm images        # 上传文章图片到图床
+pnpm sync          # 双向同步：源库改动推送到 src/content，GitHub 拉下来的改动反写回源库
+pnpm sync:clean    # 同时把源库已删除的文件从博客仓删掉
+pnpm sync:dry      # 只预检，不写文件
+pnpm images        # 上传文章图片到图床，并刷新同步基线
 ```
 
-在 `src/content` 里执行任何 `pnpm` 都会失败，先回仓库根目录。
+GitHub / PagesCMS 改过内容后先 `git pull` 再 `pnpm sync`；两边同时改同一篇会报冲突且不覆盖任何一边，手动合并后重跑即可。在 `src/content` 里执行任何 `pnpm` 都会失败，先回仓库根目录。
 
 ## 分类与标签页
 

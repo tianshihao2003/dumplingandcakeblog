@@ -1,9 +1,12 @@
+import type { WidgetComponentType } from "../components/widget/registry";
 import type {
 	DARK_MODE,
 	LIGHT_MODE,
 	SYSTEM_MODE,
 } from "../constants/constants";
 import type { SidebarPageType } from "../utils/page-type";
+
+export type { WidgetComponentType };
 
 export type SiteConfig = {
 	title: string;
@@ -96,6 +99,7 @@ export type SiteConfig = {
 	showLastModified: boolean; // 控制"上次编辑"卡片显示的开关
 	outdatedThreshold?: number; // 文章过期阈值（天数），超过此天数才显示"上次编辑"卡片
 	sharePoster?: boolean; // 是否显示分享海报按钮
+	postShare?: boolean; // 是否显示文章顶部的分享按钮行
 
 	// 页面开关配置
 	pageLoader: {
@@ -147,6 +151,7 @@ export type SiteConfig = {
 		microsoftClarityId?: string; // Microsoft Clarity ID
 		umamiAnalytics?: {
 			websiteId: string; // Umami Website ID
+			pageviews?: { enabled?: boolean };
 			scriptUrl?: string; // Umami 脚本地址，默认 https://cloud.umami.is/script.js
 			shareId?: string; // Umami 分享链接ID，用于前端实时拉取统计，无需暴露账号密码
 		};
@@ -685,25 +690,6 @@ export type CoverImageConfig = {
 		showLoading?: boolean; // 是否显示加载动画
 	};
 };
-
-// 组件配置类型定义
-export type WidgetComponentType =
-	| "profile"
-	| "announcement"
-	| "categories"
-	| "tags"
-	| "postDirectory"
-	| "advertisement"
-	| "stats"
-	| "calendar"
-	| "music"
-	| "relationship"
-	| "recentItems"
-	| "lifeStats"
-	| "siteHeatmap"
-	| "quoteOfTheDay"
-	| "douyinHot"
-	| "weather";
 
 // 恋爱计时小组件配置
 export type RelationshipConfig = {

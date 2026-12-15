@@ -1,6 +1,5 @@
 ---
 import Icon from "@components/common/Icon.astro";
-import RelatedPostCards from "@components/misc/RelatedPostCards.astro";
 import dayjs from "dayjs";
 import { homeConfig, siteConfig, sponsorConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
@@ -11,18 +10,14 @@ import {
 	countReadableCharacters,
 	formatCompactNumber,
 } from "@/utils/home-data-layer.js";
-import type { RelatedPostCard } from "@/utils/related-posts";
 import { url } from "@/utils/url-utils";
-import "../../styles/components/article-toc-panel.css";
 
 interface Props {
-	/** 相关文章卡片数据（[...slug] 一次性算好经 MainGridLayout 透传）；
-	    缺省或为空时不渲染相关视图，面板退化为纯目录（加密文章走此分支） */
-	relatedCards?: RelatedPostCard[];
+	/** 纯文本（llm-wiki）版地址；缺省不渲染入口 */
+	wikiMarkdownUrl?: string;
 }
 
-const { relatedCards } = Astro.props;
-const switchable = !!relatedCards && relatedCards.length > 0;
+const { wikiMarkdownUrl } = Astro.props;
 
 const outlineLabel = i18n(I18nKey.tableOfContents);
 const readingProgressLabel = i18n(I18nKey.readingProgress);
@@ -81,7 +76,7 @@ const statsSentences = [
 ---
 
 <aside
-	class:list={["article-toc-panel", "is-pending", switchable && "is-mode-switchable"]}
+	class="article-toc-panel is-pending"
 	id="article-toc-panel"
 	aria-label={outlineLabel}
 >
@@ -179,10 +174,23 @@ const statsSentences = [
 						</div>
 					</div>
 				)}
-				{siteConfig.sharePoster && (
+				{siteConfig.postShare && (
 					<button type="button" class="article-toc-panel__action-btn" data-post-share-native aria-label={i18n(I18nKey.shareArticle)} title={i18n(I18nKey.shareArticle)}>
 						<Icon name="material-symbols:share" class="h-4 w-4" aria-hidden="true" />
 					</button>
+				)}
+				{wikiMarkdownUrl && (
+					<a
+						href={wikiMarkdownUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="article-toc-panel__action-btn"
+						aria-label={i18n(I18nKey.plainTextVersion)}
+						title={i18n(I18nKey.plainTextVersion)}
+						data-pagefind-ignore
+					>
+						<Icon name="material-symbols:description-outline-rounded" class="h-4 w-4" aria-hidden="true" />
+					</a>
 				)}
 			</div>
 			<span class="article-toc-panel__progress-label" data-toc-progress-label aria-hidden="true">0%</span>
@@ -250,21 +258,6 @@ const statsSentences = [
 			</svg>
 		</span>
 	</div>
-
-	<!-- 相关文章视图（仅 switchable 时渲染；控制器探测到后启用转换） -->
-	{
-		switchable && (
-			<div
-				class="article-toc-panel__related"
-				data-toc-related
-				aria-label={i18n(I18nKey.relatedPosts)}
-				aria-hidden="true"
-				inert
-			>
-				<RelatedPostCards cards={relatedCards!} />
-			</div>
-		)
-	}
 
 	<dialog class="article-toc-mindmap" data-toc-mindmap aria-label={mindMapLabel}>
 		<div class="article-toc-mindmap__overlay" data-toc-mindmap-close></div>
@@ -345,32 +338,5 @@ const statsSentences = [
 	}
 	document.addEventListener("astro:page-load", boot);
 	document.addEventListener("swup:content:replaced", boot);
-	// 加密文章解密后正文标题才出现，需要补建一次（init 自带幂等）
 	document.addEventListener("password:decrypted", boot);
-
-	// 分享：优先系统分享面板，桌面端退化为复制链接
-	document.addEventListener("click", (event) => {
-		const trigger = (event.target as HTMLElement | null)?.closest<HTMLElement>(
-			"[data-post-share-native]",
-		);
-		if (!trigger) return;
-		const share = async () => {
-			const link = window.location.href;
-			const title = document.title;
-			if (navigator.share) {
-				try {
-					await navigator.share({ title, url: link });
-					return;
-				} catch {
-					// 用户取消或不可用，退化为复制链接
-				}
-			}
-			try {
-				await navigator.clipboard.writeText(link);
-			} catch {
-				// 剪贴板不可用时静默失败
-			}
-		};
-		void share();
-	});
 </script>

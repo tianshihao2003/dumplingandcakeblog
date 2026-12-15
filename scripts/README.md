@@ -1,5 +1,21 @@
 # Scripts 工具箱
 
+## 内容同步 / 图床（仓库根直接执行）
+
+```bash
+pnpm sync        # Obsidian blog/{文章,动态,书影音游(book|anime)} ↔ 博客仓 src/content 三方同步
+pnpm sync:clean  # 同上，并把源库已删除的文件从博客仓删掉
+pnpm sync:dry    # 只预检，不写文件
+pnpm images      # 压缩本地图上传图床、回写正文，并刷新同步基线
+```
+
+- 同步范围只含 `文章`、`动态`、`书影音游/book`、`书影音游/anime`；其余集合与书影音游 `music/game` 只在博客仓维护。
+- 基线是 `scripts/.content-sync-state.json`（本地文件，不入库）；本地图按 `scripts/.imagebed-cache.json` 归一成图床 URL 再比较。
+- GitHub/PagesCMS 改过之后先 `git pull` 再 `pnpm sync`：只有博客仓改了就反写回 Obsidian 源库；两边同时改同一篇会报冲突，不覆盖任何一边，手动合并后再跑一次。
+- 博客仓侧删除的文件会被移入 Obsidian 库 `.trash/content-sync-<时间>/`。
+
+## 其他工具
+
 所有脚本通过统一入口 `cli.js` 调用，只需记住一个命令：
 
 ```bash
@@ -72,7 +88,7 @@ pnpm cli build
 
 ### 下载影视/index.py — 影视封面下载
 
-从 TMDB 搜索影视并生成 bangumi md 文件。封面输出到 `下载影视/img-anime/`，md 输出到 `src/content/影视/anime/`。
+从 TMDB 搜索影视并生成 bangumi md 文件。封面输出到 `下载影视/img-anime/`，md 输出到 `src/content/书影音游/anime/`。
 
 ### 下载音乐/fetch-lrc.py — 音乐下载
 

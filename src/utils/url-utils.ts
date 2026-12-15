@@ -28,6 +28,21 @@ export function getTagUrl(tag: string): string {
 	return url(`/archive/?tag=${encodeURIComponent(tag.trim())}`);
 }
 
+export function getTagArchiveUrl(tag: string): string {
+	if (!tag) return url("/archive/");
+	return url(`/archive/?tag=${encodeURIComponent(tag.trim())}`);
+}
+
+export function getCategoryArchiveUrl(category: string | null): string {
+	const term = category?.trim();
+	if (!term) return getUncategorizedArchiveUrl();
+	return url(`/archive/?category=${encodeURIComponent(term)}`);
+}
+
+export function getUncategorizedArchiveUrl(): string {
+	return url("/archive/?uncategorized=true");
+}
+
 /** 分类不再有独立页面，所有分类入口统一落到知识图谱页 */
 export function getCategoryUrl(_category: string | null): string {
 	return url("/categories/");

@@ -407,30 +407,6 @@ const searchTextOf = (item: MgItem) =>
 
 							<div class="mg-filter-empty" data-mg-empty hidden>没有符合条件的内容</div>
 						</div>
-
-						{/* 移动端（≤768px）：左栏收进右下角这排按钮，点谁弹谁（与动态页同一套行为） */}
-						<div class="mg-mobile-tools" data-mg-tools>
-							<button type="button" class="mg-mobile-tool" data-mg-tool="search" aria-label="搜索" aria-expanded="false">
-								<Icon name="material-symbols:search-rounded" is:inline />
-							</button>
-							<button type="button" class="mg-mobile-tool" data-mg-tool="calendar" aria-label="观看日期" aria-expanded="false">
-								<Icon name="material-symbols:calendar-month-outline" is:inline />
-							</button>
-							<button type="button" class="mg-mobile-tool" data-mg-tool="sort" aria-label="排序" aria-expanded="false">
-								<Icon name="material-symbols:sort-rounded" is:inline />
-							</button>
-							<button type="button" class="mg-mobile-tool" data-mg-tool="type" aria-label="类型" aria-expanded="false">
-								<Icon name="material-symbols:category-outline" is:inline />
-							</button>
-							<button type="button" class="mg-mobile-tool" data-mg-tool="status" aria-label="观看状态" aria-expanded="false">
-								<Icon name="material-symbols:visibility-outline" is:inline />
-							</button>
-							{tags.length > 0 && (
-								<button type="button" class="mg-mobile-tool" data-mg-tool="tags" aria-label="标签" aria-expanded="false">
-									<Icon name="material-symbols:tag-outline" is:inline />
-								</button>
-							)}
-						</div>
 					</div>
 				) : (
 					<div class="flex flex-col items-center justify-center py-20 text-center">
@@ -449,6 +425,37 @@ const searchTextOf = (item: MgItem) =>
 			}
 		</div>
 	</div>
+
+	<Fragment slot="dock-tools">
+		<div class="mg-mobile-tools" data-mg-tools>
+			<button type="button" class="ud-btn mg-mobile-tool" data-mg-tool="search" aria-label="搜索" aria-expanded="false">
+				<span class="ud-btn-icon"><Icon name="material-symbols:search-rounded" is:inline /></span>
+				<span class="ud-btn-label">搜索</span>
+			</button>
+			<button type="button" class="ud-btn mg-mobile-tool" data-mg-tool="calendar" aria-label="观看日期" aria-expanded="false">
+				<span class="ud-btn-icon"><Icon name="material-symbols:calendar-month-outline" is:inline /></span>
+				<span class="ud-btn-label">观看日期</span>
+			</button>
+			<button type="button" class="ud-btn mg-mobile-tool" data-mg-tool="sort" aria-label="排序" aria-expanded="false">
+				<span class="ud-btn-icon"><Icon name="material-symbols:sort-rounded" is:inline /></span>
+				<span class="ud-btn-label">排序</span>
+			</button>
+			<button type="button" class="ud-btn mg-mobile-tool" data-mg-tool="type" aria-label="类型" aria-expanded="false">
+				<span class="ud-btn-icon"><Icon name="material-symbols:category-outline" is:inline /></span>
+				<span class="ud-btn-label">类型</span>
+			</button>
+			<button type="button" class="ud-btn mg-mobile-tool" data-mg-tool="status" aria-label="观看状态" aria-expanded="false">
+				<span class="ud-btn-icon"><Icon name="material-symbols:visibility-outline" is:inline /></span>
+				<span class="ud-btn-label">观看状态</span>
+			</button>
+			{tags.length > 0 && (
+				<button type="button" class="ud-btn mg-mobile-tool" data-mg-tool="tags" aria-label="标签" aria-expanded="false">
+					<span class="ud-btn-icon"><Icon name="material-symbols:tag-outline" is:inline /></span>
+					<span class="ud-btn-label">标签</span>
+				</button>
+			)}
+		</div>
+	</Fragment>
 
 	<Comment customPath="/movies-games/" />
 
@@ -724,8 +731,11 @@ const searchTextOf = (item: MgItem) =>
 			btn.addEventListener("click", clearAll);
 		});
 
-		/* ---------- 移动端：左栏收成右下角按钮（与动态页 /moments/ 同一套行为） ----------
-		   按钮只在浮岛收起（右下角冒出 FloatingDock）时出现，并与它同一列；点谁弹谁。 */
+		/* ---------- 窄屏（≤1023px）：左栏收成右下角按钮（与动态页 /moments/ 同一套行为） ----------
+		   手机档（≤768px）按钮只在浮岛收起（右下角冒出 UnifiedDock）时出现；
+		   769–1023px 没有移动端浮岛，按钮常驻；都接在「回顶部」上方同一列，点谁弹谁。 */
+		var narrowQuery = window.matchMedia("(max-width: 1023px)");
+		var mobileQuery = window.matchMedia("(max-width: 768px)");
 		var mobileView = "";
 		var observedIsland = null;
 		function setMobileView(view) {
@@ -758,9 +768,9 @@ const searchTextOf = (item: MgItem) =>
 				observedIsland = island;
 				new MutationObserver(syncWithIsland).observe(island, { attributes: true, attributeFilter: ["class"] });
 			}
-			var lifted = island.classList.contains("is-hidden");
-			tools.classList.toggle("is-island-hidden", lifted);
-			if (!lifted && mobileView) setMobileView("");
+			var narrow = narrowQuery.matches;
+			var lifted = narrow && (!mobileQuery.matches || island.classList.contains("is-hidden"));
+			if ((!narrow || !lifted) && mobileView) setMobileView("");
 		}
 		function bindMobileTools() {
 			if (!window.__mgToolsBound) {
@@ -779,6 +789,7 @@ const searchTextOf = (item: MgItem) =>
 					if (ev.key === "Escape" && mobileView) setMobileView("");
 				});
 				window.addEventListener("scroll", syncWithIsland, { passive: true });
+				window.addEventListener("resize", syncWithIsland);
 				document.addEventListener("swup:content:replaced", syncWithIsland);
 				document.addEventListener("astro:page-load", syncWithIsland);
 			}

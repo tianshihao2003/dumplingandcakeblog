@@ -1,7 +1,6 @@
 ---
 import { commentConfig } from "@/config/commentConfig";
 import { url } from "@/utils/url-utils";
-import "@/styles/vendor/twikoo.css";
 
 interface Props {
 	path: string;
@@ -16,7 +15,9 @@ const config = {
 
 <div id="tcomment"></div>
 <!-- 使用自编译的 Twikoo 文件，避免点赞等按钮导致页面触发滚动回顶部 https://github.com/twikoojs/twikoo/issues/721 -->
-<script is:inline src={url("/assets/js/firefly-twikoo-1.6.44.all.min.js")}></script>
+<script is:inline src={url("/assets/js/twikoo.nocss.js")}></script>
+<link rel="stylesheet" href={url("/assets/css/twikoo.css")} />
+<link rel="stylesheet" href={url("/assets/css/twikoo-custom.css")} />
 <script is:inline define:vars={{ config }}>
   // 获取当前页面路径
   function getCurrentPath() {
@@ -43,15 +44,14 @@ const config = {
         commentEl.innerHTML = "";
 
         const dynamicConfig = createTwikooConfig();
-        console.log("[Twikoo] 初始化配置:", dynamicConfig);
 
         twikoo
           .init(dynamicConfig)
           .then(() => {
-            console.log("[Twikoo] 初始化完成");
+            // Twikoo initialized
           })
-          .catch((error) => {
-            console.error("[Twikoo] 初始化失败:", error);
+          .catch((_error) => {
+            // Twikoo initialization failed
           });
       }
     } else {
@@ -60,30 +60,12 @@ const config = {
     }
   }
 
-  // 页面加载时初始化
-  document.addEventListener("DOMContentLoaded", initTwikoo);
-
-  // Swup 页面切换后重新初始化
-  if (window.swup && window.swup.hooks) {
-    window.swup.hooks.on("content:replace", function () {
-      setTimeout(initTwikoo, 200);
-    });
-  } else {
-    document.addEventListener("swup:enable", function () {
-      if (window.swup && window.swup.hooks) {
-        window.swup.hooks.on("content:replace", function () {
-          setTimeout(initTwikoo, 200);
-        });
-      }
-    });
-  }
-
-  // 自定义事件监听
-  document.addEventListener("firefly:page:loaded", function () {
-    const commentEl = document.getElementById("tcomment");
-    if (commentEl) {
-      console.log("[Twikoo] 通过自定义事件重新初始化");
-      initTwikoo();
-    }
-  });
+  // 本脚本是 is:inline 且没有 data-swup-ignore-script，SwupScriptsPlugin 会在每次
+  // content:replace 时把它整段重新执行一遍（原来那个 __twikoo_listeners_done 标记
+  // 就是为此存在的）。既然如此，顶层直接调用一次就同时覆盖了首次加载和每次导航：
+  //   - #tcomment 在本脚本之前输出，取得到；
+  //   - initTwikoo 会先清空容器再初始化，且 twikoo 未就绪时自带重试，是幂等的。
+  // 于是原先那套「查 window.swup、查不到再等 swup:enable」的时序判断、
+  // 200ms 延时，以及 firefly:page:loaded 二次初始化都不再需要 —— 少一条路径，少一次重复渲染
+  initTwikoo();
 </script>

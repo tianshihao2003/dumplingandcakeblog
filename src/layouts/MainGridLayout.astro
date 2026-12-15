@@ -20,7 +20,6 @@ import {
 import { isHomePage } from "@/utils/layout-utils";
 import { resolveNavLinks } from "@/utils/nav-categories";
 import { getSidebarPageType, type SidebarPageType } from "@/utils/page-type";
-import type { RelatedPostCard } from "@/utils/related-posts";
 import {
 	generateGridClasses,
 	generateMainContentClasses,
@@ -42,8 +41,6 @@ interface Props {
 	setOGTypeArticle?: boolean;
 	postSlug?: string;
 	headings?: MarkdownHeading[];
-	/** 文章页右侧目录面板的相关文章卡片（[...slug] 算好透传）；非文章页不传 */
-	relatedCards?: RelatedPostCard[];
 	prevSlug?: string;
 	prevTitle?: string;
 	nextSlug?: string;
@@ -60,7 +57,6 @@ const {
 	setOGTypeArticle,
 	postSlug,
 	headings = [],
-	relatedCards,
 	hasOwnH1 = false,
 } = Astro.props;
 
@@ -92,6 +88,8 @@ const NO_SIDEBAR_PAGE_TYPES: SidebarPageType[] = [
 	"friends",
 	// 2026-09-30：影视与游戏页改成「左栏筛选 + 卡片网格」，左右栏小组件全部去掉
 	"movies-games",
+	// 2026-12-15：书架页改成有限 3D 书架，左右小组件去掉
+	"books",
 ];
 // data-no-sidebar 的值写成**具体页面类型**，这样 CSS 里能按页面单独设内容宽度
 // （站长要逐页调整左右留白，共用一条规则会互相牵连）
@@ -163,6 +161,9 @@ const navbarWidthFull = siteConfig.navbar.widthFull ?? false;
 // 移动抽屉 NavMenuPanel 用的导航数据：与桌面 Navbar 共用解析逻辑
 // （含「分类」下拉的动态子项，否则抽屉里的分类会是空的）
 const navLinks = await resolveNavLinks(navBarConfig.links);
+const dockToolsHtml = Astro.slots.has("dock-tools")
+	? await Astro.slots.render("dock-tools")
+	: "";
 ---
 
 <Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug}>
@@ -223,12 +224,12 @@ const navLinks = await resolveNavLinks(navBarConfig.links);
                 {/* 文章目录浮层：与参考博客一致，fixed 挂在正文右侧（不在侧栏里）。
                     相关文章视图由 [...slug] 算好透传（加密文章无数据 → 面板退化为纯目录）；
                     控制器见 src/utils/article-toc-panel-controller.ts */}
-                {isPostPage && <ArticleTocPanel relatedCards={relatedCards} />}
+                {isPostPage && <ArticleTocPanel />}
                 <div id="content-wrapper" class="onload-animation transition-leaving" data-no-sidebar={noSidebarPageType}>
                     <slot></slot>
 
                 </div>
-                <UnifiedDock headings={headings} />
+                <UnifiedDock headings={headings} toolsHtml={dockToolsHtml} />
             </main>
             </div>
 

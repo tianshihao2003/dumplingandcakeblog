@@ -26,6 +26,8 @@ dumplingandcakeblog/
 
 `posts`、`spec`、`moments`、`bangumi`、`places`、`daohang`、`ziyuan`、`friends`、`tombstones`、`changelog`。
 
+其中 Obsidian 源库只维护 `文章`（posts）、`动态`（moments）、`书影音游`（bangumi，仅 `book` / `anime`）；其余集合与书影音游 `music` / `game` 只在博客仓 `src/content` 维护。
+
 文章分类 = 文件夹路径，例如：
 
 ```text
@@ -34,11 +36,11 @@ src/content/文章/技术分享/Astro.md  → 分类「技术分享」
 
 ## 内容副本
 
-`src/content` 是 `B:\Obsidian Vault Collection\Obsidian Vault content\blog` 的复制副本：
+`src/content` 里 `文章/动态/书影音游(book|anime)` 与 `B:\Obsidian Vault Collection\Obsidian Vault content\blog` 三方同步：
 
 1. 在 Obsidian 改稿
-2. 回仓库根执行 `pnpm sync`
-3. 需要时 `pnpm images` 图床化
+2. 回仓库根执行 `pnpm sync`（远端用 GitHub/PagesCMS 改过就先 `git pull`，同步会反写回源库；双改冲突会停下不覆盖）
+3. 需要时 `pnpm images` 图床化（自动刷新同步基线）
 4. 提交、推送
 
-直接删 `src/content` 里的文件没用，下次同步会从库里恢复。
+直接删 `src/content` 同步范围内的文件没用，下次同步会从库里恢复。

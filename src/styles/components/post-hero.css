@@ -1,599 +1,554 @@
-/* ============================================
-   文章详情页 Hero 区域
-   参考 tblog.mmzhiku.xyz 的文章头部结构
-   ============================================ */
-
-/* --- Hero 容器 --- */
 .post-hero {
   position: relative;
   width: 100%;
 }
 
 .post-hero__content {
+  --post-hero-inline-pad: 1.25rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 0.5rem 1.25rem;
+  /* 返回行靠左贴正文左缘，标题单独占行并居中 */
+  align-items: flex-start;
+  text-align: start;
+  /* 导航栏与返回行之间留出一段明显空白，避免标题区顶在导航条下沿 */
+  padding: 2.5rem var(--post-hero-inline-pad) 0.5rem;
 }
 
 @media (min-width: 768px) {
   .post-hero__content {
-    padding: 0.5rem 2rem 0.75rem;
+    --post-hero-inline-pad: 2rem;
+    padding: 4rem var(--post-hero-inline-pad) 0.75rem;
   }
 }
 
-/* --- 标题 --- */
 .post-hero__title {
+  width: 100%;
   font-weight: 700;
   font-size: 1.5rem;
   line-height: 1.3;
   color: var(--deep-text);
+  text-align: center;
+  /* 居中排版本身不带侧向呼吸，标题文字要离开发卡左右缘（窄屏留 0.5rem） */
+  padding-inline: 0.5rem;
   margin-bottom: 0.75rem;
   word-break: break-word;
 }
 
 @media (min-width: 768px) {
   .post-hero__title {
-    font-size: 1.875rem;
-    line-height: 1.3;
+    font-size: 2.25rem;
+    line-height: 2.75rem;
+    /* 叠加 hero 自身的 2rem 内边距，标题左右各离卡缘约 4.5rem */
+    padding-inline: 2.5rem;
   }
 }
 
-/* --- Meta 行 --- */
-.post-hero__meta-row {
-  display: flex;
-  flex-wrap: wrap;
+/* 元信息已整体下沉到 post-accordion，这里只留分享弹窗的宿主与内部样式。
+   .post-hero__share-menu 不再渲染触发按钮，仅承载 <dialog>，供正文与右侧目录共用 */
+.post-hero__share-action:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.post-hero__share-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.post-hero__share-popover {
+  grid-template-columns: 7.25rem minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  color: var(--content-meta);
-  font-size: 0.8rem;
-  line-height: 1.4;
-}
-
-.post-hero__meta-item {
-  white-space: nowrap;
-}
-
-.post-hero__meta-link {
-  color: var(--content-meta);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 0.15s;
-}
-
-.post-hero__meta-link:hover {
+  gap: var(--space-4);
+  width: min(32rem, calc(100vw - var(--space-8)));
+  max-height: calc(100dvh - var(--space-8));
+  margin: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-large);
+  background: var(--float-panel-bg);
+  box-shadow: 0 var(--space-3) var(--space-6) color-mix(in oklab, var(--deep-text) 14%, transparent);
   color: var(--deep-text);
 }
 
-.post-hero__meta-dot {
-  color: var(--line-color);
-  user-select: none;
-  margin: 0 0.1rem;
+.post-hero__share-popover[open] {
+  display: grid;
 }
 
-.post-hero__meta-sep {
-  color: var(--line-color);
-  user-select: none;
-  margin: 0 0.1rem;
+.post-hero__share-popover::backdrop {
+  background: color-mix(in oklab, var(--deep-text) 40%, transparent);
 }
 
-.post-hero__meta-tag {
-  display: inline;
-  white-space: nowrap;
-}
-
-/* --- 访问量 — 绿色 --- */
-.post-hero__views,
-.post-hero__views .text-50 {
-  color: oklch(0.62 0.19 145);
-}
-
-/* --- 分享按钮 — 红色无边框 --- */
-.post-hero__share button,
-.post-hero__share .btn-regular {
-  color: oklch(0.62 0.2 25);
-  border: none;
-  background: transparent;
-  box-shadow: none;
-}
-.post-hero__share button:hover,
-.post-hero__share .btn-regular:hover {
-  color: oklch(0.55 0.22 25);
-  background: transparent;
-}
-
-/* --- 浏览量+分享行 --- */
-.post-hero__meta-extra {
+.post-hero__share-dialog-header {
+  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  color: var(--content-meta);
-  font-size: 0.8rem;
-  line-height: 1.4;
-}
-
-/* 桌面端：和 meta-row 同行显示 */
-@media (min-width: 768px) {
-  .post-hero__meta-extra {
-    display: inline-flex;
-    gap: 0.25rem;
-  }
-
-  .post-hero__meta-extra::before {
-    content: "·";
-    color: var(--line-color);
-    margin: 0 0.1rem;
-    user-select: none;
-  }
-}
-
-/* 移动端：独立一行 */
-@media (max-width: 767px) {
-  .post-hero__meta-extra {
-    margin-top: 0.375rem;
-    width: 100%;
-    justify-content: center;
-  }
-}
-
-/* ============================================
-   信息面板组（过期提示 / AI 摘要 / 封面图）
-   复刻自参考博客：三个面板共用一张浅灰卡，用原生 <details> 折叠。
-   结构见 src/pages/posts/[...slug].astro 的 Layer 2。
-   ============================================ */
-.post-intro-card {
-  /* 浅灰面板底色 —— 本项目的 --card-bg 是 transparent（极简风），这里单独给一套 */
-  --intro-surface-bg: oklch(0.965 0 0);
-  border: 1px solid color-mix(in oklab, var(--line-divider) 60%, transparent);
-  border-radius: 0.75rem;
-  background: var(--intro-surface-bg);
-  overflow: hidden;
-}
-
-:root.dark .post-intro-card {
-  --intro-surface-bg: oklch(0.14 0 0);
-}
-
-/* ===== 折叠行（AI 摘要 / 封面图）===== */
-.post-intro-card__summary {
-  display: flex;
-  min-height: 2.75rem;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.625rem 1.125rem;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line-divider);
+}
+
+.post-hero__share-dialog-header > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.post-hero__share-close {
+  display: grid;
+  place-items: center;
+  width: var(--control-size);
+  height: var(--control-size);
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: transparent;
+  color: inherit;
   cursor: pointer;
-  list-style: none;
-  transition: background-color 0.2s ease;
 }
 
-/* 去掉原生三角标记，用右侧箭头代替 */
-.post-intro-card__summary::-webkit-details-marker {
-  display: none;
-}
-
-.post-intro-card__summary:hover {
+.post-hero__share-close:hover,
+.post-hero__share-close:focus-visible {
   background: var(--btn-plain-bg-hover);
 }
 
-.post-intro-card__summary:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
+.post-hero__share-dialog-header svg {
+  width: var(--space-5);
+  height: var(--space-5);
 }
 
-.post-intro-card__summary-title {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--deep-text);
-  font-size: 0.9rem;
+.post-hero__share-url {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid var(--line-divider);
+  border-radius: var(--radius-medium);
+  background: var(--card-surface);
+  color: var(--content-meta);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+}
+
+.post-hero__share-status {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+}
+
+.post-hero__share-status:empty {
+  display: none;
+}
+
+.post-hero__share-qr {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  padding-right: 1rem;
+  border-right: 1px solid var(--line-divider);
+}
+
+.post-hero__share-qr-image {
+  width: 6rem;
+  height: 6rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line-divider);
+  border-radius: 0.25rem;
+  background: #fff;
+}
+
+.post-hero__share-qr-label,
+.post-hero__share-title {
+  color: var(--content-meta);
+  font-size: 0.75rem;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.2;
 }
 
-.post-intro-card__summary-icon {
-  width: 1.125rem;
-  height: 1.125rem;
-  flex: 0 0 auto;
-  color: var(--primary);
+.post-hero__share-content {
+  min-width: 0;
 }
 
-.post-intro-card__summary-model {
-  margin-left: 0.25rem;
+.post-hero__share-title {
+  display: block;
+  margin-bottom: 0.6rem;
+  text-align: center;
+}
+
+.post-hero__share-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem 0.5rem;
+}
+
+.post-hero__share-action {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0;
+  border: 0;
+  background: transparent;
   color: var(--content-meta);
-  font-weight: 500;
-  white-space: nowrap;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
 }
 
-.post-intro-card__summary-arrow {
-  width: 1.25rem;
-  height: 1.25rem;
-  flex: 0 0 auto;
-  color: var(--content-meta);
+.post-hero__share-action-icon {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--post-hero-share-action-color);
+  color: var(--post-hero-share-action-icon-color, #fff);
   transition: transform 0.2s ease;
 }
 
-.post-intro-card__details[open] .post-intro-card__summary-arrow {
-  transform: rotate(180deg);
-}
-
-/* ===== 内容区 ===== */
-.post-intro-card__section {
-  padding: 0.75rem 1.125rem;
-}
-
-@media (min-width: 768px) {
-  .post-intro-card__section {
-    padding: 0.875rem 1.125rem;
-  }
-}
-
-.post-intro-card__section--summary {
-  padding: 0.25rem 1.125rem 0.875rem;
-}
-
-.post-intro-card__desc {
-  margin: 0;
-  min-width: 0;
-  color: var(--content-meta);
-  font-size: 0.85rem;
-  line-height: 1.6;
-}
-
-/* 封面图层：与 AI 摘要层同内边距，图片不贴卡边 */
-.post-intro-card__section--cover {
-  padding: 0.25rem 1.125rem 0.875rem;
-}
-
-.post-intro-card__cover {
-  overflow: hidden;
-  border-radius: 0.75rem;
-}
-
-.post-intro-card__cover img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 480px;
-  object-fit: cover;
-}
-
-@media (min-width: 768px) {
-  .post-intro-card__cover img {
-    max-height: 560px;
-  }
-}
-
-/* ===== 过期提示行（服务端输出骨架，客户端按当前日期决定是否显示）===== */
-.post-intro-card__outdated {
-  display: block;
-  padding: 0.75rem 1.125rem;
-}
-
-@media (min-width: 768px) {
-  .post-intro-card__outdated {
-    padding: 0.875rem 1.125rem;
-  }
-}
-
-.post-intro-card__outdated.hidden {
-  display: none;
-}
-
-/* 隐藏时连同紧跟的分隔线一起收起，避免留下悬空的横线 */
-.post-intro-card__outdated.hidden + .post-intro-card__divider {
-  display: none;
-}
-
-.post-intro-card__row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.post-intro-card__icon {
-  flex-shrink: 0;
-  font-size: 1rem;
-  color: var(--primary);
-  opacity: 0.8;
-}
-
-.post-intro-card__outdated .post-intro-card__icon {
-  color: #ef4444;
-}
-
-.post-intro-card__text {
-  font-size: 0.8rem;
-  color: var(--content-meta);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.post-intro-card__divider {
-  height: 1px;
-  background: var(--line-divider);
-  opacity: 0.5;
-}
-
-/* ============================================
-   文章页面包屑导航 — PostBreadcrumb.astro
-   BEM: .cb / .cb__*
-   ============================================ */
-
-.cb {
-  margin-bottom: 0.25rem;
-  padding: 0.75rem;
-  background: var(--card-bg, transparent);
-  border-radius: 0.75rem;
-}
-
-.cb__list {
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 0.25rem;
-  font-size: 0.875rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.cb__list::-webkit-scrollbar {
-  display: none;
-}
-
-.cb__item {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.cb__sep {
-  margin: 0 0.25rem;
-  color: var(--content-meta);
-  font-size: 0.875rem;
-  line-height: 1;
-  font-weight: 500;
-  user-select: none;
-}
-
-.cb__icon {
-  display: inline-flex;
-  flex-shrink: 0;
-  width: 1rem;
-  height: 1rem;
-}
-
-.cb__icon svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.cb__link {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.125rem 0.25rem;
-  margin: 0 -0.25rem;
-  border-radius: 0.25rem;
-  color: var(--content-meta);
-  transition: color 150ms ease;
-  text-decoration: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.cb__link:hover {
-  color: var(--primary);
-}
-
-.cb__link:hover .cb__icon {
-  color: var(--primary);
-}
-
-.cb__current {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: var(--deep-text);
-  font-weight: 500;
-  max-width: min(20rem, calc(100vw - 6rem));
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.cb__current .cb__icon {
-  color: var(--primary);
-  opacity: 0.8;
-}
-
-/* 分类下拉 */
-.cb__dropdown {
-  position: relative;
-  display: inline-block;
-  z-index: 20;
-}
-
-.cb__dropdown-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  max-width: min(16rem, calc(100vw - 4rem));
-  height: 2.25rem;
-  padding: 0 0.65rem 0 0.8rem;
-  border: 1px solid var(--line-divider);
-  border-radius: 0.75rem;
-  background: color-mix(in oklch, var(--page-bg) 88%, transparent);
-  color: var(--deep-text);
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
-  outline: none;
-}
-
-.cb__dropdown-trigger:hover,
-.cb__dropdown-trigger:focus-visible,
-.cb__dropdown.is-open .cb__dropdown-trigger {
-  border-color: var(--deep-text);
-  color: var(--primary);
-}
-
-/* 迷你下拉触发器（仅箭头，无文字） */
-.cb__dropdown-trigger--mini {
-  height: 1.5rem;
-  width: 1.5rem;
-  padding: 0;
-  justify-content: center;
-}
-
-.cb__dropdown-label {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.cb__dropdown-arrow {
-  display: inline-flex;
+.post-hero__share-action-icon svg {
   width: 1.125rem;
   height: 1.125rem;
-  flex-shrink: 0;
-  color: var(--content-meta);
-  transition: rotate 150ms ease, color 150ms ease;
 }
 
-.cb__dropdown-arrow svg {
-  width: 100%;
-  height: 100%;
-}
-
-.cb__dropdown-trigger:hover .cb__dropdown-arrow,
-.cb__dropdown-trigger:focus-visible .cb__dropdown-arrow,
-.cb__dropdown.is-open .cb__dropdown-arrow {
-  color: var(--primary);
-}
-
-.cb__dropdown.is-open .cb__dropdown-arrow {
-  rotate: 180deg;
-}
-
-/* 下拉菜单：照参考实现 —— 1.5px 深色实边框 + 纯色底 + 无阴影 + 边框外一个 45° 小角。
-   定位用 fixed（top/left 由面包屑脚本按触发器位置写入）：面包屑列表 .cb__list 是
-   横向滚动容器，absolute 会被它的 overflow 裁掉。 */
-.cb__dropdown-menu {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 100;
-  width: max-content;
-  min-width: 12rem;
-  max-width: min(18rem, calc(100vw - 2.5rem));
-  padding: 0.5rem;
-  border: 1.5px solid var(--deep-text);
-  border-radius: 0.75rem;
-  background: var(--float-panel-bg);
-  box-shadow: none;
-  color: var(--deep-text);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-0.5rem);
-  transition: opacity 200ms ease-out, transform 200ms ease-out, visibility 200ms;
-}
-
-/* 小角：贴触发器下沿（菜单左对齐，所以角也靠左），自带背景盖住菜单的上边框接缝 */
-.cb__dropdown-menu::before {
-  width: 0.75rem;
-  height: 0.75rem;
-  position: absolute;
-  top: -0.45rem;
-  left: 1.25rem;
-  border-top: 1.5px solid var(--deep-text);
-  border-left: 1.5px solid var(--deep-text);
-  background: var(--float-panel-bg);
-  content: "";
-  rotate: 45deg;
-}
-
-.cb__dropdown.is-open .cb__dropdown-menu {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: none;
-}
-
-/* 分类多时在内层滚：外层不能开 overflow，否则小角会被裁掉 */
-.cb__dropdown-scroll {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  max-height: 17rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.cb__dropdown-item {
-  display: flex;
-  gap: 0.625rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.375rem 0.625rem;
-  border-radius: 0.375rem;
-  color: var(--deep-text);
-  font-size: 0.8125rem;
-  font-weight: 400;
-  line-height: 1.4;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 140ms ease-out;
-}
-
-.cb__dropdown-item:hover,
-.cb__dropdown-item:focus-visible {
-  background: var(--btn-plain-bg-hover);
-  outline: none;
-}
-
-/* 当前分类：整行反色，和触发器的选中态呼应 */
-.cb__dropdown-item.is-active {
-  background: var(--deep-text);
-  color: var(--float-panel-bg);
-  font-weight: 700;
-}
-
-.cb__dropdown-item-label {
+.post-hero__share-action-label {
   overflow: hidden;
-  white-space: nowrap;
+  max-width: 100%;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  text-align: center;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.cb__dropdown-item-count {
-  flex: none;
-  color: var(--content-meta);
-  font-size: 0.6875rem;
-  font-variant-numeric: tabular-nums;
+.post-hero__share-action:hover,
+.post-hero__share-action:focus-visible {
+  color: var(--deep-text);
 }
 
-.cb__dropdown-item.is-active .cb__dropdown-item-count {
-  color: inherit;
-  opacity: 0.72;
+.post-hero__share-action:hover .post-hero__share-action-icon,
+.post-hero__share-action:focus-visible .post-hero__share-action-icon {
+  transform: translateY(-2px);
+}
+
+.post-hero__share-action--qq {
+  --post-hero-share-action-color: #12b7f5;
+}
+
+.post-hero__share-action--email {
+  --post-hero-share-action-color: #ea4335;
+}
+
+.post-hero__share-action--feishu {
+  --post-hero-share-action-color: #3370ff;
+}
+
+.post-hero__share-action--x {
+  --post-hero-share-action-color: var(--deep-text);
+  --post-hero-share-action-icon-color: var(--page-bg);
+}
+
+.post-hero__share-action--whatsapp {
+  --post-hero-share-action-color: #25d366;
+}
+
+.post-hero__share-action--copy {
+  --post-hero-share-action-color: var(--primary);
+}
+
+/* 暗色主题下 --primary 为浅色，图标需改用深色才能看清 */
+:root.dark .post-hero__share-action--copy {
+  --post-hero-share-action-icon-color: oklch(0.08 0 0);
+}
+
+.post-hero__share-action--copy.is-copied {
+  --post-hero-share-action-color: #22c55e;
+}
+
+:root.dark .post-hero__share-action--copy.is-copied {
+  --post-hero-share-action-icon-color: #fff;
 }
 
 @media (max-width: 768px) {
-  .cb__dropdown-menu {
-    left: auto;
-    right: 0;
+  .post-hero__share-popover {
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .post-hero__share-qr {
+    padding-right: 0.75rem;
+  }
+}
+
+/* ============================================
+   许可协议卡：撕纸毛边面板。描边和底色都挪到 __surface 这一层，
+   由共用的 --paper-deckle-filter 推出凹凸纸口 —— 所以这里既没有 border 也没有圆角。
+   __body / __actions 各带一层 surface，父级 isolation 兜住负 z-index；
+   滤镜只吃 surface，文字层不参与，否则正文会跟着抖。
+   ============================================ */
+.license-card {
+  position: relative;
+}
+
+.license-card__body,
+.license-card__actions {
+  position: relative;
+  isolation: isolate;
+}
+
+.license-card__surface {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  background: var(--card-surface);
+  pointer-events: none;
+  filter: var(--paper-deckle-filter);
+}
+
+.license-card__surface--actions {
+  background: var(--article-surface-bg);
+}
+
+/* CC 水印要溢出裁切，所以单独包这一层；surface 在它外面，不受 overflow 影响 */
+.license-card__content {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 1.25rem;
+}
+
+.license-card__title {
+  color: var(--deep-text);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* 正文地址：不做下划线，悬停才从次级色抬到正文色 */
+.license-card__url {
+  display: block;
+  margin-top: 0.375rem;
+  color: var(--content-meta);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: color 160ms ease;
+}
+
+.license-card__url:hover,
+.license-card__url:focus-visible {
+  color: var(--link-color);
+}
+
+.license-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  margin: 1rem 0 0;
+}
+
+.license-card__meta-item {
+  min-width: 8rem;
+}
+
+.license-card__meta dt {
+  margin: 0 0 0.375rem;
+  color: var(--content-meta);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.license-card__meta dd {
+  margin: 0;
+  color: var(--deep-text);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.license-card__meta dd a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.license-card__meta dd a:hover,
+.license-card__meta dd a:focus-visible {
+  color: var(--link-color);
+}
+
+.license-card__mark {
+  position: absolute;
+  top: 50%;
+  right: var(--space-6);
+  z-index: -1;
+  translate: 0 -50%;
+  font-size: 15rem;
+  line-height: 1;
+  color: color-mix(in srgb, var(--deep-text) 5%, transparent);
+  pointer-events: none;
+}
+
+/* 底部动作条：右侧目录面板可见时那一排动作已在面板里，这里整体收起。
+   条件与 .related-posts--bottom 完全一致 */
+.license-card__actions {
+  min-height: var(--control-size);
+  margin: -1px var(--space-8) 0;
+  padding: 0 var(--space-6);
+}
+
+@media (min-width: 96rem) and (hover: hover) and (pointer: fine) {
+  .license-card__actions {
+    display: none;
+  }
+}
+
+.license-card__action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem var(--space-6);
+}
+
+.license-card__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding-block: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--content-meta);
+  font-size: 0.875rem;
+  /* 同一套样式既挂 <button> 也挂 <a>，链接不带下划线 */
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.license-card__action:hover,
+.license-card__action:focus-visible {
+  color: var(--deep-text);
+}
+
+.license-card__action-icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* ============================================
+   底部分隔线：细线居中嵌标题，线在文字处断开。
+   整段底部只此一条线，相关文章与上下篇都挂在它下面。
+   ============================================ */
+.post-section-divider {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-6);
+}
+
+.post-section-divider::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--line-divider);
+}
+
+/* 标签垫一层页面底色把身后的线断掉；正文卡本身透明，取页面色即可 */
+.post-section-divider__label {
+  position: relative;
+  padding-inline: var(--space-4);
+  background: var(--page-bg);
+  color: var(--content-meta);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+}
+
+/* 默认「其他文章」；底部确实摆了相关文章区块才改口「相关文章」 */
+.post-section-divider__label--related {
+  display: none;
+}
+
+#post-container:has(.related-posts--bottom) .post-section-divider__label--related {
+  display: inline;
+}
+
+#post-container:has(.related-posts--bottom) .post-section-divider__label--other {
+  display: none;
+}
+
+/* ============================================
+   底部上一篇 / 下一篇：分隔线之下的两条无边框文字链
+   ============================================ */
+.post-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  /* 与许可卡、分隔线、相关文章共用 24px 节奏：正文卡 pb-4 + 外层 mb-2 已经凑够 */
+  margin-top: 0;
+  margin-bottom: 2rem;
+  font-size: 0.875rem;
+}
+
+.post-pager__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--content-meta);
+  text-decoration: none;
+  transition: color 160ms ease-out;
+}
+
+.post-pager__link--next {
+  margin-left: auto;
+}
+
+.post-pager__link:hover,
+.post-pager__link:focus-visible {
+  color: var(--link-color);
+}
+
+.post-pager__link:focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 3px;
+  border-radius: var(--radius-small);
+}
+
+.post-pager__icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: 0 0 auto;
+}
+
+.post-pager__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .post-pager__link {
+    max-width: 45%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-hero__share-popover,
+  .post-hero__share-action-icon,
+  .post-pager__link,
+  .license-card__url,
+  .license-card__action {
+    transition-duration: 0.01ms;
   }
 }

@@ -550,16 +550,11 @@ html.dark .mg-card:hover {
   gap: 1rem;
 }
 
-/* 窄屏：左栏不再粘住，块依次叠在网格上方（块本身可以折叠） */
+/* 窄屏（≤1023px）：单列网格，左栏收进右下角按钮（不再堆叠在网格上方） */
 @media (max-width: 1023px) {
   .mg-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.875rem;
-  }
-  .mg-side {
-    position: static;
-    max-height: none;
-    overflow: visible;
   }
   .mg-grid {
     grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
@@ -573,53 +568,21 @@ html.dark .mg-card:hover {
 }
 
 /* ============================================================
-   移动端（≤768px）：左栏整体收进右下角按钮 —— 与动态页 /moments/ 同一套行为
-   按钮默认不显示；浮岛收起（右下角冒出 FloatingDock）时与它同列出现、接在它上方；
-   点谁弹谁：浮层就是左栏那块 .mg-side，data-mg-view 决定显示哪一块。
+   窄屏（≤1023px）：左栏收进右下角 UnifiedDock 的 dock-tools 槽位
+   按钮与桌面端 FloatingDock、评论、回顶部共用 .ud-btn 样式与动效，由同一个
+   flex 列排版；移动端坞随 MobileDock 隐藏/显示，无需再算固定偏移量。
+   点谁弹谁：浮层还是 .mg-side，data-mg-view 决定显示哪一块。
    ============================================================ */
 .mg-mobile-tools {
   display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
   .mg-mobile-tools {
-    position: fixed;
-    right: 0.75rem;
-    /* 让开 FloatingDock 那一列（本页只剩「回顶部」一个按钮） */
-    bottom: calc(0.75rem + 3.125rem + 0.75rem);
-    z-index: 55;
-    display: none;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .mg-mobile-tools.is-island-hidden {
     display: flex;
-  }
-
-  .mg-mobile-tool {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 3.125rem;
-    height: 3.125rem;
-    padding: 0;
-    border-radius: 1.25rem;
-    border: 2px solid var(--deep-text);
-    background: var(--page-bg);
-    color: var(--deep-text);
-    cursor: pointer;
-    overflow: hidden;
-    flex-shrink: 0;
-    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
-  }
-  .mg-mobile-tool svg {
-    font-size: 1.875rem;
-  }
-  .mg-mobile-tool.is-active {
-    background: var(--deep-text);
-    color: var(--page-bg);
-    border-color: var(--page-bg);
   }
 
   /* 浮层：就是左栏那块，贴在按钮列左侧、底边与它齐平 */
@@ -665,11 +628,20 @@ html.dark .mg-card:hover {
   }
 }
 
+/* 769–1023px：没有移动端浮岛，按钮常驻在 UnifiedDock 列里（右下角 1.25rem 对齐） */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .mg-side {
+    right: calc(1.25rem + 3.125rem + 0.75rem);
+    bottom: calc(1.25rem + 3.125rem + 0.75rem);
+    left: 1.25rem;
+  }
+}
+
 /* ============================================================
    本页手机档同样藏掉 FloatingDock 的「展开」按钮与它展开的那一列
    （站长 2026-09-30：右下角那排筛选按钮就排在这一列上方，展开会叠在一起；
-   本页也用不到它展开后的那几个抽屉）。只藏「展开」与展开列，「回顶部」保留；
-   桌面档不动（那边没有那排筛选按钮、不会重叠）。 */
+   本页也用不到它展开后的那几个抽屉）。只藏「展开」与展开列，「回顶部」保留。
+   UnifiedDock 在 ≥769px 本来就隐藏展开/展开列，这里只管手机档。 */
 @media (max-width: 768px) {
   html:has(#content-wrapper[data-no-sidebar="movies-games"]) #ud-toggle-btn,
   html:has(#content-wrapper[data-no-sidebar="movies-games"]) #ud-stack {

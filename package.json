@@ -22,6 +22,7 @@
     "compress-images:dry": "node scripts/compress-images.mjs --dry-run",
     "sync": "node scripts/sync-content.mjs",
     "sync:clean": "node scripts/sync-content.mjs --clean",
+    "sync:dry": "node scripts/sync-content.mjs --dry-run",
     "images": "node scripts/upload-images.mjs",
     "images:dry": "node scripts/upload-images.mjs --dry-run",
     "docs:dev": "pnpm -C docs-site dev",

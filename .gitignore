@@ -97,7 +97,7 @@ src/content/*
 !src/content/文章/
 !src/content/页面/
 !src/content/动态/
-!src/content/影视/
+!src/content/书影音游/
 !src/content/足迹/
 !src/content/导航/
 !src/content/资源/
@@ -106,6 +106,9 @@ src/content/*
 # 下面这些只留本地（私人 / 草稿），不上传：
 # src/content/学习笔记、临时收集、notes、笔记本归档、.trash
 
-# ACL �޸����ߵ���ʱ����
+# ACL �޸����ߵ���ʱ����
 .acl-recovery/
 .dsh-acl-recovery/
+
+# 内容同步基线（只在本机有意义，不入库）
+scripts/.content-sync-state.json

@@ -59,7 +59,7 @@ const momentsCollection = defineCollection({
 const bangumiCollection = defineCollection({
 	loader: glob({
 		pattern: "**/*.{md,mdx,yaml,yml}",
-		base: "./src/content/影视",
+		base: "./src/content/书影音游",
 	}),
 	schema: ({ image }) =>
 		z.object({

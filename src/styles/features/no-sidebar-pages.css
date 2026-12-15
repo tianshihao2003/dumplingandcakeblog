@@ -51,7 +51,8 @@
 	   这个宽度原本由网格列算出来，改成单列后会撑满整行，右侧就没有多余空间放
 	   文章目录浮层了（浮层贴正文右缘外 1rem，即 left = 50% + 31.5rem + 1rem）。 */
 	html:has(#content-wrapper[data-no-sidebar="post"]) #content-wrapper {
-		max-width: 1008px;
+		/* 参考站 #main-grid：max-w-5xl（64rem）减 md:px-6（1.5rem × 2）= 61rem */
+		max-width: 61rem;
 	}
 }
 
@@ -133,6 +134,17 @@ html:has(#content-wrapper[data-no-sidebar="projects"]) #main-content-wrapper {
 		max-width: 61rem;
 		margin-inline: auto;
 	}
+}
+
+/* 书架 /books/ —— 去掉两侧小组件与内边距，内容宽度由页面自己的容器控制 */
+html:has(#content-wrapper[data-no-sidebar="books"]) #main-grid {
+	padding-left: 0;
+	padding-right: 0;
+}
+
+html:has(#content-wrapper[data-no-sidebar="books"]) #content-wrapper {
+	max-width: 100%;
+	margin: 0;
 }
 
 /* 影视与游戏 /movies-games/ —— 改成「左栏筛选 + 卡片网格」两栏布局，

@@ -10,6 +10,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import { refreshBaseForFiles } from "./lib/content-sync.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const contentDir = path.join(root, "src", "content");
@@ -222,6 +223,7 @@ async function resolveImage(mdFile, url) {
 }
 
 const mdFiles = (await walk(contentDir)).filter((file) => file.endsWith(".md"));
+const changedMdFiles = [];
 
 for (const mdFile of mdFiles) {
 	let text = await readFile(mdFile, "utf8");
@@ -252,7 +254,10 @@ for (const mdFile of mdFiles) {
 		}
 	}
 
-	if (changed && !dryRun) await writeFile(mdFile, text);
+	if (changed && !dryRun) {
+		await writeFile(mdFile, text);
+		changedMdFiles.push(mdFile);
+	}
 }
 
 if (!dryRun && removableOriginals.size > 0) {
@@ -263,6 +268,10 @@ if (!dryRun && removableOriginals.size > 0) {
 		await rm(file, { force: true });
 		stats.deleted++;
 	}
+}
+
+if (!dryRun && changedMdFiles.length > 0) {
+	await refreshBaseForFiles(changedMdFiles, cache);
 }
 
 console.log(

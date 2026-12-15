@@ -323,36 +323,41 @@ const filterMeta = {
     </div>
   </div>
 
-  <!-- 移动端（≤1023px）：左栏三件套收进右下角这 3 个按钮，点谁弹谁 -->
-  <div class="wx-mobile-tools" data-moments-tools>
-    <button
-      type="button"
-      class="wx-mobile-tool"
-      data-moments-tool="search"
-      aria-label="搜索动态"
-      aria-expanded="false"
-    >
-      <Icon name="material-symbols:search-rounded" is:inline />
-    </button>
-    <button
-      type="button"
-      class="wx-mobile-tool"
-      data-moments-tool="calendar"
-      aria-label="按日期筛选"
-      aria-expanded="false"
-    >
-      <Icon name="material-symbols:calendar-month-outline" />
-    </button>
-    <button
-      type="button"
-      class="wx-mobile-tool"
-      data-moments-tool="tags"
-      aria-label="按标签筛选"
-      aria-expanded="false"
-    >
-      <Icon name="material-symbols:tag-outline" />
-    </button>
-  </div>
+  <!-- 移动端（≤1023px）：左栏三件套收进右下角 UnifiedDock 的 dock-tools 槽位，和桌面端共用 .ud-btn -->
+  <Fragment slot="dock-tools">
+    <div class="wx-mobile-tools" data-moments-tools>
+      <button
+        type="button"
+        class="ud-btn wx-mobile-tool"
+        data-moments-tool="search"
+        aria-label="搜索动态"
+        aria-expanded="false"
+      >
+        <span class="ud-btn-icon"><Icon name="material-symbols:search-rounded" is:inline /></span>
+        <span class="ud-btn-label">搜索</span>
+      </button>
+      <button
+        type="button"
+        class="ud-btn wx-mobile-tool"
+        data-moments-tool="calendar"
+        aria-label="按日期筛选"
+        aria-expanded="false"
+      >
+        <span class="ud-btn-icon"><Icon name="material-symbols:calendar-month-outline" /></span>
+        <span class="ud-btn-label">日期</span>
+      </button>
+      <button
+        type="button"
+        class="ud-btn wx-mobile-tool"
+        data-moments-tool="tags"
+        aria-label="按标签筛选"
+        aria-expanded="false"
+      >
+        <span class="ud-btn-icon"><Icon name="material-symbols:tag-outline" /></span>
+        <span class="ud-btn-label">标签</span>
+      </button>
+    </div>
+  </Fragment>
 
   <!-- 评论弹窗（单频道聊天室，复用留言板样式，client:load 确保 Swup SPA 首入即水合） -->
   <MomentCommentChat client:load />
@@ -813,10 +818,12 @@ const filterMeta = {
       if (e.key === "Escape" && view) setView("");
     });
 
-    /* 手机上这 3 个按钮只在浮岛收起（＝FloatingDock 的两个按钮冒出来）时显示，
-       并排在 FloatingDock 那一列的上方；浮岛回来就收起。
+    /* 窄屏（≤1023px）这 3 个按钮统一在 UnifiedDock 的 dock-tools 槽位里：平板常驻，
+       手机随 MobileDock 显隐；这里只负责坞隐藏（MobileDock 出现）时收起面板。
        ⚠️ 浮岛（MobileDock）在布局里排在本页内容之后，脚本执行时它还不存在，
        所以这里一律「用的时候再取」：滚动事件驱动 + 元素首次出现时挂上观察器 */
+    var narrowQuery = window.matchMedia("(max-width: 1023px)");
+    var mobileQuery = window.matchMedia("(max-width: 768px)");
     var observedIsland = null;
     function syncWithIsland() {
       var n = nodes();
@@ -826,10 +833,9 @@ const filterMeta = {
         observedIsland = island;
         new MutationObserver(syncWithIsland).observe(island, { attributes: true, attributeFilter: ["class"] });
       }
-      var lifted = island.classList.contains("is-hidden");
-      n.tools.classList.toggle("is-island-hidden", lifted);
-      /* 浮岛回来 → 按钮收起，浮层也跟着收 */
-      if (!lifted && view) setView("");
+      var narrow = narrowQuery.matches;
+      var lifted = narrow && (!mobileQuery.matches || island.classList.contains("is-hidden"));
+      if ((!narrow || !lifted) && view) setView("");
     }
     window.addEventListener("scroll", syncWithIsland, { passive: true });
     document.addEventListener("swup:content:replaced", syncWithIsland);

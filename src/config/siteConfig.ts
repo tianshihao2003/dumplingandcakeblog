@@ -138,6 +138,7 @@ export const siteConfig: SiteConfig = {
 
 	// 是否开启分享海报生成功能
 	sharePoster: true,
+	postShare: true,
 
 	// OpenGraph图片功能,注意开启后要渲染很长时间，不建议本地调试的时候开启
 	generateOgImages: false,
@@ -233,6 +234,9 @@ export const siteConfig: SiteConfig = {
 				? `${import.meta.env.PUBLIC_UMAMI_BASE}/script.js`
 				: "",
 			shareId: import.meta.env.PUBLIC_UMAMI_SHARE_ID || "axPq9bMWEDi1N6am",
+			pageviews: {
+				enabled: true,
+			},
 		},
 	},
 

@@ -1,11 +1,6 @@
 /* 相关文章卡片组：文字标题 + 独立小卡片（封面叠字 / 纯文字两种形态）。
    被底部 RelatedPosts 与右侧 ArticleTocPanel 共用，仅由 RelatedPostCards.astro import。 */
 
-.related-cards {
-	--article-surface-bg: color-mix(in oklab, var(--deep-text) 5%, var(--page-bg));
-	--radius-large: 0.75rem;
-}
-
 .related-cards__title {
 	display: flex;
 	align-items: center;
@@ -32,6 +27,17 @@
 }
 
 /* 底部版本（窄屏/无面板设备）：横向多列，与参考图一致；面板内保持单列纵向 */
+.related-posts--bottom {
+	/* 许可卡自身不再带下边距，这一档间距统一由区块顶部提供 */
+	margin-top: var(--space-6);
+}
+
+/* 底部整段只留一条分隔线，标题已由 PostSectionDivider 挂在线上当标签，
+   组件自带的那行标题（含它自己的下划线）在这里是重复的；面板内仍需要它 */
+.related-posts--bottom .related-cards__title {
+	display: none;
+}
+
 .related-posts--bottom .related-cards__list {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -87,6 +93,57 @@
 	object-fit: cover;
 }
 
+/* 悬停：封面模糊压暗并轻微放大，中央浮出「去阅读」 */
+.related-card__media img {
+	transition:
+		filter 260ms ease,
+		transform 260ms ease;
+}
+
+.related-card__read {
+	position: absolute;
+	right: 0.6rem;
+	bottom: 0.6rem;
+	display: grid;
+	place-items: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	border-radius: 999px;
+	background: rgb(255 255 255 / 16%);
+	color: #fff;
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+	opacity: 0;
+	transform: translateY(0.25rem) scale(0.92);
+	transition:
+		opacity 200ms ease,
+		transform 200ms ease;
+	pointer-events: none;
+}
+
+/* 触屏没有 hover，避免点一下后卡片一直糊着 */
+@media (hover: hover) {
+	.related-card--cover:hover .related-card__media img {
+		filter: blur(5px) brightness(0.7);
+		transform: scale(1.03);
+	}
+
+	.related-card--cover:hover .related-card__read {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.related-card--cover:focus-visible .related-card__media img {
+	filter: blur(5px) brightness(0.7);
+	transform: scale(1.03);
+}
+
+.related-card--cover:focus-visible .related-card__read {
+	opacity: 1;
+	transform: translateY(0);
+}
+
 /* 有封面：渐变遮罩 + 底部白字（深浅主题通用，遮罩保证对比度） */
 .related-card--cover .related-card__scrim {
 	position: absolute;
@@ -100,7 +157,8 @@
 	left: 0;
 	right: 0;
 	bottom: 0;
-	padding: 0.6rem 0.75rem;
+	/* 右侧留出右下角「去阅读」图标的位置，避免长标题压到图标上 */
+	padding: 0.6rem 2.6rem 0.6rem 0.75rem;
 	display: flex;
 	flex-direction: column;
 	gap: 0.15rem;
@@ -142,19 +200,14 @@
 	color: var(--meta-divider);
 }
 
-.related-card:hover .related-card__title {
-	text-decoration: underline;
-}
-
-/* 底部相关文章：宽屏（与目录面板同条件）整体隐藏，HTML 仍在 */
-@media (min-width: 101rem) and (hover: hover) and (pointer: fine) {
-	.related-posts--bottom {
-		display: none;
-	}
-}
-
 @media (prefers-reduced-motion: reduce) {
-	.related-card__media img {
+	.related-card__media img,
+	.related-card__read {
 		transition: none;
+	}
+
+	.related-card--cover:hover .related-card__media img,
+	.related-card--cover:focus-visible .related-card__media img {
+		transform: none;
 	}
 }

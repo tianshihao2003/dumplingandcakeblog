@@ -9,63 +9,62 @@ import { i18n } from "@/i18n/translation";
 
 interface Props {
 	headings?: unknown;
+	toolsHtml?: string;
 }
 
-// 音乐播放列表不再内联进页面（站长 2026-10-05）：
-// 统一走 /music-playlist.json + utils/music-playlist.ts，由播放管理器按需拉取
-
-// 「全部文章」目录只在**文章阅读页**渲染（站长 2026-10-05：其他页面都不需要）：
-// 它给每页背了约 250KB 的 HTML（365 篇的标题/链接/slug），非文章页一律不带。
-// 悬浮坞在 #swup-container 内，SPA 导航时它随容器一起被 Swup 换新（内联脚本也会重跑），
-// 所以这里用服务端判断就够了，不需要客户端补拉。
-// 文章详情：/posts/<slug>/（可多级 slug）；/posts/ 与 /posts/2/ 是列表页分页，排除
+const { toolsHtml } = Astro.props;
 const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
 	Astro.url.pathname,
 );
 ---
 
 <div class="ud-dock" id="unified-dock" aria-label="快捷工具">
-  <button class="ud-btn hide" id="ud-toc-btn" type="button" aria-label="目录">
-    <Icon name="material-symbols:format-list-bulleted" is:inline />
-    <span class="ud-tooltip">目录</span>
+  {toolsHtml && <Fragment set:html={toolsHtml} />}
+  <button class="ud-btn ud-btn--toc hide" id="ud-toc-btn" type="button" aria-label={i18n(I18nKey.tableOfContents)} aria-hidden="true" tabindex="-1">
+    <span class="ud-btn-icon"><Icon name="material-symbols:format-list-bulleted" is:inline /></span>
+    <span class="ud-btn-label">{i18n(I18nKey.tableOfContents)}</span>
   </button>
   <button class="ud-btn hide" id="ud-posts-btn" type="button" aria-label="文章">
-    <Icon name="material-symbols:list-alt-outline" is:inline />
-    <span class="ud-tooltip">文章</span>
+    <span class="ud-btn-icon"><Icon name="material-symbols:list-alt-outline" is:inline /></span>
+    <span class="ud-btn-label">文章</span>
   </button>
   <button class="ud-btn hide" id="ud-comment-btn" type="button" aria-label="评论">
-    <Icon name="material-symbols:chat-bubble-outline-rounded" is:inline />
-    <span class="ud-tooltip">评论</span>
+    <span class="ud-btn-icon"><Icon name="mingcute:comment-line" is:inline /></span>
+    <span class="ud-btn-label">评论</span>
   </button>
 
   <div class="ud-stack" id="ud-stack" data-expanded="false">
     {musicPlayerConfig.showInNavbar !== false && (
       <button class="ud-btn" id="ud-music-btn" type="button" aria-label="音乐">
-        <Icon name="material-symbols:music-note-rounded" is:inline />
-        <span class="ud-tooltip">音乐</span>
+        <span class="ud-btn-icon"><Icon name="material-symbols:music-note-rounded" is:inline /></span>
+        <span class="ud-btn-label">音乐</span>
       </button>
     )}
     <button class="ud-btn ud-btn--theme" id="ud-theme-btn" type="button" aria-label="主题">
-      <span class="ud-theme-light"><Icon name="material-symbols:wb-sunny-outline-rounded" is:inline /></span>
-      <span class="ud-theme-dark" style="display:none"><Icon name="material-symbols:dark-mode-outline-rounded" is:inline /></span>
-      <span class="ud-tooltip">主题</span>
+      <span class="ud-btn-icon">
+        <span class="ud-theme-light"><Icon name="material-symbols:wb-sunny-outline-rounded" is:inline /></span>
+        <span class="ud-theme-dark" style="display:none"><Icon name="material-symbols:dark-mode-outline-rounded" is:inline /></span>
+      </span>
+      <span class="ud-btn-label">主题</span>
     </button>
   </div>
 
   <button class="ud-btn ud-btn--toggle" id="ud-toggle-btn" type="button" aria-label="展开">
-    <Icon name="material-symbols:more-horiz" is:inline class="ud-icon-collapsed" />
-    <Icon name="material-symbols:close" is:inline class="ud-icon-expanded" style="display:none" />
-    <span class="ud-tooltip" id="ud-toggle-label">展开</span>
+    <span class="ud-btn-icon">
+      <Icon name="material-symbols:more-horiz" is:inline class="ud-icon-collapsed" />
+      <Icon name="material-symbols:close" is:inline class="ud-icon-expanded" style="display:none" />
+    </span>
+    <span class="ud-btn-label" id="ud-toggle-label">展开</span>
   </button>
 
-  <button class="ud-btn hide" id="ud-top-btn" type="button" aria-label="回顶部">
-    <Icon name="material-symbols:keyboard-arrow-up-rounded" is:inline />
-    <span class="ud-tooltip">回顶部</span>
+  <button class="ud-btn ud-btn--top hide" id="ud-top-btn" type="button" aria-label="回到顶部" aria-hidden="true" tabindex="-1">
+    <span class="ud-btn-icon"><Icon name="material-symbols:keyboard-arrow-up-rounded" is:inline /></span>
+    <span class="ud-btn-label">顶部</span>
   </button>
 
   <button class="ud-btn hide" id="ud-friends-plus-btn" type="button" aria-label="加友链">
-    <Icon name="material-symbols:add-rounded" is:inline />
-    <span class="ud-tooltip">加友链</span>
+    <span class="ud-btn-icon"><Icon name="material-symbols:add-rounded" is:inline /></span>
+    <span class="ud-btn-label">加友链</span>
   </button>
 </div>
 
@@ -80,10 +79,22 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
 
 <Search client:load />
 
-<div class="dock-drawer dock-drawer-closed" id="dock-drawer-toc">
-  <div class="dock-drawer-title">[ contents ]</div>
-  <div id="dock-toc-content" class="text-sm leading-relaxed relative">
-    <div id="dock-toc-indicator" class="toc-active-indicator"></div>
+<div class="dock-drawer dock-drawer-toc dock-drawer-closed" id="dock-drawer-toc">
+  <button
+    type="button"
+    class="dock-drawer-grabber"
+    id="dock-toc-grabber"
+    aria-label={i18n(I18nKey.expand)}
+    aria-expanded="false"
+  >
+    <span class="dock-drawer-grabber-bar" aria-hidden="true"></span>
+  </button>
+  <div class="dock-drawer-title">
+    <Icon name="material-symbols:format-list-bulleted" class="dock-drawer-title-icon" />
+    <span>{i18n(I18nKey.tableOfContents)}</span>
+  </div>
+  <div class="dock-toc-scroll toc-scroll-container">
+    <div id="dock-drawer-toc-content" class="toc-content"></div>
   </div>
 </div>
 
@@ -104,9 +115,6 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
   gap: 0.75rem;
   pointer-events: none;
 }
-.ud-dock > * {
-  pointer-events: auto;
-}
 
 @media (max-width: 768px) {
   .ud-dock {
@@ -120,7 +128,6 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
 }
 
 @media (min-width: 769px) {
-  #ud-toc-btn,
   #ud-posts-btn {
     display: none !important;
   }
@@ -131,39 +138,44 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
   }
 }
 
-.ud-btn {
-  position: relative;
+/* 对齐参考站 FloatingDock 的 .dock-btn：50×50、圆角 1.25rem、--navbar-bg 底色、无描边；
+   悬停/聚焦时图标旋出、文字旋入。通用按钮样式在下方 is:global 块里，
+   这样通过 dock-tools 槽位塞进来的页面工具按钮也能共用同一套 UI。 */
+
+/* 回到顶部：与参考站一致，从右下角气泡式弹出/缩回，而不是直接 display 切换 */
+.ud-dock .ud-btn--top {
   display: inline-flex;
+  margin-block-start: 0;
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: 100% 100%;
+  opacity: 1;
+  visibility: visible;
+  will-change: transform, opacity, margin-block-start;
+  transition:
+    transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 220ms ease-out,
+    margin-block-start 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear;
+}
+.ud-dock .ud-btn--top.hide {
+  display: inline-flex;
+  margin-block-start: -3.625rem;
+  transform: translate3d(0.75rem, 0.75rem, 0) scale(0.2);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 220ms cubic-bezier(0.7, 0, 0.84, 0),
+    opacity 180ms ease-in,
+    margin-block-start 220ms cubic-bezier(0.7, 0, 0.84, 0),
+    visibility 0s linear 220ms;
+}
+
+.ud-btn--theme .ud-theme-light,
+.ud-btn--theme .ud-theme-dark {
+  display: flex;
   align-items: center;
   justify-content: center;
-  /* 规格对齐参考站 FloatingDock 的 .dock-btn：50×50、圆角 1.25rem、
-     2px 深色描边、纯色底、无阴影无毛玻璃、悬停反色 */
-  width: 3.125rem;
-  height: 3.125rem;
-  padding: 0;
-  border-radius: 1.25rem;
-  border: 2px solid var(--deep-text);
-  background: var(--page-bg);
-  color: var(--deep-text);
-  cursor: pointer;
-  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
-  flex-shrink: 0;
-  overflow: hidden;
-}
-.ud-btn:hover {
-  background: var(--deep-text);
-  color: var(--page-bg);
-  border-color: var(--page-bg);
-}
-.ud-btn:active {
-  transform: scale(0.96);
-}
-.ud-btn.hide {
-  display: none;
-}
-.ud-btn :global(svg) {
-  font-size: 1.875rem;
-  flex-shrink: 0;
 }
 
 /* 收起时整列按钮不占位，避免在悬浮坞里多留一道 0.75rem 间距 */
@@ -199,50 +211,125 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
 .ud-stack[data-expanded="true"] .ud-btn:nth-child(4) { transition-delay: 120ms; }
 .ud-stack[data-expanded="true"] .ud-btn:nth-child(5) { transition-delay: 150ms; }
 
-.ud-tooltip {
+@media (prefers-reduced-motion: reduce) {
+  .ud-stack .ud-btn {
+    transition: none;
+  }
+  .ud-dock .ud-btn--top,
+  .ud-dock .ud-btn--top.hide {
+    transform: none;
+    transition: opacity 120ms linear;
+    will-change: auto;
+  }
+}
+</style>
+
+<style is:global>
+/* 右下角统一悬浮按钮：桌面 / 平板 / 移动端及页面塞进 dock-tools 的工具按钮共用这一套 UI 与动效 */
+.ud-dock > * {
+  pointer-events: auto;
+}
+.ud-btn {
+  --dock-btn-gear-time: 300ms;
+  --dock-btn-gear-motion: cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.125rem;
+  height: 3.125rem;
+  padding: 0;
+  border: none;
+  border-radius: 1.25rem;
+  background-color: var(--navbar-bg);
+  color: var(--deep-text);
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.ud-btn.hide {
+  display: none;
+}
+.ud-btn svg {
+  font-size: 1.875rem;
+  flex-shrink: 0;
+}
+.ud-btn-icon {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition:
+    transform var(--dock-btn-gear-time) var(--dock-btn-gear-motion),
+    opacity 180ms ease-out;
+}
+.ud-btn-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.125rem;
   font-size: 0.8125rem;
   font-weight: 600;
+  letter-spacing: 0;
   line-height: 1.2;
-  white-space: nowrap;
-  background: transparent;
-  border: none;
-  border-radius: 1.25rem;
+  text-align: center;
+  word-break: break-word;
   opacity: 0;
+  transform: rotate(-90deg) scale(0.7);
+  transition:
+    transform var(--dock-btn-gear-time) var(--dock-btn-gear-motion),
+    opacity 180ms ease-in;
   pointer-events: none;
-  transform: translateY(4px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
 }
-.ud-btn:hover .ud-tooltip {
-  opacity: 1;
-  transform: translateY(0);
-}
-.ud-btn:hover :global(svg) {
+.ud-btn:hover .ud-btn-icon,
+.ud-btn:focus-visible .ud-btn-icon,
+.ud-btn.is-active .ud-btn-icon {
+  transform: rotate(90deg) scale(0.7);
   opacity: 0;
-  transform: translateY(-6px);
 }
-.ud-btn :global(svg) {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+.ud-btn:hover .ud-btn-label,
+.ud-btn:focus-visible .ud-btn-label,
+.ud-btn.is-active .ud-btn-label {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
 }
-
+.ud-btn.is-active {
+  background-color: var(--navbar-highlight-bg);
+  color: var(--navbar-highlight-text);
+}
 @media (prefers-reduced-motion: reduce) {
-  .ud-stack .ud-btn {
-    transition: none;
+  .ud-btn-icon,
+  .ud-btn-label,
+  .ud-btn:hover .ud-btn-icon,
+  .ud-btn:hover .ud-btn-label,
+  .ud-btn.is-active .ud-btn-icon,
+  .ud-btn.is-active .ud-btn-label {
+    transform: none;
+    transition: opacity 120ms linear;
+    will-change: auto;
   }
 }
 </style>
 
 <script>
+  import I18nKey from "@/i18n/i18nKey";
+  import { i18n } from "@/i18n/translation";
+
   let _udAbort: AbortController | null = null;
+  let _udTocManager: { cleanup: () => void } | null = null;
+  let _udMobileObserver: MutationObserver | null = null;
 
   function bindUnifiedDock() {
     if (_udAbort) _udAbort.abort();
     _udAbort = new AbortController();
     const signal = _udAbort.signal;
+    _udMobileObserver?.disconnect();
+    _udMobileObserver = null;
+    _udTocManager?.cleanup();
+    _udTocManager = null;
 
     const stack = document.getElementById("ud-stack");
     const toggleBtn = document.getElementById("ud-toggle-btn");
@@ -260,14 +347,192 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
       toggleBtn?.setAttribute("aria-label", expanded ? "收起" : "展开");
     }
 
+    const tocDrawer = document.getElementById("dock-drawer-toc");
+    const tocGrabber = document.getElementById("dock-toc-grabber") as HTMLButtonElement | null;
+    let tocExpanded = false;
+    let tocPeekHeight = 0;
+    let tocMaxHeight = 0;
+    let tocDrag: { pointerId: number; startY: number; startHeight: number; moved: boolean } | null = null;
+    let tocDragCleanup: (() => void) | null = null;
+    let suppressNextTocClick = false;
+    let tocCollapseTimer = 0;
+    let tocInitTimer = 0;
+    const handledTocClicks = new WeakSet<Event>();
+
+    const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function updateTocGrabber() {
+      if (!tocGrabber) return;
+      tocGrabber.setAttribute("aria-expanded", String(tocExpanded));
+      tocGrabber.setAttribute("aria-label", i18n(tocExpanded ? I18nKey.collapse : I18nKey.expand));
+    }
+
+    function measureTocHeight() {
+      if (!tocDrawer) return;
+      const height = tocDrawer.style.height;
+      const maxHeight = tocDrawer.style.maxHeight;
+      const transition = tocDrawer.style.transition;
+      tocDrawer.style.transition = "none";
+      tocDrawer.style.height = "";
+      tocDrawer.style.maxHeight = "";
+      void tocDrawer.offsetHeight;
+      tocPeekHeight = tocDrawer.offsetHeight;
+      const scroll = tocDrawer.querySelector<HTMLElement>(".dock-toc-scroll");
+      const extra = scroll ? Math.max(0, scroll.scrollHeight - scroll.clientHeight) : 0;
+      tocMaxHeight = Math.min(
+        tocPeekHeight + extra,
+        Math.max(tocPeekHeight, window.innerHeight * 0.92),
+      );
+      tocDrawer.style.height = height;
+      tocDrawer.style.maxHeight = maxHeight;
+      void tocDrawer.offsetHeight;
+      tocDrawer.style.transition = transition;
+    }
+
+    function updateTocHeight(expanded: boolean, animate = true) {
+      if (!tocDrawer) return;
+      window.clearTimeout(tocCollapseTimer);
+      measureTocHeight();
+      const canExpand = tocMaxHeight > tocPeekHeight + 1;
+      const nextExpanded = expanded && canExpand;
+      const start = tocDrawer.offsetHeight;
+      const target = nextExpanded ? tocMaxHeight : tocPeekHeight;
+      tocExpanded = nextExpanded;
+      updateTocGrabber();
+      if (!animate || reduceMotion() || Math.abs(target - start) < 1) {
+        tocDrawer.style.maxHeight = nextExpanded ? `${tocMaxHeight}px` : "";
+        tocDrawer.style.height = nextExpanded ? `${tocMaxHeight}px` : "";
+        return;
+      }
+      tocDrawer.style.maxHeight = `${tocMaxHeight}px`;
+      tocDrawer.style.height = `${start}px`;
+      void tocDrawer.offsetHeight;
+      tocDrawer.style.height = `${target}px`;
+      if (!nextExpanded) {
+        tocCollapseTimer = window.setTimeout(() => {
+          if (!tocDrawer || tocExpanded) return;
+          tocDrawer.style.height = "";
+          tocDrawer.style.maxHeight = "";
+        }, 400);
+      }
+    }
+
+    function resetTocDrawer() {
+      tocExpanded = false;
+      window.clearTimeout(tocCollapseTimer);
+      tocDragCleanup?.();
+      tocDragCleanup = null;
+      tocDrag = null;
+      if (!tocDrawer) return;
+      tocDrawer.removeAttribute("data-dragging");
+      tocDrawer.style.height = "";
+      tocDrawer.style.maxHeight = "";
+      updateTocGrabber();
+    }
+
+    function beginTocDrag(event: PointerEvent) {
+      const drawer = tocDrawer;
+      const grabber = tocGrabber;
+      if (!drawer || !grabber) return;
+      if (tocDrag) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (drawer.classList.contains("dock-drawer-closed")) return;
+      suppressNextTocClick = false;
+      grabber.focus({ preventScroll: true });
+      measureTocHeight();
+      const startHeight = drawer.offsetHeight;
+      tocDrag = { pointerId: event.pointerId, startY: event.clientY, startHeight, moved: false };
+      drawer.setAttribute("data-dragging", "");
+      drawer.style.maxHeight = `${tocMaxHeight}px`;
+      drawer.style.height = `${startHeight}px`;
+      try {
+        grabber.setPointerCapture(event.pointerId);
+      } catch {}
+
+      function move(moveEvent: PointerEvent) {
+        if (!tocDrag || moveEvent.pointerId !== tocDrag.pointerId) return;
+        const delta = tocDrag.startY - moveEvent.clientY;
+        if (!tocDrag.moved && Math.abs(delta) > 3) {
+          tocDrag.moved = true;
+          if (moveEvent.cancelable) moveEvent.preventDefault();
+        }
+        const next = Math.min(Math.max(tocDrag.startHeight + delta, tocPeekHeight), tocMaxHeight);
+        drawer!.style.height = `${next}px`;
+      }
+      function cleanup() {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onCancel);
+        tocDragCleanup = null;
+      }
+      function finish(endEvent: PointerEvent, cancelled = false) {
+        if (!tocDrag || endEvent.pointerId !== tocDrag.pointerId) return;
+        const drag = tocDrag;
+        tocDrag = null;
+        cleanup();
+        drawer!.removeAttribute("data-dragging");
+        try {
+          if (grabber!.hasPointerCapture(endEvent.pointerId)) grabber!.releasePointerCapture(endEvent.pointerId);
+        } catch {}
+        suppressNextTocClick = true;
+        if (cancelled) {
+          updateTocHeight(tocExpanded, true);
+          return;
+        }
+        const heightDelta = Math.abs(drawer!.offsetHeight - drag.startHeight);
+        if (!drag.moved || heightDelta <= 6) {
+          updateTocHeight(!tocExpanded, true);
+          return;
+        }
+        const threshold = tocPeekHeight + (tocMaxHeight - tocPeekHeight) * 0.35;
+        updateTocHeight(drawer!.offsetHeight > threshold, true);
+      }
+      function onUp(upEvent: PointerEvent) { finish(upEvent); }
+      function onCancel(cancelEvent: PointerEvent) { finish(cancelEvent, true); }
+      tocDragCleanup = cleanup;
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onCancel);
+    }
+
+    async function ensureDockToc() {
+      const tocContent = document.getElementById("dock-drawer-toc-content");
+      if (!tocContent) return;
+      window.clearTimeout(tocInitTimer);
+      _udTocManager?.cleanup();
+      _udTocManager = null;
+      try {
+        const { TOCManager } = await import("@/utils/tocUtils");
+        const manager = new TOCManager({
+          contentId: "dock-drawer-toc-content",
+          indicatorId: "dock-drawer-toc-indicator",
+          maxLevel: 3,
+          scrollOffset: 80,
+        });
+        manager.init();
+        _udTocManager = manager;
+      } catch {
+        tocContent.textContent = i18n(I18nKey.tocEmpty);
+      }
+    }
+
     function closeAllDrawers() {
-      document.querySelectorAll(".dock-drawer").forEach((d) => d.classList.add("dock-drawer-closed"));
+      document.querySelectorAll(".dock-drawer").forEach((drawer) => {
+        drawer.classList.add("dock-drawer-closed");
+        if (drawer.id === "dock-drawer-toc") {
+          window.setTimeout(() => {
+            if (drawer.classList.contains("dock-drawer-closed")) resetTocDrawer();
+          }, 340);
+        }
+      });
       document.getElementById("dock-drawer-overlay")?.classList.remove("active");
     }
 
     function openDrawer(drawer: Element) {
       drawer.classList.remove("dock-drawer-closed");
-      document.getElementById("dock-drawer-overlay")?.classList.add("active");
+      if (drawer.id !== "dock-drawer-toc") {
+        document.getElementById("dock-drawer-overlay")?.classList.add("active");
+      }
     }
 
     toggleBtn.addEventListener("click", (e) => {
@@ -289,11 +554,8 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
       const isDark = document.documentElement.classList.contains("dark");
       const next = isDark ? "light" : "dark";
       localStorage.setItem("theme", next);
-      if (next === "dark") {
-        document.documentElement.classList.add("dark");
-      } else {
-        document.documentElement.classList.remove("dark");
-      }
+      if (next === "dark") document.documentElement.classList.add("dark");
+      else document.documentElement.classList.remove("dark");
       updateUnifiedThemeIcons();
       window.dispatchEvent(new CustomEvent("theme-change"));
     }
@@ -308,7 +570,6 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
 
     const drawerMap: Record<string, string> = {
       "ud-music-btn": "dock-drawer-music",
-      "ud-toc-btn": "dock-drawer-toc",
       "ud-posts-btn": "dock-drawer-posts",
     };
     Object.entries(drawerMap).forEach(([btnId, drawerId]) => {
@@ -320,8 +581,46 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
         const isOpen = !drawer.classList.contains("dock-drawer-closed");
         closeAllDrawers();
         if (!isOpen) openDrawer(drawer);
-      });
+      }, { signal });
     });
+
+    document.getElementById("ud-toc-btn")?.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (!tocDrawer) return;
+      const isOpen = !tocDrawer.classList.contains("dock-drawer-closed");
+      closeAllDrawers();
+      if (!isOpen) {
+        await ensureDockToc();
+        resetTocDrawer();
+        measureTocHeight();
+        tocDrawer.classList.remove("dock-drawer-closed");
+      }
+    }, { signal });
+
+    if (tocGrabber && tocDrawer) {
+      tocGrabber.addEventListener("click", (event) => {
+        if (handledTocClicks.has(event)) return;
+        handledTocClicks.add(event);
+        event.stopPropagation();
+        if (suppressNextTocClick) {
+          suppressNextTocClick = false;
+          return;
+        }
+        updateTocHeight(!tocExpanded, true);
+      }, { signal });
+      tocGrabber.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") suppressNextTocClick = false;
+        if (event.key === "ArrowUp" || event.key === "Home") {
+          event.preventDefault();
+          updateTocHeight(true, true);
+        } else if (event.key === "ArrowDown" || event.key === "End") {
+          event.preventDefault();
+          updateTocHeight(false, true);
+        }
+      }, { signal });
+      tocGrabber.addEventListener("pointerdown", beginTocDrag, { signal });
+      updateTocGrabber();
+    }
 
     document.getElementById("dock-drawer-overlay")?.addEventListener("click", () => {
       closeAllDrawers();
@@ -342,45 +641,48 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
     document.getElementById("ud-top-btn")?.addEventListener("click", (e) => {
       e.stopPropagation();
       window.scroll({ top: 0, behavior: "smooth" });
-    });
+    }, { signal });
 
     document.getElementById("ud-friends-plus-btn")?.addEventListener("click", (e) => {
       e.stopPropagation();
-      const target = document.querySelector('.comment-container, #waline, #tcomment, .giscus, #post-comments');
+      const target = document.querySelector(".comment-container, #waline, #tcomment, .giscus, #post-comments");
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    }, { signal });
 
     document.getElementById("ud-comment-btn")?.addEventListener("click", (e) => {
       e.stopPropagation();
       const target = document.getElementById("scissor-divider") || document.getElementById("post-comments");
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    }, { signal });
 
-    document.getElementById("ud-toc-btn")?.addEventListener("click", () => {
-      import("@/utils/tocUtils").then(({ TOCManager }) => {
-        try {
-          new TOCManager({
-            contentId: "dock-toc-content",
-            indicatorId: "dock-toc-indicator",
-            maxLevel: 3,
-            scrollOffset: 80,
-          }).init();
-        } catch (err) {
-          console.error("TOC init failed:", err);
-        }
-      });
-    });
+    const rightTocQuery = window.matchMedia("(min-width: 96rem) and (hover: hover) and (pointer: fine)");
+
+    function setButtonVisible(el: HTMLElement | null, visible: boolean) {
+      if (!el) return;
+      el.classList.toggle("hide", !visible);
+      el.setAttribute("aria-hidden", String(!visible));
+      el.setAttribute("tabindex", visible ? "0" : "-1");
+    }
 
     function updateVisibility() {
       const scrolled = window.scrollY > 200;
-      document.getElementById("ud-top-btn")?.classList.toggle("hide", !scrolled);
+      setButtonVisible(document.getElementById("ud-top-btn"), scrolled);
       const isPost = /\/posts?\//.test(window.location.pathname);
-      const isPostDetail = /\/posts\/.+\//.test(window.location.pathname);
-      document.getElementById("ud-posts-btn")?.classList.toggle("hide", !isPost);
-      document.getElementById("ud-toc-btn")?.classList.toggle("hide", !isPostDetail);
-      document.getElementById("ud-comment-btn")?.classList.toggle("hide", !isPostDetail);
+      const isPostDetail = /^\/(?:posts|books)\/.+\//.test(window.location.pathname);
+      setButtonVisible(document.getElementById("ud-posts-btn"), isPost);
+      setButtonVisible(
+        document.getElementById("ud-toc-btn"),
+        isPostDetail && !rightTocQuery.matches,
+      );
+      const hasComment = !!document.getElementById("post-comments");
       const isFriends = /\/friends\/?$/.test(window.location.pathname);
-      document.getElementById("ud-friends-plus-btn")?.classList.toggle("hide", !isFriends);
+      setButtonVisible(
+        document.getElementById("ud-comment-btn"),
+        hasComment,
+      );
+      setButtonVisible(document.getElementById("ud-friends-plus-btn"), isFriends);
+      const tocOpen = !!tocDrawer && !tocDrawer.classList.contains("dock-drawer-closed");
+      if (tocOpen && !(isPostDetail && !rightTocQuery.matches)) closeAllDrawers();
     }
 
     function syncWithMobileDock() {
@@ -401,9 +703,20 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
     window.addEventListener("scroll", () => { updateVisibility(); syncWithMobileDock(); }, { passive: true, signal });
     const mobileDockEl = document.getElementById("mobile-dock");
     if (mobileDockEl) {
-      new MutationObserver(syncWithMobileDock).observe(mobileDockEl, { attributes: true, attributeFilter: ["class"] });
+      _udMobileObserver = new MutationObserver(() => { syncWithMobileDock(); updateVisibility(); });
+      _udMobileObserver.observe(mobileDockEl, { attributes: true, attributeFilter: ["class"] });
     }
-    window.addEventListener("resize", syncWithMobileDock, { passive: true, signal });
+    window.addEventListener("resize", () => {
+      syncWithMobileDock();
+      updateVisibility();
+      if (!tocDrawer || tocDrawer.classList.contains("dock-drawer-closed") || tocDrag) return;
+      measureTocHeight();
+      if (tocExpanded) {
+        tocDrawer.style.maxHeight = `${tocMaxHeight}px`;
+        tocDrawer.style.height = `${tocMaxHeight}px`;
+      }
+    }, { passive: true, signal });
+    rightTocQuery.addEventListener("change", updateVisibility, { signal });
     document.addEventListener("astro:page-load", () => bindUnifiedDock(), { signal });
     document.addEventListener("swup:content:replaced", () => bindUnifiedDock(), { signal });
   }

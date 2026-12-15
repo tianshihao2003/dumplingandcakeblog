@@ -3,17 +3,13 @@
  * 相关文章卡片组（纯展示）：文字标题 + 独立小卡片。
  * 有封面 → 封面铺满卡片、底部渐变遮罩叠白字（标题 / 分类 · 日期）；
  * 无封面 → 纯色文字卡。被底部 RelatedPosts 与右侧 ArticleTocPanel 复用。
- * 样式见 src/styles/components/related-post-cards.css（仅此一处 import）。
- *
- * 封面不复用 @components/common/CoverImage.astro：那个组件自带加载 spinner 与
- * `min-height: 150px` 容器，会把小卡片撑坏。这里按参考实现直接输出
- * `<picture>/<img>`，尺寸交给 CSS。
+ * 样式在 src/styles/components/related-post-cards.css（仅此一处 import）。
  */
 import Icon from "@components/common/Icon.astro";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import type { RelatedPostCard } from "@/utils/related-posts";
-import "../../styles/components/related-post-cards.css";
+import "@/styles/components/related-post-cards.css";
 
 interface Props {
 	cards: RelatedPostCard[];
@@ -41,7 +37,7 @@ const { cards } = Astro.props;
 						{card.cover && (
 							<span
 								class="related-card__media"
-								style={`aspect-ratio:${card.cover.width && card.cover.height ? `${card.cover.width}/${card.cover.height}` : "16 / 10"};`}
+								style={`aspect-ratio:${card.cover.width && card.cover.height ? `${card.cover.width}/${card.cover.height}` : "16 / 10"};${card.cover.lqipStyle ?? ""}`}
 							>
 								{card.cover.sources.length > 0 ? (
 									<picture>
@@ -80,6 +76,14 @@ const { cards } = Astro.props;
 								{[card.category, card.dateText].filter(Boolean).join(" · ")}
 							</span>
 						</span>
+						{card.cover && (
+							<span class="related-card__read" aria-hidden="true">
+								<Icon
+									name="material-symbols:arrow-outward-rounded"
+									class="h-4 w-4"
+								/>
+							</span>
+						)}
 					</a>
 				</li>
 			))

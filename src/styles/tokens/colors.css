@@ -34,15 +34,19 @@
 
   --inline-code-bg: oklch(0.95 0 0);
   --inline-code-color: oklch(0.20 0 0);
+  --strong-color: oklch(0.10 0 0);
+  --article-surface-bg: #F5F5F5;
   --selection-bg: oklch(0.85 0 0);
   --codeblock-bg: oklch(0.97 0 0);
   --codeblock-topbar-bg: oklch(0.93 0 0);
+  --codeblock-border: oklch(0.85 0 0);
 
   --license-block-bg: oklch(0.97 0 0);
 
   --link-underline: oklch(0.85 0 0);
   --link-hover: oklch(0.50 0 0);
   --link-active: oklch(0.30 0 0);
+  --link-color: #0e7490;
 
   --float-panel-bg: oklch(1 0 0);
 
@@ -100,6 +104,7 @@
   --guestbook-line: var(--line-divider);
   --guestbook-danger: var(--admonitions-color-caution);
   --guestbook-success: var(--admonitions-color-tip);
+  --guestbook-waiting: #E5484D;
   --guestbook-avatar-size: 2.625rem;
   --guestbook-chat-height: min(74vh, 47.5rem);
   --guestbook-chat-min-height: 37.5rem;
@@ -138,15 +143,19 @@
 
   --inline-code-bg: oklch(0.18 0 0);
   --inline-code-color: oklch(0.85 0 0);
+  --strong-color: oklch(0.90 0 0);
+  --article-surface-bg: #161616;
   --selection-bg: oklch(0.30 0 0);
   --codeblock-bg: oklch(0.12 0 0);
   --codeblock-topbar-bg: oklch(0.18 0 0);
+  --codeblock-border: #2e2e2e;
 
   --license-block-bg: oklch(0.12 0 0);
 
   --link-underline: oklch(0.30 0 0);
   --link-hover: oklch(0.65 0 0);
   --link-active: oklch(0.80 0 0);
+  --link-color: #67e8f9;
 
   --float-panel-bg: oklch(0.10 0 0);
 
@@ -195,6 +204,7 @@
   --guestbook-line: var(--line-divider);
   --guestbook-danger: var(--admonitions-color-caution);
   --guestbook-success: var(--admonitions-color-tip);
+  --guestbook-waiting: #E5484D;
 }
 
 /* ===== 文章列表 / 置顶轮播 ===== */
