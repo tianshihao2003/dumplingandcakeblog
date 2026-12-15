@@ -15,17 +15,6 @@ import "@/styles/components/article-toc-panel.css";
 import "@/styles/components/post-accordion.css";
 import "@/styles/components/post-hero.css";
 import "@/styles/components/post-header-nav.css";
-import { getCategoryHue } from "@/utils/category-hue";
-import { getCategoryFromId } from "@/utils/category-tree";
-import { getSortedPosts } from "@/utils/content-utils";
-import {
-	getCategoryArchiveUrl,
-	getFileDirFromPath,
-	getPostUrlBySlug,
-	getTagArchiveUrl,
-	removeFileExtension,
-	url,
-} from "@/utils/url-utils";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import PaperDeckleDefs from "@/components/common/PaperDeckleDefs.astro";
@@ -35,11 +24,25 @@ import RelatedPosts from "@/components/misc/RelatedPosts.astro";
 import { coverImageConfig } from "@/config/coverImageConfig";
 import { profileConfig } from "@/config/profileConfig";
 import { siteConfig } from "@/config/siteConfig";
+import { getCategoryHue } from "@/utils/category-hue";
+import { getCategoryFromId } from "@/utils/category-tree";
+import { getSortedPosts } from "@/utils/content-utils";
 import { buildCoverImage } from "@/utils/cover-image";
 import { formatDateI18n, formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { getApiUrlList, processCoverImageSync } from "@/utils/image-utils";
 import { renderPostCached } from "@/utils/post-render";
-import { getRelatedPostCards, type RelatedPostCard } from "@/utils/related-posts";
+import {
+	getRelatedPostCards,
+	type RelatedPostCard,
+} from "@/utils/related-posts";
+import {
+	getCategoryArchiveUrl,
+	getFileDirFromPath,
+	getPostUrlBySlug,
+	getTagArchiveUrl,
+	removeFileExtension,
+	url,
+} from "@/utils/url-utils";
 
 export async function getStaticPaths() {
 	const blogEntries = await getSortedPosts();
@@ -53,7 +56,8 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content, headings, remarkPluginFrontmatter } = await renderPostCached(entry);
+const { Content, headings, remarkPluginFrontmatter } =
+	await renderPostCached(entry);
 const publishedDateLabel = formatDateI18n(entry.data.published, false, true);
 const categoryName = getCategoryFromId(entry.id) || "";
 

@@ -10,11 +10,11 @@ import {
 } from "@waline/api";
 import { commentConfig } from "@/config/commentConfig";
 import type { CommentAuthor, CommentNode, CommentSort } from "@/types/comment";
-import { renderGuestbookMessage } from "@/utils/guestbook-chat-markup";
 import type {
 	GuestbookAuthUser,
 	GuestbookProfile,
 } from "@/types/guestbook-chat";
+import { renderGuestbookMessage } from "@/utils/guestbook-chat-markup";
 
 /** 每页根评论数，与 Waline 官方客户端默认一致 */
 export const COMMENT_PAGE_SIZE = 10;
@@ -100,22 +100,22 @@ function normalizeLegacyMomentComment(comment: WalineComment): WalineComment {
 }
 
 function toNode(comment: WalineComment, rootId: number): CommentNode {
-	comment = normalizeLegacyMomentComment(comment);
-	const child = comment as WalineChildComment;
+	const normalized = normalizeLegacyMomentComment(comment);
+	const child = normalized as WalineChildComment;
 	return {
-		objectId: comment.objectId,
+		objectId: normalized.objectId,
 		rootId,
 		pid: "pid" in child && child.pid ? child.pid : undefined,
 		replyToNick: "reply_user" in child ? child.reply_user?.nick : undefined,
-		content: comment.comment,
-		raw: comment.orig || "",
-		createdAt: normalizeTimestamp(comment.time),
-		like: Number(comment.like) || 0,
-		status: comment.status,
-		sticky: "sticky" in comment ? Boolean(comment.sticky) : false,
-		author: toAuthor(comment),
+		content: normalized.comment,
+		raw: normalized.orig || "",
+		createdAt: normalizeTimestamp(normalized.time),
+		like: Number(normalized.like) || 0,
+		status: normalized.status,
+		sticky: "sticky" in normalized ? Boolean(normalized.sticky) : false,
+		author: toAuthor(normalized),
 		children: [],
-		userId: comment.user_id,
+		userId: normalized.user_id,
 	};
 }
 

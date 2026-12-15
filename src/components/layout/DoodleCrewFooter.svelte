@@ -1,10 +1,6 @@
 <script lang="ts">
 import { onDestroy } from "svelte";
-import type {
-	DoodleKind,
-	FooterConfig,
-	FooterLink,
-} from "@/types/config";
+import type { DoodleKind, FooterConfig, FooterLink } from "@/types/config";
 import "../../styles/components/doodle-crew-footer.css";
 import DoodleCrewArt from "./doodle-crew-footer/DoodleCrewArt.svelte";
 import DoodleShape from "./doodle-crew-footer/DoodleShape.svelte";

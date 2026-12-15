@@ -20,33 +20,35 @@ export interface MusicTrack {
  */
 export async function getMusicPlaylist(): Promise<MusicTrack[]> {
 	const entries = await getCollection("bangumi");
-	return entries
-		.filter((item) => item.data.category === "music")
-		.map((item) => {
-			const { data } = item;
-			const imageSrc =
-				typeof data.image === "string" ? data.image : data.image.src;
-			return {
-				name: data.title,
-				artist: data.artist || "",
-				url: data.audioUrl || "",
-				pic: imageSrc,
-				lrc: data.lrcUrl || "",
-				metingServer: data.metingServer || "",
-				metingId: data.metingId || "",
-				published: data.published,
-			};
-		})
-		.filter((item) => item.url || item.metingId)
-		// 播放器只放「知我」一首（歌单条目仍保留在 bangumi 里，想恢复删掉这行 filter）
-		.filter((item) => item.name === "知我")
-		.map((item) => ({
-			name: item.name,
-			artist: item.artist,
-			url: item.url,
-			pic: item.pic,
-			lrc: item.lrc,
-			metingServer: item.metingServer,
-			metingId: item.metingId,
-		}));
+	return (
+		entries
+			.filter((item) => item.data.category === "music")
+			.map((item) => {
+				const { data } = item;
+				const imageSrc =
+					typeof data.image === "string" ? data.image : data.image.src;
+				return {
+					name: data.title,
+					artist: data.artist || "",
+					url: data.audioUrl || "",
+					pic: imageSrc,
+					lrc: data.lrcUrl || "",
+					metingServer: data.metingServer || "",
+					metingId: data.metingId || "",
+					published: data.published,
+				};
+			})
+			.filter((item) => item.url || item.metingId)
+			// 播放器只放「知我」一首（歌单条目仍保留在 bangumi 里，想恢复删掉这行 filter）
+			.filter((item) => item.name === "知我")
+			.map((item) => ({
+				name: item.name,
+				artist: item.artist,
+				url: item.url,
+				pic: item.pic,
+				lrc: item.lrc,
+				metingServer: item.metingServer,
+				metingId: item.metingId,
+			}))
+	);
 }

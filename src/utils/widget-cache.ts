@@ -72,12 +72,7 @@ export async function fetchWidgetJson<T>(
 	url: string,
 	options: FetchWidgetJsonOptions = {},
 ): Promise<T> {
-	const {
-		cacheKey,
-		ttlMs = 0,
-		storage = "local",
-		force = false,
-	} = options;
+	const { cacheKey, ttlMs = 0, storage = "local", force = false } = options;
 
 	if (cacheKey && !force && ttlMs > 0) {
 		const cached = readWidgetCache<T>(cacheKey, ttlMs, storage);
