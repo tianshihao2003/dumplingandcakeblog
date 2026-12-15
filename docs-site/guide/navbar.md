@@ -50,7 +50,7 @@ const PERSONAL_SITE_ORDER = [
 ## 个人名片
 
 - 头像：`profileConfig.avatar`
-- 横幅：`homeConfig.avatarBanner`；留空会回退成头像模糊放大
+- 横幅：封面用 `homeConfig.avatarBanner`；若 `homeConfig.hero.photo.main.video` 配了视频，展开个人面板时会播放该视频（收起/切面板/移动端自动暂停且不加载），留空则回退成头像模糊放大
 - 昵称 / 职业：`homeConfig.displayName` / `occupation`
 - 社交：`profileConfig.links`
 - 热力图：构建期读文章 `published`，接口 `/api/allPostMeta.json` 供点格子看当周文章

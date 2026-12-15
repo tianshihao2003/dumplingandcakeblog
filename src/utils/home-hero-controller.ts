@@ -234,6 +234,9 @@ export function mountHomeHero(): () => void {
 	);
 	const mosaicGrid = hero.querySelector<HTMLElement>("[data-hero-mosaic-grid]");
 	const mosaicImage = mosaicComplete?.querySelector("img");
+	const mosaicVideo = mosaicComplete?.querySelector<HTMLVideoElement>(
+		"[data-hero-mosaic-video]",
+	);
 	const backdrop = hero.querySelector<HTMLElement>(".home-hero__backdrop");
 	const guideRows = hero.querySelector<SVGSVGElement>(".home-guide__guide--h");
 	const guideColumns = hero.querySelector<SVGSVGElement>(
@@ -247,6 +250,9 @@ export function mountHomeHero(): () => void {
 	);
 	const photoOverlay = hero.querySelector<HTMLElement>(
 		"[data-hero-photo-overlay]",
+	);
+	const overlayVideo = photoOverlay?.querySelector<HTMLVideoElement>(
+		"[data-hero-photo-overlay-video]",
 	);
 	const photoAuthor = hero.querySelector<HTMLElement>(
 		"[data-hero-photo-author]",
@@ -292,13 +298,27 @@ export function mountHomeHero(): () => void {
 	 */
 	let heroInView = true;
 	let rainWanted = false;
+	let videoWanted = false;
+	let overlayVideoWanted = false;
 	const syncRain = () => {
 		rain.setActive(rainWanted && heroInView && !reducedMotionQuery.matches);
+	};
+	const syncVideo = () => {
+		const shouldPlay = heroInView && !reducedMotionQuery.matches;
+		for (const [video, wanted] of [
+			[mosaicVideo, videoWanted],
+			[overlayVideo, overlayVideoWanted],
+		] as const) {
+			if (!video) continue;
+			if (wanted && shouldPlay) video.play().catch(() => undefined);
+			else video.pause();
+		}
 	};
 	const heroVisibility = new IntersectionObserver(
 		(entries) => {
 			for (const entry of entries) heroInView = entry.isIntersecting;
 			syncRain();
+			syncVideo();
 		},
 		// 留一点提前量，滚回首屏时雨已经在跑，不会看到空档
 		{ rootMargin: "15% 0px" },
@@ -318,6 +338,9 @@ export function mountHomeHero(): () => void {
 		if (greetingWanted) dialogue.setGreetingVisible(true);
 		rainWanted = rainActive;
 		syncRain();
+		videoWanted = timelineTime >= 0.72;
+		overlayVideoWanted = timelineTime >= INTRO_REVEAL_TIME;
+		syncVideo();
 	};
 
 	// computed width / height 不受 transform 影响且保留小数；只在挂载和 refresh 时读布局。
@@ -1096,6 +1119,8 @@ export function mountHomeHero(): () => void {
 		disposed = true;
 		if (reloadResetFrame) cancelAnimationFrame(reloadResetFrame);
 		heroVisibility.disconnect();
+		mosaicVideo?.pause();
+		overlayVideo?.pause();
 		rain.destroy();
 		dialogue.destroy();
 		coverCleanup?.();

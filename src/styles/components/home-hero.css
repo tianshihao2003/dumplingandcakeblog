@@ -206,9 +206,14 @@ html:has(.home-hero) #top-row {
 .home-hero__photo-overlay-image {
 	display: block;
 	width: 100%;
+	height: auto;
 	border: 0.4rem solid var(--home-hero-photo-edge);
 	border-radius: 0.9rem;
 	box-shadow: 0 1.8rem 3.6rem -1.4rem var(--home-hero-photo-shadow);
+}
+
+.home-hero__photo-overlay-video {
+	object-fit: cover;
 }
 
 /* 图片右上角作者标牌：深色磨砂小片，压在图片内容上所以不随主题反色 */
@@ -245,6 +250,16 @@ html:has(.home-hero) #top-row {
 	display: block;
 	width: 100%;
 	height: auto;
+}
+
+/* 拼合完成后的循环视频：覆盖在封面图上，由控制器在露出且入视口时播放 */
+.home-hero__mosaic-video {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
 }
 
 .home-hero__rain {

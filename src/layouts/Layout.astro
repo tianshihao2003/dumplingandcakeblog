@@ -152,7 +152,7 @@ const siteLang = lang.replace("_", "-");
       name="description"
       content={description || siteConfig.description || pageTitle}
     />
-    {/* 首屏关键样式：≥769px 旧顶栏直接让位给灵动岛，
+    {/* 首屏关键样式：≥769px 旧顶栏让位给灵动岛（与控制器 desktopQuery 一致），
         不能等组件样式表加载完再隐藏，否则会先闪一下旧胶囊 */}
     <style is:inline>
       @media (min-width: 769px) {
@@ -469,7 +469,7 @@ const siteLang = lang.replace("_", "-");
     <!-- Fancybox Manager -->
     <FancyboxManager />
 
-    <!-- 桌面端顶部灵动岛（≥1024px 取代旧导航栏） -->
+    <!-- 桌面端顶部灵动岛（≥769px 取代旧导航栏） -->
     <DynamicIsland />
 
     <!-- 桌面端右下角悬浮音乐播放器 -->

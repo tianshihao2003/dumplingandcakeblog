@@ -4,14 +4,16 @@ import { createHeroTileLayout } from "@/utils/home-hero-motion";
 
 interface Props {
 	image: string;
+	/** 拼合后叠在主图上的循环视频（静音、无控件），image 作为封面与回退 */
+	video?: string;
 	config: Pick<HeroMosaicConfig, "rows" | "columns" | "seed">;
 	/** 主图右上角作者标牌，空串不渲染 */
 	mainAuthor?: string;
-	/** 落位后从下方滑入、叠在照片下缘的第二张图 */
-	overlay?: { image: string; author?: string };
+	/** 落位后从下方滑入、叠在照片下缘的第二张图（可选循环视频，image 作封面） */
+	overlay?: { image: string; video?: string; author?: string };
 }
 
-const { image, config, mainAuthor, overlay } = Astro.props;
+const { image, video, config, mainAuthor, overlay } = Astro.props;
 const tiles = createHeroTileLayout(config);
 const mosaicStyle = [
 	`--home-hero-mosaic-image: url("${image}")`,
@@ -52,6 +54,22 @@ const mosaicStyle = [
 				fetchpriority="high"
 				decoding="async"
 			/>
+			{
+				video && (
+					<video
+						class="home-hero__mosaic-video"
+						data-hero-mosaic-video
+						src={video}
+						poster={image}
+						muted
+						loop
+						playsinline
+						preload="none"
+						aria-hidden="true"
+						tabindex="-1"
+					/>
+				)
+			}
 		</div>
 		<!-- 照片描边：8 条从四角出发到边中点的笔画，d 由控制器按实测尺寸写入，
 		     减弱动效下没有 d、不渲染，边框回退为整图 box-shadow。
@@ -70,17 +88,32 @@ const mosaicStyle = [
 		{
 			overlay?.image && (
 				<div class="home-hero__photo-overlay" data-hero-photo-overlay>
-					{/* 尺寸对应 home2-source.avif 的当前像素尺寸，换图时同步 */}
-					<img
-						class="home-hero__photo-overlay-image"
-						src={overlay.image}
-						alt=""
-						aria-hidden="true"
-						width="3200"
-						height="1796"
-						loading="lazy"
-						decoding="async"
-					/>
+					{overlay.video ? (
+						<video
+							class="home-hero__photo-overlay-image home-hero__photo-overlay-video"
+							data-hero-photo-overlay-video
+							src={overlay.video}
+							poster={overlay.image}
+							muted
+							loop
+							playsinline
+							preload="none"
+							aria-hidden="true"
+							width="3840"
+							height="2160"
+						/>
+					) : (
+						<img
+							class="home-hero__photo-overlay-image"
+							src={overlay.image}
+							alt=""
+							aria-hidden="true"
+							width="3200"
+							height="1796"
+							loading="lazy"
+							decoding="async"
+						/>
+					)}
 					{overlay.author && (
 						<span class="home-hero__photo-author">{overlay.author}</span>
 					)}

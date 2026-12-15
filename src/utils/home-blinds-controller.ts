@@ -49,7 +49,8 @@ const ENTRY_END = 0.08;
 /** 站点数据交接后的磨砂百叶揭示：横条从下往上错峰打开 */
 const GLASS_OPEN_START = 0.08;
 const GLASS_OPEN_END = 0.2;
-const INTRO_START = 0.26;
+// 粘滞起点在 0.25：先留一小段让整段文案完整露出（读完开头），再开始逐词淡化
+const INTRO_START = 0.32;
 const INTRO_END = 0.54;
 const LINE_START = 0.56;
 const LINE_END = 0.62;

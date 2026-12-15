@@ -43,8 +43,8 @@ const displayName = profileConfig.displayName || profileConfig.name;
 
 // ===== 图片 =====
 const heroMain = `${homeImage}/main/home.webp`;
-const heroOverlay = `${homeImage}/main/home2-source.avif`;
-const sticker = `${homeImage}/main/doll.avif`;
+const heroOverlay = `${homeImage}/main/home2-poster.webp`;
+const sticker = `${homeImage}/main/doll.webp`;
 const blindImages = {
 	act1: "/assets/images/home-blinds/act1/1.webp",
 	act2: [
@@ -113,10 +113,12 @@ export const homeConfig: HomeConfig = {
 		photo: {
 			main: {
 				image: heroMain,
+				video: `${homeImage}/main/home.mp4`,
 				author: "",
 			},
 			overlay: {
 				image: heroOverlay,
+				video: `${homeImage}/main/home2.mp4`,
 				author: "",
 			},
 			intro: {
@@ -148,13 +150,17 @@ export const homeConfig: HomeConfig = {
 		reveal: {
 			backgroundImage: blindImages.act1,
 			intro: {
-				text: "最早折腾的是 {JAVA}，后来为了把站点做起来又摸了 {TYPESCRIPT}，顺手还写点 {PYTHON}。平时用得最多的是 {MYSQL} 和 {DOCKER}，维护起来像考古，改一行都怕把线上送走。今年 {AI AGENT} 跑得太快，只能一边学一边记，技术栈越学越杂，头发越来越少。",
+				text: "最早折腾的是 {JAVA}，2024 年为了把站点做起来，又摸起了 {ASTRO} 和 {TYPESCRIPT}，前端也算正式入了门。2025 年开始写 {PYTHON}，平时还顺手折腾 {SQL}、{DOCKER}、{LINUX}、{GIT} 和 {GITHUB}。今年 {AI AGENT} 跑得太快，只能一边学一边记。技术栈越学越杂，头发越来越少。",
 				skills: {
 					JAVA: { icon: "mdi:language-java", color: "#e76f51" },
+					ASTRO: { icon: "simple-icons:astro", color: "#ff5d01" },
 					TYPESCRIPT: { icon: "simple-icons:typescript", color: "#3178c6" },
 					PYTHON: { icon: "simple-icons:python", color: "#3776ab" },
-					MYSQL: { icon: "simple-icons:mysql", color: "#00758f" },
+					SQL: { icon: "mdi:database", color: "#00758f" },
 					DOCKER: { icon: "simple-icons:docker", color: "#2496ed" },
+					LINUX: { icon: "simple-icons:linux", color: "#fcc624" },
+					GIT: { icon: "simple-icons:git", color: "#f05032" },
+					GITHUB: { icon: "simple-icons:github", color: "#6e5494" },
 					"AI AGENT": { icon: "simple-icons:openai", color: "#14b8a6" },
 				},
 				also: { left: "以", right: "及" },
@@ -165,9 +171,11 @@ export const homeConfig: HomeConfig = {
 				],
 			},
 			timeline: [
-				{ label: "JAVA 入门", year: "2024 · Java / Spring / MySQL" },
-				{ label: "前端折腾", year: "2025 · TypeScript / Astro / Vue" },
-				{ label: "AI 工程", year: "2026 · Python / AI Agent" },
+				{ label: "JAVA 入门", year: "2023 · Java / Spring / MySQL" },
+				{ label: "站点 Astro", year: "2024 · Astro / TypeScript" },
+				{ label: "前端折腾", year: "2024 · Vue / CSS / 工程化" },
+				{ label: "Python 入门", year: "2025 · Python / 脚本 / 数据处理" },
+				{ label: "AI Agent", year: "2026 · 大模型 / Agent / 工具链" },
 			],
 		},
 		scenes: {

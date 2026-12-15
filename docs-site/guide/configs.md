@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | `siteConfig.ts` | 站点标题、语言、分页、导航宽度、分析、字体、页面开关 | `title`、`lang`、`pages`、`analytics` |
 | `profileConfig.ts` | 头像、名字、职业、签名、社交链接 | `avatar`、`name`、`bio`、`links` |
-| `homeConfig.ts` | **桌面首页**：拼图、照片、票签、台词、影像层、图片 | `hero`、`homeBlinds` |
+| `homeConfig.ts` | **桌面首页**：拼图、照片/视频、票签、台词、影像层、图片 | `hero.photo.main.video`、`hero.photo.overlay.video`、`hero`、`homeBlinds` |
 | `mobileHomeConfig.ts` | **移动首页**：相机首屏、跑马灯、地图数据层 | `hero.backgroundImage`、`hero.dialogue` |
 | `navBarConfig.ts` | 导航项、分类动态子项规则 | `links`、`navCategoryConfig` |
 | `sidebarConfig.ts` | 左右侧栏、组件顺序、显示页面 | `position`、`leftComponents`、`rightComponents` |

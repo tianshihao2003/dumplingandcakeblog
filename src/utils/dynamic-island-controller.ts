@@ -393,6 +393,7 @@ export class DynamicIsland {
 	/** 当前页面对应的导航链接（目录菜单选中项的判定依据） */
 	private currentMatchHref: string | null = null;
 	/** 目录菜单选中项（当前页面所在的一级项）下标；-1 = 未匹配 */
+	private bannerVideo: HTMLVideoElement | null;
 	private menuSelectedIndex = -1;
 	/** 选中项图标的滑动切换动画（WAAPI）与代数守卫 */
 	private menuIconAnimations: Animation[] = [];
@@ -410,7 +411,7 @@ export class DynamicIsland {
 		this.reduceMotion = window.matchMedia(
 			"(prefers-reduced-motion: reduce)",
 		).matches;
-		this.desktopQuery = window.matchMedia("(min-width: 1024px)");
+		this.desktopQuery = window.matchMedia("(min-width: 769px)");
 
 		this.glass = must(root, "[data-di-glass]");
 		this.vector = must(root, "[data-di-vector]") as unknown as SVGSVGElement;
@@ -452,6 +453,9 @@ export class DynamicIsland {
 		this.menuPanel = root.querySelector<HTMLElement>("[data-di-menu-panel]");
 		this.compact = must(root, "[data-di-compact]");
 		this.expanded = must(root, "[data-di-expanded]");
+		this.bannerVideo = root.querySelector<HTMLVideoElement>(
+			"[data-di-banner-video]",
+		);
 		this.musicFace = root.querySelector<HTMLElement>(
 			".di-compact__face--music",
 		);
@@ -908,9 +912,21 @@ export class DynamicIsland {
 		this.root.dataset.diTheme = getStoredTheme();
 	}
 
+	private syncBannerVideo(): void {
+		if (!this.bannerVideo) return;
+		const shouldPlay =
+			this.desktopQuery.matches &&
+			this.expandedState &&
+			this.currentTab === "home" &&
+			!this.reduceMotion;
+		if (shouldPlay) this.bannerVideo.play().catch(() => undefined);
+		else this.bannerVideo.pause();
+	}
+
 	private onDesktopChange = (): void => {
 		// 窄屏时岛是 display:none，量到的宽度是 0；切回桌面后再量一次
 		this.measureFeet();
+		this.syncBannerVideo();
 		this.kick();
 	};
 
@@ -2151,6 +2167,7 @@ export class DynamicIsland {
 			this.syncSitesHeight();
 			// 面板要占掉岛下方那块：小层先收回去
 			this.updateFoot();
+			this.syncBannerVideo();
 			this.kick();
 			// 热力图入场扫描改到 tick 的内容显现帧同步触发：格子钉在起始帧时整层
 			// 还不可见，无论弹簧多快到位都不会出现「先看见格子、再消失重扫」的闪烁
@@ -2177,6 +2194,7 @@ export class DynamicIsland {
 		this.syncFace();
 		// 收起后仍然停在正文中段的话，小层要重新伸出来
 		this.updateFoot();
+		this.syncBannerVideo();
 		this.kick();
 	}
 
@@ -2187,6 +2205,7 @@ export class DynamicIsland {
 		// 但目录分组开着时仍要收掉分组，回到功能面板
 		if (sameTab && this.menuGroupIndex < 0) return;
 		this.currentTab = key;
+		this.syncBannerVideo();
 		// 注意：不要把 data-di-tab 写到根元素上——onNavClick 用 closest("[data-di-tab]")
 		// 命中目标，根节点带上它后岛屿内所有链接（站点行、周文章等）都会被 preventDefault 吞掉
 		// 顺序要紧：先把面板切到位、作废旧测量，再收目录分组。
@@ -2414,7 +2433,7 @@ export class DynamicIsland {
 
 	// ---------------------------------------------------------------- 帧循环
 	private kick(): void {
-		// 岛在 <1024px 是 display:none：连单帧也不跑，滚动/指针事件不再触发渲染。
+		// 岛在 ≤768px 是 display:none：连单帧也不跑，滚动/指针事件不再触发渲染。
 		// 跨到桌面断点时 onDesktopChange 会重新 kick。
 		if (!this.desktopQuery.matches) return;
 		if (!this.raf) {
@@ -2444,7 +2463,7 @@ export class DynamicIsland {
 	}
 
 	private needsFrames(): boolean {
-		// 岛在 <1024px 被 CSS 隐藏（display:none），没必要继续空转 rAF；
+		// 岛在 ≤768px 被 CSS 隐藏（display:none），没必要继续空转 rAF；
 		// 跨过断点时 onDesktopChange 会重新 kick。
 		if (!this.desktopQuery.matches) return false;
 		if (this.mode !== "anchored" || this.drips.length > 0) return true;

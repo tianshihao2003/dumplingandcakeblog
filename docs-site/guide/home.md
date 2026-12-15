@@ -27,8 +27,10 @@
 | 想改什么 | 字段 |
 | --- | --- |
 | 首屏主图 | `hero.photo.main.image` |
+| 首屏主图循环视频（可选） | `hero.photo.main.video` |
 | 滑进来的第二张图 | `hero.photo.overlay.image` |
-| 左下角贴纸 | `hero.sticker.image` |
+| 第二张图的循环视频（可选） | `hero.photo.overlay.video` |
+| 左下角贴纸（支持动态 WebP） | `hero.sticker.image` |
 | 照片右侧三张票签 | `hero.photo.intro` |
 | 角色台词 | `hero.dialogue.lines` |
 | 影像层第一幕背景 | `homeBlinds.reveal.backgroundImage` |
@@ -40,6 +42,8 @@
 | 影像层长度 | `homeBlinds.scenes.scrollDistance` |
 
 图片路径以 `/` 开头表示 `public/` 下的文件；也可以填 `https://` 远程图。
+
+主图 / 叠图配了 `video` 时，`image` 仍作拼图封面和播放前的海报图。视频放在桌面首页对应阶段，`preload="none"`，只在拼合/滑入后且首屏在视口内时加载播放；滚走、开启减少动态效果或手机端（≤768px）都不会加载动画视频。
 
 ## 三个容易踩的坑
 

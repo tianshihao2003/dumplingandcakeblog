@@ -119,6 +119,12 @@ const banner = bannerRaw.startsWith("http")
 	: bannerRaw
 		? url(bannerRaw)
 		: "";
+const bannerVideoRaw = homeConfig.hero.photo.main.video || "";
+const bannerVideo = bannerVideoRaw.startsWith("http")
+	? bannerVideoRaw
+	: bannerVideoRaw
+		? url(bannerVideoRaw)
+		: "";
 const aboutUrl = url("/about/");
 const socials = profileConfig.links.map((link) => ({
 	label: link.name,
@@ -444,7 +450,24 @@ const initialPageKind =
 							<!-- 左侧：个人名片（照片墙 banner + 居中头像 + 名字职业 + 社交） -->
 							<div class="di-profile-card">
 								<div class="di-profile-card__banner" aria-hidden="true">
-									{banner ? <img src={banner} alt="" /> : <img src={avatar} alt="" class="di-profile-card__banner-fallback" />}
+									{bannerVideo ? (
+										<video
+											class="di-profile-card__banner-video"
+											data-di-banner-video
+											src={bannerVideo}
+											poster={banner}
+											muted
+											loop
+											playsinline
+											preload="none"
+											aria-hidden="true"
+											tabindex="-1"
+										/>
+									) : banner ? (
+										<img src={banner} alt="" />
+									) : (
+										<img src={avatar} alt="" class="di-profile-card__banner-fallback" />
+									)}
 								</div>
 								<a class="di-profile__avatar" href={aboutUrl} aria-label={i18n(I18nKey.about)}>
 									{avatar ? <img src={avatar} alt="" /> : <span>{displayName.slice(0, 1)}</span>}

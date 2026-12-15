@@ -83,8 +83,8 @@
 	--di-shadow-y: 1.5px;
 }
 
-/* 桌面端启用；≤768px 保留既有 MobileDock 导航。
-   桌面端旧顶栏整体由灵动岛取代（含左段 logo 胶囊），功能全部保留在面板内。 */
+/* 桌面端启用（断点与控制器 desktopQuery 一致）；≤768px 保留既有 MobileDock 导航。
+   ≥769px 旧顶栏整体由灵动岛取代（含左段 logo 胶囊），功能全部保留在面板内。 */
 @media (min-width: 769px) {
 	.dynamic-island { display: block; }
 	/* 桌面端旧顶栏由灵动岛取代：整层禁用鼠标，避免隐藏区域拦截岛内点击。
@@ -799,7 +799,8 @@
 	overflow: hidden;
 	flex: 0 1 auto;
 }
-.di-profile-card__banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.di-profile-card__banner img,
+.di-profile-card__banner video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .di-profile-card__banner-fallback { filter: blur(8px) brightness(0.7); transform: scale(1.2); }
 .di-profile__avatar {
 	position: relative;

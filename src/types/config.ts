@@ -409,8 +409,8 @@ export type HomeConfig = {
 			lines: string[];
 		};
 		photo: {
-			main: { image: string; author?: string };
-			overlay?: { image: string; author?: string };
+			main: { image: string; video?: string; author?: string };
+			overlay?: { image: string; video?: string; author?: string };
 			intro?: {
 				direction: string;
 				hobby: string;

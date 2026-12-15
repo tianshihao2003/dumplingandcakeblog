@@ -645,7 +645,7 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 | `musicConfig.ts` | `musicPlayerConfig` | 音乐播放器：Meting API 或本地播放列表 |
 | `backgroundWallpaper.ts` | `backgroundWallpaper` | 背景图配置（当前 mode: "none"，不渲染 banner） |
 | `homePortfolioShutterConfig.ts` | `homePortfolioShutterConfig` | 首页作品集百叶窗配置 |
-| `homeConfig.ts` | `homeConfig` | 首页配置（2026 新增，文档曾遗漏） |
+| `homeConfig.ts` | `homeConfig` | 桌面首页配置：`hero.photo.main/overlay` 可选 `video`（image 作封面/海报），灵动岛名片横幅复用主图视频；贴纸 `hero.sticker.image` 支持动态 WebP |
 
 ### 其他配置
 

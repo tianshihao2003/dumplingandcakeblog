@@ -56,7 +56,7 @@ export const footerConfig: FooterConfig = {
 		},
 	],
 
-	copyright: "Copyright © 2025-2026 DangoCake's Blog 保留版权所有.",
+	copyright: "Copyright © 2023-2026 DangoCake's Blog 保留版权所有.",
 
 	legal: [
 		{

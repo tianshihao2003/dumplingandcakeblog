@@ -145,8 +145,9 @@
 .home-hero__sticker-image {
 	display: block;
 	width: 100%;
-	height: auto;
+	height: 100%;
 	object-fit: contain;
+	object-position: bottom center;
 }
 
 /* 移动端首页由 HomeMobile 承担，桌面 hero 不挂载，角色一并隐藏 */
