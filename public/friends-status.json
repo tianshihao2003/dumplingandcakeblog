@@ -1,113 +1,113 @@
 {
-  "timestamp": "2026-12-16T16:00:04.346Z",
+  "timestamp": "2026-12-17T11:43:00.010Z",
   "sites": {
     "https://blog.tsh520.cn": {
       "status": "ok",
-      "ms": 1353
+      "ms": 1166
     },
     "https://blog.ayeez.cn": {
       "status": "ok",
-      "ms": 1835
+      "ms": 1223
     },
     "https://090909.top/": {
       "status": "fast",
-      "ms": 216
+      "ms": 201
     },
     "https://blog.minecraftglz.top/": {
-      "status": "ok",
-      "ms": 893
+      "status": "fast",
+      "ms": 751
     },
     "https://blog.ztyukino.com/": {
       "status": "fast",
-      "ms": 603
+      "ms": 486
     },
     "https://tblog.mmzhiku.xyz/": {
       "status": "fast",
-      "ms": 647
+      "ms": 209
     },
     "https://qwq.sigrika.cc/": {
       "status": "fast",
-      "ms": 198
+      "ms": 204
     },
     "https://wcowin.work/": {
       "status": "fast",
-      "ms": 570
+      "ms": 312
     },
     "https://seasir.top/": {
-      "status": "ok",
-      "ms": 876
+      "status": "fast",
+      "ms": 683
     },
     "https://yfblog.asia/": {
       "status": "fast",
-      "ms": 568
+      "ms": 649
     },
     "https://ysdyblog.ccwu.cc": {
       "status": "ok",
-      "ms": 1652
+      "ms": 1073
     },
     "https://blog.seln.cn": {
       "status": "ok",
-      "ms": 1417
+      "ms": 2690
     },
     "https://upxuu.com": {
       "status": "fast",
-      "ms": 578
+      "ms": 603
     },
     "https://fqzlr.com/": {
       "status": "fast",
-      "ms": 355
+      "ms": 321
     },
     "https://www.nannax.top": {
-      "status": "slow",
-      "ms": 4747
+      "status": "ok",
+      "ms": 2420
     },
     "https://xfcnl.github.io": {
       "status": "fast",
-      "ms": 312
+      "ms": 362
     },
     "https://blog.520781.xyz/": {
       "status": "ok",
-      "ms": 1159
+      "ms": 986
     },
     "https://blog.lqay.cn": {
-      "status": "fast",
-      "ms": 686
+      "status": "ok",
+      "ms": 934
     },
     "https://blog.liushen.fun/": {
       "status": "fast",
-      "ms": 429
+      "ms": 407
     },
     "https://blog.june-pj.cn/": {
       "status": "fast",
-      "ms": 281
+      "ms": 446
     },
     "https://blog.anheyu.com/": {
       "status": "ok",
-      "ms": 1987
+      "ms": 2637
     },
     "https://fuqikilroy.github.io/HEXO/": {
       "status": "fast",
-      "ms": 256
+      "ms": 149
     },
     "https://www.huiui.net/": {
       "status": "ok",
-      "ms": 2125
+      "ms": 1798
     },
     "https://wiki.xxdevops.cn/": {
-      "status": "slow",
-      "ms": 3811
+      "status": "ok",
+      "ms": 1919
     },
     "https://shijiucode.cn": {
       "status": "ok",
-      "ms": 838
+      "ms": 2021
     },
     "https://mingcy.cn": {
       "status": "ok",
-      "ms": 1134
+      "ms": 884
     },
     "https://jerry-nis.top": {
       "status": "ok",
-      "ms": 884
+      "ms": 892
     },
     "https://blog.xuioo.com/": {
       "status": "down",
@@ -115,11 +115,11 @@
     },
     "https://blog.tianhw.top": {
       "status": "ok",
-      "ms": 1007
+      "ms": 1027
     },
     "https://sakura-hu.top/": {
       "status": "fast",
-      "ms": 117
+      "ms": 107
     },
     "https://ragnote.top/": {
       "status": "down",
@@ -127,7 +127,7 @@
     },
     "https://x1anyu.cn/": {
       "status": "ok",
-      "ms": 1292
+      "ms": 1081
     },
     "https://blog.rainyunrgs.cn/": {
       "status": "down",
@@ -135,87 +135,87 @@
     },
     "https://secretblog.my.id": {
       "status": "fast",
-      "ms": 455
+      "ms": 454
     },
     "https://博客.何意味.ink": {
       "status": "fast",
-      "ms": 427
+      "ms": 544
     },
     "https://xixmu.top": {
       "status": "ok",
-      "ms": 971
+      "ms": 1915
     },
     "https://blog.huchao.vip/": {
       "status": "fast",
-      "ms": 504
+      "ms": 523
     },
     "https://linlog.top": {
       "status": "fast",
-      "ms": 328
+      "ms": 183
     },
     "https://qiguai.net": {
       "status": "fast",
-      "ms": 613
+      "ms": 630
     },
     "https://bk.zhaozhiqiang.pw": {
       "status": "ok",
-      "ms": 1550
+      "ms": 1298
     },
     "https://azuma.mstzuomu.space": {
       "status": "fast",
-      "ms": 664
+      "ms": 640
     },
     "https://blog.nw177.cn": {
       "status": "ok",
-      "ms": 918
+      "ms": 1093
     },
     "https://xane.eu.cc": {
       "status": "fast",
-      "ms": 421
+      "ms": 384
     },
     "https://clannad.top": {
       "status": "fast",
-      "ms": 138
+      "ms": 119
     },
     "https://liuyuyang.net": {
-      "status": "fast",
-      "ms": 756
+      "status": "ok",
+      "ms": 1366
     },
     "https://lty04.dpdns.org/": {
       "status": "fast",
-      "ms": 219
+      "ms": 185
     },
     "https://lanerc.me": {
-      "status": "fast",
-      "ms": 670
+      "status": "ok",
+      "ms": 919
     },
     "https://lengxiqwq.com": {
       "status": "ok",
-      "ms": 1002
+      "ms": 1020
     },
     "https://luvgaze.com": {
       "status": "ok",
-      "ms": 1469
+      "ms": 882
     },
     "https://os55.cc/": {
-      "status": "ok",
-      "ms": 826
+      "status": "fast",
+      "ms": 495
     },
     "https://blog.averybleu.top": {
       "status": "fast",
-      "ms": 216
+      "ms": 215
     },
     "https://jimmyji.org": {
       "status": "fast",
-      "ms": 654
+      "ms": 359
     },
     "https://www.vemiy.com": {
       "status": "fast",
-      "ms": 447
+      "ms": 288
     },
     "https://www.yujingblog.top/": {
       "status": "fast",
-      "ms": 329
+      "ms": 307
     },
     "https://yorutubasa.top/": {
       "status": "down",
@@ -223,15 +223,15 @@
     },
     "https://blog.z2m.store/": {
       "status": "fast",
-      "ms": 189
+      "ms": 99
     },
     "https://devcoding.me/": {
-      "status": "ok",
-      "ms": 869
+      "status": "fast",
+      "ms": 783
     },
     "https://blog.astrvow.com/": {
       "status": "fast",
-      "ms": 592
+      "ms": 598
     }
   }
 }
