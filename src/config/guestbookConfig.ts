@@ -1,9 +1,6 @@
 import type { GuestbookConfig } from "../types/config";
 
 export const guestbookConfig: GuestbookConfig = {
-	// 站长昵称列表：匹配的消息自动显示为站长（右侧），不需要登录
-	// 请填入你在 Waline 中使用的昵称，区分大小写
-	adminNicknames: ["团子和蛋糕"],
 	announcements: [
 		{
 			id: "comment-and-message-rules",
@@ -19,6 +16,13 @@ export const guestbookConfig: GuestbookConfig = {
 				"绕越或试图绕越本站的审核、限流、封禁等管理措施。",
 				"冒充他人、伪造身份，或收集、公开他人的个人信息。",
 			],
+		},
+		{
+			id: "comment-and-message-rules-2",
+			title: "管理员已开启评论及留言审核",
+			summary: "您发表的言论将会经过管理员审核后才会显示在页面上，请耐心等待。",
+			lead: "",
+			rules: [],
 		},
 	],
 };

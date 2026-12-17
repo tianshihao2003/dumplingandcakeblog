@@ -1,43 +1,108 @@
-/* ===== 分页控件 ===== */
-@reference "tailwindcss";
-
-/* 响应式分页样式 */
-.device-mobile .pagination-info {
-  @apply text-xs;
-}
-.device-tablet .pagination-info {
-  @apply text-sm;
-}
-.device-desktop .pagination-info {
-  @apply text-base;
+/* ===== 全站通用分页（文章列表 / 书影音游共用） ===== */
+/* 其它特殊组件（评论、动态、朋友圈等）自己的「加载更多」不在此列 */
+.site-pagination {
+	display: flex;
+	justify-content: center;
+	margin-top: 1.5rem;
 }
 
-/* 分页信息 */
-.pagination-info {
-  @apply text-sm text-(--text-secondary) text-center mb-2;
+.site-pagination__inner {
+	display: inline-flex;
+	align-items: center;
+	gap: 1rem;
 }
 
-/* 分页控件 - 粗边框 */
-.pagination-btn,
-.pagination-page {
-  border: 2px solid var(--primary) !important;
-  font-weight: 700 !important;
-  background: var(--page-bg) !important;
-  color: var(--primary) !important;
+.site-pagination__btn {
+	display: flex;
+	width: 2.75rem;
+	height: 2.75rem;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--line-divider);
+	border-radius: 0.5rem;
+	background: var(--card-bg);
+	color: var(--deep-text);
+	cursor: pointer;
+	transition:
+		background-color 0.2s ease,
+		color 0.2s ease,
+		opacity 0.2s ease;
 }
-.pagination-btn:hover,
-.pagination-page:hover {
-  background: var(--primary) !important;
-  color: var(--page-bg) !important;
+
+.site-pagination__btn:hover:not(:disabled) {
+	background: var(--deep-text);
+	color: var(--page-bg);
 }
-.pagination-current {
-  border: 2px solid var(--primary) !important;
-  font-weight: 700 !important;
-  background: var(--primary) !important;
-  color: var(--page-bg) !important;
+
+.site-pagination__btn:disabled {
+	opacity: 0.3;
+	cursor: not-allowed;
 }
-.pagination-btn.disabled,
-.pagination-btn[disabled] {
-  opacity: 0.3 !important;
-  pointer-events: none !important;
+
+.site-pagination__field {
+	display: flex;
+	height: 2.75rem;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0 0.875rem;
+	border: 1px dashed var(--line-divider);
+	border-radius: 0.5rem;
+	background: var(--card-bg);
+	transition: border-color 0.2s ease;
+}
+
+.site-pagination__field:focus-within {
+	border-color: var(--primary);
+}
+
+/* 页码输入框：点击中间页码可直接输入跳转（留空回车跳最后一页）
+   刻意做成「可编辑」的样子——带底色和边框，避免看起来跟纯文字一样 */
+.site-pagination__input {
+	width: 2.4ch;
+	min-width: 2.4ch;
+	padding: 0.15rem 0.3rem;
+	border: 1px solid color-mix(in oklab, var(--primary) 45%, transparent);
+	border-radius: 0.3rem;
+	outline: none;
+	background: color-mix(in oklab, var(--primary) 12%, transparent);
+	color: var(--primary);
+	font-size: 0.875rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.5;
+	text-align: center;
+	cursor: text;
+	transition:
+		background-color 0.2s ease,
+		border-color 0.2s ease;
+}
+
+.site-pagination__input:hover {
+	background: color-mix(in oklab, var(--primary) 18%, transparent);
+}
+
+.site-pagination__input:focus {
+	width: 3.4ch;
+	min-width: 3.4ch;
+	border-color: var(--primary);
+	background: color-mix(in oklab, var(--primary) 22%, transparent);
+	box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent);
+}
+
+.site-pagination__input::selection {
+	background: color-mix(in oklab, var(--primary) 30%, transparent);
+}
+
+.site-pagination__slash {
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	color: var(--content-meta);
+}
+
+.site-pagination__total {
+	font-size: 0.875rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.25rem;
+	color: var(--content-meta);
 }

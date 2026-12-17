@@ -1,0 +1,2499 @@
+/* 留言板为全屏沉浸页：隐藏页脚并取消外层底部留白；
+   .guestbook-page 随 Swup 替换，:has() 失配后其余页面恢复原状 */
+#main-grid-wrapper:has(.guestbook-page) {
+	padding-bottom: 0;
+}
+
+#main-grid-wrapper:has(.guestbook-page) .site-footer {
+	display: none;
+}
+
+/* 留言板默认锚定最新消息：关闭全局平滑滚动，
+   避免 swup/浏览器复位滚动被动画化成往上滑动；组件内显式 smooth 的滚动不受影响。
+   swup 会把 scroll-behavior 写成 html 内联样式，必须 !important 才能覆盖 */
+html:has(.guestbook-page) {
+	scroll-behavior: auto !important;
+}
+
+.guestbook-page {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100vw;
+	min-height: calc(100dvh - var(--guestbook-viewport-offset));
+	margin-right: calc(50% - 50vw);
+	margin-left: calc(50% - 50vw);
+}
+
+.guestbook-page .guestbook-chat {
+	flex: 1;
+	width: 100%;
+}
+
+.guestbook-chat {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	/* 内容列两侧留白：容器占满视口（滚动条贴浏览器右缘），内容按最大列宽居中 */
+	--guestbook-column-pad: calc((100% - var(--guestbook-chat-max-width)) / 2);
+	color: var(--deep-text);
+}
+
+.guestbook-chat__mobile-bar {
+	display: none;
+}
+
+.guestbook-chat button {
+	font: inherit;
+	cursor: pointer;
+}
+
+.guestbook-chat button:disabled {
+	cursor: not-allowed;
+	opacity: 0.48;
+}
+
+.guestbook-chat button:focus-visible {
+	outline: 2px solid var(--guestbook-focus);
+	outline-offset: 2px;
+}
+
+.guestbook-chat textarea:focus-visible,
+.guestbook-chat input:focus-visible {
+	outline: 0;
+}
+
+.guestbook-chat input,
+.guestbook-chat textarea,
+.guestbook-chat input:focus,
+.guestbook-chat textarea:focus,
+.guestbook-chat input:focus-visible,
+.guestbook-chat textarea:focus-visible {
+	box-shadow: none;
+	outline: 0;
+}
+
+.guestbook-chat button:focus:not(:focus-visible),
+.guestbook-chat textarea:focus:not(:focus-visible),
+.guestbook-chat input:focus:not(:focus-visible) {
+	outline: 0;
+}
+
+.guestbook-chat__empty-mark {
+	display: grid;
+	place-items: center;
+	flex: 0 0 auto;
+	width: var(--guestbook-avatar-size);
+	height: var(--guestbook-avatar-size);
+	border-radius: var(--radius-medium);
+	background: var(--guestbook-bubble);
+	color: var(--guestbook-bubble-text);
+	font: 700 0.75rem/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.guestbook-chat__sync-error,
+.guestbook-chat__new-messages {
+	display: flex;
+	align-items: center;
+}
+
+.guestbook-chat__workspace {
+	position: relative;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.guestbook-chat__conversation {
+	position: relative;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+
+.guestbook-notice-modal__panel {
+	max-width: 26rem;
+}
+
+.guestbook-notice-modal__body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.guestbook-notice-modal__body button {
+	display: flex;
+	align-items: center;
+	padding: var(--space-3);
+	border: 1px solid var(--guestbook-line);
+	border-radius: var(--radius-medium);
+	background: transparent;
+	color: var(--deep-text);
+	font: inherit;
+	font-size: 0.85rem;
+	font-weight: 650;
+	line-height: 1.5;
+	text-align: left;
+	cursor: pointer;
+	transition: border-color 160ms ease;
+}
+
+.guestbook-notice-modal__body button:hover {
+	border-color: var(--guestbook-focus);
+}
+
+.guestbook-chat__sidebar {
+	position: absolute;
+	left: max(var(--space-2), var(--guestbook-column-pad));
+	right: auto;
+	bottom: calc(100% + var(--space-2));
+	z-index: 2;
+	display: none;
+	flex-direction: column;
+	width: min(var(--guestbook-sidebar-width), calc(100% - var(--space-6)));
+	max-height: min(26rem, 62dvh);
+	min-width: 0;
+	overflow: hidden;
+	border-radius: var(--radius-medium);
+	background: color-mix(in srgb, var(--guestbook-dock-bg) 88%, transparent);
+	box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.16);
+	backdrop-filter: blur(1.25rem) saturate(1.4);
+}
+
+.guestbook-chat__sidebar.is-open {
+	display: flex;
+}
+
+@media (min-width: 769px) {
+	.guestbook-chat__sidebar.is-open {
+		animation: guestbook-panel-rise 180ms ease;
+	}
+
+	@keyframes guestbook-panel-rise {
+		from {
+			opacity: 0;
+			transform: translateY(0.625rem);
+		}
+	}
+}
+
+.guestbook-chat__sidebar-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 3.5rem;
+	padding: 0 var(--space-4);
+	border-bottom: 1px solid var(--guestbook-line);
+}
+
+.guestbook-chat__sidebar-heading button {
+	display: grid;
+	place-items: center;
+	width: var(--control-size);
+	height: var(--control-size);
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-small);
+	background: transparent;
+	color: inherit;
+}
+
+.guestbook-chat__members {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+}
+
+.guestbook-chat__member-list {
+	min-height: 0;
+	overflow-y: auto;
+	padding: var(--space-3) var(--space-2) 2.25rem;
+}
+
+.guestbook-chat__member-group + .guestbook-chat__member-group {
+	margin-top: var(--space-4);
+}
+
+.guestbook-chat__member-group-title {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: 1.75rem;
+	padding: 0 var(--space-2) var(--space-1);
+	color: var(--guestbook-muted);
+	font-size: 0.76rem;
+	font-weight: 700;
+}
+
+.guestbook-chat__member-group-title span {
+	font-weight: 500;
+}
+
+.guestbook-chat__member-group-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+}
+
+.guestbook-chat__member {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: var(--control-size);
+	padding: var(--space-1) var(--space-2);
+	border-radius: var(--radius-small);
+	color: var(--deep-text);
+	font-size: 0.8rem;
+	text-decoration: none;
+}
+
+.guestbook-chat__member:hover {
+	background: var(--btn-plain-bg-hover);
+}
+
+.guestbook-chat__member-identity {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+	min-width: 0;
+}
+
+.guestbook-chat__member-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.guestbook-chat__member[href] .guestbook-chat__member-name {
+	color: var(--guestbook-link);
+}
+
+.guestbook-chat__member-identity small {
+	flex: 0 0 auto;
+	padding: 0.0625rem var(--space-1);
+	border: 1px solid var(--guestbook-line);
+	border-radius: var(--radius-small);
+	color: var(--guestbook-muted);
+	font-size: 0.62rem;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.guestbook-chat__member-avatar {
+	position: relative;
+	display: grid;
+	place-items: center;
+	flex: 0 0 auto;
+	width: 2rem;
+	height: 2rem;
+	overflow: hidden;
+	border: 1px solid var(--guestbook-line);
+	border-radius: var(--radius-full);
+	color: var(--guestbook-muted);
+	font-size: 0.62rem;
+	font-weight: 700;
+}
+
+.guestbook-chat__member-avatar img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.guestbook-chat__sidebar-overlay {
+	display: none;
+}
+
+.guestbook-chat__messages,
+.guestbook-chat__loading {
+	position: relative;
+	flex: 1;
+	padding:
+		var(--space-3)
+		max(clamp(var(--space-3), 3vw, 1.75rem), var(--guestbook-column-pad))
+		var(--space-6);
+}
+
+.guestbook-chat__reveal-older {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-1);
+	width: 100%;
+	min-height: var(--control-size);
+	margin-bottom: var(--space-3);
+	border: 0;
+	background: transparent;
+	color: var(--guestbook-muted);
+	font-size: 0.78rem;
+}
+
+.guestbook-chat__reveal-older:hover {
+	color: var(--deep-text);
+}
+
+.guestbook-chat__date {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: var(--space-4) 0;
+	color: var(--guestbook-muted);
+	font-size: 0.72rem;
+}
+
+.guestbook-chat__date span {
+	padding: var(--space-1) var(--space-2);
+	border: 1px solid var(--guestbook-line);
+	border-radius: var(--radius-full);
+	background: var(--guestbook-panel);
+}
+
+.guestbook-chat__empty,
+.guestbook-chat__state {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: var(--space-8);
+	color: var(--guestbook-muted);
+	text-align: center;
+}
+
+.guestbook-chat__empty h3,
+.guestbook-chat__state h3 {
+	margin: var(--space-4) 0 var(--space-1);
+	color: var(--deep-text);
+	font-size: 1rem;
+}
+
+.guestbook-chat__empty p,
+.guestbook-chat__state p {
+	margin: 0;
+	font-size: 0.85rem;
+	line-height: 1.6;
+}
+
+.guestbook-chat__empty-mark {
+	width: 3.25rem;
+	height: 3.25rem;
+}
+
+.guestbook-chat__state > button {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	min-height: var(--control-size);
+	margin-top: var(--space-4);
+	padding: 0 var(--space-4);
+	border: 1px solid var(--deep-text);
+	border-radius: var(--radius-medium);
+	background: var(--deep-text);
+	color: var(--page-bg);
+}
+
+.guestbook-chat__new-messages {
+	position: absolute;
+	left: 50%;
+	top: calc((var(--control-size) + 3.25rem) * -1);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 4;
+	width: var(--control-size);
+	height: var(--control-size);
+	min-height: var(--control-size);
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-full);
+	background: var(--float-panel-bg);
+	color: var(--deep-text);
+	box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 0.16);
+	transform: translateX(-50%);
+	transition: background-color 160ms ease;
+}
+
+.guestbook-chat__new-messages:hover {
+	background: var(--btn-plain-bg-hover);
+}
+
+:root.dark .guestbook-chat__new-messages {
+	box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 0.45);
+}
+
+.guestbook-chat__composer-area {
+	position: sticky;
+	bottom: 0;
+	z-index: 3;
+	padding:
+		0
+		max(clamp(var(--space-3), 4vw, var(--space-6)), var(--guestbook-column-pad))
+		calc(var(--space-4) + env(safe-area-inset-bottom));
+}
+
+/* 只遮挡对话框下方：底部留白和卡片底部圆角以内，卡片上方保留内容可见 */
+.guestbook-chat__composer-area::after {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	height: calc(var(--space-4) + 1.5rem + env(safe-area-inset-bottom));
+	background: var(--page-bg);
+	content: "";
+	pointer-events: none;
+}
+
+/* 展开游客资料时隐藏回到底部按钮，避免压住表单 */
+.guestbook-chat__composer-area:has(.guestbook-composer__backplate.is-open)
+	.guestbook-chat__new-messages {
+	display: none;
+}
+
+.guestbook-chat__sync-error {
+	gap: var(--space-2);
+	min-height: 2rem;
+	padding: 0 var(--space-2) var(--space-2);
+	color: var(--guestbook-danger);
+	font-size: 0.72rem;
+}
+
+.guestbook-chat__sync-error span {
+	flex: 1;
+}
+
+.guestbook-chat__sync-error button {
+	min-height: var(--control-size);
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font-weight: 700;
+}
+
+.guestbook-chat__loading {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	overflow: hidden;
+}
+
+/* fallback 是水合前的占位骨架：上限锁定可用视口高度，loading 区随之收缩、
+   composer 始终留在视口内，避免矮视口 / 样式后到时骨架自然高度把输入区
+   顶出折叠线（看起来像被截断）。client:only 的 astro-island 包装层是
+   .guestbook-page 的 flex 项，高度约束要直接落在 section 上才可靠。
+   只约束 fallback：加载后的聊天区由自身布局接管，不在此改变其滚动行为 */
+.guestbook-chat--fallback {
+	max-height: calc(100dvh - var(--guestbook-viewport-offset));
+	overflow: hidden;
+}
+
+.guestbook-chat__skeleton {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-3);
+}
+
+.guestbook-chat__skeleton.is-admin {
+	flex-direction: row-reverse;
+}
+
+.guestbook-chat__skeleton-avatar,
+.guestbook-chat__skeleton-name,
+.guestbook-chat__skeleton-bubble,
+.guestbook-chat__skeleton-meta {
+	background: var(--guestbook-bubble);
+	animation: guestbook-skeleton 1.4s ease-in-out infinite;
+}
+
+.guestbook-chat__skeleton-avatar {
+	flex: 0 0 auto;
+	width: var(--guestbook-avatar-size);
+	height: var(--guestbook-avatar-size);
+	border-radius: var(--radius-full);
+}
+
+.guestbook-chat__skeleton-copy {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	width: min(64%, 35rem);
+}
+
+.guestbook-chat__skeleton.is-admin .guestbook-chat__skeleton-copy {
+	align-items: flex-end;
+}
+
+.guestbook-chat__skeleton-name {
+	width: 7rem;
+	height: 0.8rem;
+	border-radius: var(--radius-small);
+}
+
+.guestbook-chat__skeleton-bubble {
+	width: 100%;
+	height: 4.5rem;
+	border-radius: var(--radius-medium);
+}
+
+.guestbook-chat__skeleton-meta {
+	width: 10rem;
+	height: 0.65rem;
+	border-radius: var(--radius-small);
+}
+
+.guestbook-chat__fallback-textarea,
+.guestbook-chat__fallback-tool,
+.guestbook-chat__fallback-count,
+.guestbook-chat__fallback-login,
+.guestbook-chat__fallback-send {
+	background: var(--guestbook-editor-line);
+	animation: guestbook-skeleton 1.4s ease-in-out infinite;
+}
+
+.guestbook-chat__fallback-composer {
+	padding: var(--space-2) var(--space-3);
+	border-radius: 1.5rem;
+	background: var(--guestbook-editor-bg);
+	box-shadow: inset 0 0 0 1px var(--guestbook-editor-line);
+}
+
+.guestbook-chat__fallback-editor {
+	overflow: hidden;
+	background: transparent;
+}
+
+.guestbook-chat__fallback-textarea {
+	min-height: 3.5rem;
+	margin: var(--space-2) var(--space-3);
+	border-radius: var(--radius-small);
+	opacity: 0.48;
+}
+
+.guestbook-chat__fallback-toolbar,
+.guestbook-chat__fallback-toolbar > div {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+}
+
+.guestbook-chat__fallback-toolbar {
+	min-height: 3rem;
+	padding: 0 var(--space-1);
+	border-top: 0;
+}
+
+.guestbook-chat__fallback-tool,
+.guestbook-chat__fallback-login,
+.guestbook-chat__fallback-send {
+	display: block;
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: var(--radius-medium);
+}
+
+.guestbook-chat__fallback-count {
+	display: block;
+	width: 2.5rem;
+	height: 0.65rem;
+	border-radius: var(--radius-small);
+}
+
+.guestbook-chat__fallback-login,
+.guestbook-chat__fallback-send {
+	width: 4.5rem;
+}
+
+.guestbook-message {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	width: 100%;
+	margin-bottom: var(--space-5);
+}
+
+.guestbook-message.is-admin {
+	align-items: flex-end;
+}
+
+.guestbook-message__main {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-3);
+	width: 100%;
+}
+
+.guestbook-message.is-admin .guestbook-message__main {
+	flex-direction: row-reverse;
+}
+
+.guestbook-message__avatar {
+	position: relative;
+	display: grid;
+	place-items: center;
+	flex: 0 0 auto;
+	width: var(--guestbook-avatar-size);
+	height: var(--guestbook-avatar-size);
+	overflow: hidden;
+	border: 1px solid var(--guestbook-line);
+	border-radius: var(--radius-full);
+	background: var(--guestbook-panel);
+	color: var(--guestbook-muted);
+	font-size: 0.7rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.guestbook-message__avatar img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.guestbook-message__column {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+	max-width: min(78%, 45rem);
+}
+
+.guestbook-message.is-admin .guestbook-message__column {
+	align-items: flex-end;
+}
+
+.guestbook-message__heading,
+.guestbook-message__meta,
+.guestbook-message__failure {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.guestbook-message__heading {
+	gap: var(--space-1);
+	min-height: 1.375rem;
+	margin-bottom: var(--space-1);
+	color: var(--guestbook-muted);
+	font-size: 0.76rem;
+}
+
+.guestbook-message.is-admin .guestbook-message__heading,
+.guestbook-message.is-admin .guestbook-message__meta {
+	justify-content: flex-end;
+}
+
+/* 管理员消息的操作按钮放在指纹信息左侧，指纹保持贴齐右缘 */
+.guestbook-message.is-admin .guestbook-message__tools {
+	order: -1;
+}
+
+.guestbook-message.is-admin .guestbook-message__time {
+	order: 1;
+}
+
+.guestbook-message.is-admin .guestbook-message__badge {
+	order: 2;
+}
+
+.guestbook-message.is-admin .guestbook-message__author {
+	order: 3;
+}
+
+.guestbook-message__heading strong {
+	color: var(--deep-text);
+	font-size: 0.88rem;
+}
+
+.guestbook-message__author-link {
+	color: var(--guestbook-link);
+	font-size: 0.88rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.guestbook-message__author-link:hover {
+	text-decoration: underline;
+	text-underline-offset: var(--space-1);
+}
+
+.guestbook-message__badge {
+	padding: 0.1rem var(--space-1);
+	border: 1px solid var(--guestbook-line);
+	border-radius: var(--radius-small);
+	color: var(--guestbook-muted);
+	font-size: 0.65rem;
+	font-weight: 650;
+}
+
+.guestbook-message__badge--admin {
+	border-color: var(--guestbook-admin-bubble);
+	background: var(--guestbook-admin-bubble);
+	color: var(--guestbook-admin-text);
+}
+
+.guestbook-message__badge--waiting {
+	border-color: var(--guestbook-waiting);
+	background: transparent;
+	color: var(--guestbook-waiting);
+}
+
+.guestbook-message__bubble-row {
+	position: relative;
+	display: flex;
+	align-items: flex-end;
+	gap: var(--space-1);
+	max-width: 100%;
+}
+
+.guestbook-message.is-admin .guestbook-message__bubble-row {
+	flex-direction: row-reverse;
+	align-items: flex-end;
+}
+
+.guestbook-message__bubble {
+	position: relative;
+	min-width: 3rem;
+	max-width: 100%;
+	padding: var(--space-3) var(--space-4);
+	border-radius: 1rem;
+	background: var(--guestbook-bubble);
+	color: var(--guestbook-bubble-text);
+	line-height: 1.65;
+}
+
+.guestbook-message.is-admin .guestbook-message__bubble {
+	border-radius: 1rem;
+	background: var(--guestbook-bubble);
+	color: var(--guestbook-bubble-text);
+}
+
+.guestbook-message__body,
+.guestbook-message__body p {
+	margin: 0;
+	overflow-wrap: anywhere;
+	font-size: 0.95rem;
+}
+
+.guestbook-message__body p + p {
+	margin-top: var(--space-2);
+}
+
+.guestbook-message__body a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: var(--space-1);
+}
+
+.guestbook-message__body img {
+	max-width: 100%;
+}
+
+.guestbook-message__body img.guestbook-message__emoji {
+	display: inline-block;
+	width: 1.75em;
+	height: 1.75em;
+	object-fit: contain;
+	vertical-align: middle;
+}
+
+.guestbook-message__body img:not(.guestbook-message__emoji) {
+	display: block;
+	width: auto;
+	max-height: 22rem;
+	margin-top: var(--space-2);
+	border: 0;
+	border-radius: var(--radius-small);
+	object-fit: contain;
+}
+
+.guestbook-message__quote {
+	position: relative;
+	display: grid;
+	grid-template-columns: 1.75rem minmax(0, 1fr);
+	align-items: center;
+	gap: var(--space-2);
+	width: min(calc(78% + var(--guestbook-avatar-size) + var(--space-3)), 42rem);
+	min-height: var(--control-size);
+	margin: 0 0 var(--space-2) calc(var(--guestbook-avatar-size) / 2);
+	padding: var(--space-1) calc(var(--space-3) + 0.75rem);
+	border: 0;
+	background: transparent;
+	color: var(--guestbook-muted);
+	text-align: left;
+	cursor: pointer;
+	transition: color 160ms ease, background-color 160ms ease;
+}
+
+.guestbook-message.is-admin .guestbook-message__quote {
+	grid-template-columns: minmax(0, 1fr) 1.75rem;
+	margin-right: calc(var(--guestbook-avatar-size) / 2);
+	margin-left: 0;
+	text-align: right;
+}
+
+.guestbook-message.is-admin .guestbook-message__quote-avatar {
+	grid-column: 2;
+}
+
+.guestbook-message.is-admin .guestbook-message__quote-copy {
+	grid-column: 1;
+	grid-row: 1;
+}
+
+.guestbook-message__quote::before,
+.guestbook-message__quote::after {
+	position: absolute;
+	left: 0;
+	content: "";
+	pointer-events: none;
+}
+
+.guestbook-message__quote::before {
+	top: 50%;
+	width: 0.75rem;
+	border-top: 1px solid var(--guestbook-line);
+}
+
+.guestbook-message__quote::after {
+	top: 50%;
+	height: calc(50% + var(--space-3));
+	border-left: 1px solid var(--guestbook-line);
+}
+
+.guestbook-message.is-admin .guestbook-message__quote::before,
+.guestbook-message.is-admin .guestbook-message__quote::after {
+	right: 0;
+	left: auto;
+}
+
+.guestbook-message__quote:hover,
+.guestbook-message__quote:focus-visible {
+	background: color-mix(in srgb, var(--guestbook-panel) 72%, transparent);
+	color: var(--deep-text);
+}
+
+.guestbook-message__quote:focus-visible {
+	outline: 2px solid color-mix(in srgb, var(--guestbook-focus) 72%, transparent);
+	outline-offset: 2px;
+}
+
+.guestbook-message__quote-avatar {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	overflow: hidden;
+	border: 1px solid var(--guestbook-line);
+	border-radius: var(--radius-full);
+	background: var(--guestbook-panel);
+	color: var(--guestbook-muted);
+	font-size: 0.56rem;
+	font-weight: 700;
+}
+
+.guestbook-message__quote-avatar img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.guestbook-message__quote-copy {
+	display: block;
+	min-width: 0;
+}
+
+.guestbook-message__quote-copy strong,
+.guestbook-message__quote-copy small {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.guestbook-message__quote-copy strong {
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+.guestbook-message__quote-copy small {
+	margin-top: 0.125rem;
+	font-size: 0.72rem;
+	font-weight: 400;
+}
+
+.guestbook-message__quote-emoji {
+	display: inline-block;
+	width: 1.35em;
+	height: 1.35em;
+	margin: 0 0.125em;
+	object-fit: contain;
+	vertical-align: -0.28em;
+}
+
+/* 操作按钮并入指纹行尾部：透明占位保证显示时不顶开布局，悬停/点按消息时才亮出 */
+.guestbook-message__tools {
+	--guestbook-tool-size: 1.75rem;
+	display: flex;
+	align-items: center;
+	gap: 0.125rem;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 160ms ease;
+}
+
+.guestbook-message__tools button {
+	display: grid;
+	place-items: center;
+	width: var(--guestbook-tool-size);
+	height: var(--guestbook-tool-size);
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-medium);
+	background: transparent;
+	color: var(--guestbook-muted);
+	transition:
+		background-color 160ms ease,
+		color 160ms ease,
+		transform 160ms ease;
+}
+
+.guestbook-message:hover .guestbook-message__tools,
+.guestbook-message__tools:focus-within {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.guestbook-message__tools button:hover:not(:disabled) {
+	background: var(--btn-plain-bg-hover);
+	color: var(--primary);
+	transform: scale(1.06);
+}
+
+.guestbook-message__tools button:active:not(:disabled) {
+	transform: scale(0.92);
+}
+
+.guestbook-message__editor {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	width: min(32rem, 68vw);
+}
+
+.guestbook-message__edit-input {
+	display: block;
+	width: 100%;
+	min-height: 2.75rem;
+	max-height: 12rem;
+	resize: none;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 0.95rem;
+	line-height: 1.6;
+	outline: 0;
+	overflow-y: auto;
+}
+
+.guestbook-message__edit-input::placeholder {
+	color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.guestbook-message__edit-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+.guestbook-message__edit-tools {
+	display: flex;
+	align-items: center;
+	gap: 0.125rem;
+	flex: 0 0 auto;
+}
+
+.guestbook-message__edit-tool {
+	display: grid;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-full);
+	background: transparent;
+	color: color-mix(in srgb, currentColor 62%, transparent);
+	cursor: pointer;
+	transition:
+		background-color 150ms ease,
+		color 150ms ease;
+}
+
+.guestbook-message__edit-tool:hover,
+.guestbook-message__edit-tool.is-active {
+	background: var(--btn-plain-bg-hover);
+	color: inherit;
+}
+
+.guestbook-message__edit-tool:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.guestbook-message__edit-count {
+	margin-left: auto;
+	font-size: 0.7rem;
+	color: color-mix(in srgb, currentColor 55%, transparent);
+	white-space: nowrap;
+}
+
+.guestbook-message__edit-buttons {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	flex: 0 0 auto;
+}
+
+.guestbook-message__edit-cancel,
+.guestbook-message__edit-save {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem;
+	height: 2.2rem;
+	padding: 0 0.95rem;
+	border: 0;
+	border-radius: 0.65rem;
+	font: inherit;
+	font-size: 0.82rem;
+	font-weight: 600;
+	line-height: 1;
+	cursor: pointer;
+	transition:
+		background-color 150ms ease,
+		opacity 150ms ease;
+}
+
+.guestbook-message__edit-cancel {
+	background: color-mix(in srgb, currentColor 9%, transparent);
+	color: color-mix(in srgb, currentColor 82%, transparent);
+}
+
+.guestbook-message__edit-cancel:hover {
+	background: color-mix(in srgb, currentColor 14%, transparent);
+	color: inherit;
+}
+
+.guestbook-message__edit-save {
+	padding: 0 1.1rem;
+	background: #7ea6f8;
+	color: #fff;
+}
+
+.guestbook-message__edit-save:hover {
+	background: #92b5fb;
+}
+
+.guestbook-message__edit-cancel:disabled,
+.guestbook-message__edit-save:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.guestbook-message__edit-file {
+	display: none;
+}
+
+.guestbook-message__editor .guestbook-message__edit-emojis {
+	right: auto;
+	bottom: calc(2.2rem + var(--space-3));
+	left: 0;
+	width: min(24rem, 100%);
+}
+
+.guestbook-message__meta {
+	gap: var(--space-2);
+	min-height: 1.25rem;
+	margin-top: var(--space-1);
+	color: var(--guestbook-muted);
+	font-size: 0.7rem;
+}
+
+.guestbook-message__meta span {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+}
+
+.guestbook-message.is-sending {
+	opacity: 0.7;
+}
+
+.guestbook-message.is-failed .guestbook-message__bubble {
+	outline: 1px solid var(--guestbook-danger);
+}
+
+.guestbook-message__failure {
+	gap: var(--space-2);
+	margin-top: var(--space-1);
+	color: var(--guestbook-danger);
+	font-size: 0.72rem;
+}
+
+.guestbook-message__failure button {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	min-height: var(--control-size);
+	padding: 0 var(--space-2);
+	border: 0;
+	background: transparent;
+	color: inherit;
+}
+
+.guestbook-message.is-highlighted .guestbook-message__bubble {
+	animation: guestbook-highlight 1.6s ease;
+}
+
+/* 输入框只保留一层描边：用 inset box-shadow 代替 border，
+   避免边框占用盒模型导致宽度变化；内部按钮一律无边框，悬停只换底色 */
+.guestbook-composer {
+	position: relative;
+	z-index: 3;
+	padding: var(--space-3) var(--space-4) var(--space-2);
+	border-radius: 1.5rem;
+	background: var(--guestbook-editor-bg);
+	box-shadow: inset 0 0 0 1px var(--guestbook-editor-line);
+}
+
+.guestbook-composer__reply {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: var(--control-size);
+	margin-bottom: var(--space-2);
+	padding: var(--space-2);
+	border-radius: 0.75rem;
+	background: var(--guestbook-editor-hover);
+	color: var(--guestbook-editor-text);
+}
+
+.guestbook-composer__reply-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	color: var(--guestbook-editor-muted);
+}
+
+.guestbook-composer__reply-icon svg {
+	width: 1.75rem;
+	height: 1.75rem;
+}
+
+.guestbook-composer__reply > div {
+	min-width: 0;
+	flex: 1;
+}
+
+.guestbook-composer__reply span,
+.guestbook-composer__reply small {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.guestbook-composer__reply span {
+	color: var(--guestbook-editor-text);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+.guestbook-composer__reply small {
+	margin-top: var(--space-1);
+	color: var(--guestbook-editor-muted);
+	font-size: 0.7rem;
+}
+
+.guestbook-composer__reply > button {
+	display: grid;
+	place-items: center;
+	width: var(--control-size);
+	height: var(--control-size);
+	border: 0;
+	border-radius: var(--radius-full);
+	background: transparent;
+	color: var(--guestbook-editor-muted);
+	transition: background-color 160ms ease, color 160ms ease;
+}
+
+.guestbook-composer__reply > button:hover {
+	background: var(--guestbook-editor-bg);
+	color: var(--guestbook-editor-text);
+}
+
+.guestbook-composer__editor {
+	position: relative;
+	overflow: visible;
+	background: transparent;
+	color: var(--guestbook-editor-text);
+}
+
+.guestbook-composer textarea::placeholder {
+	color: var(--guestbook-editor-muted);
+	opacity: 0.68;
+}
+
+.guestbook-composer textarea {
+	display: block;
+	width: 100%;
+	min-height: 3.5rem;
+	max-height: min(42dvh, 22rem);
+	resize: none;
+	padding: var(--space-2) var(--space-3);
+	border: 0;
+	outline: 0;
+	background: transparent;
+	color: var(--guestbook-editor-text);
+	font: inherit;
+	font-size: 0.95rem;
+	line-height: 1.5;
+}
+
+.guestbook-composer__image-preview {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	width: fit-content;
+	max-width: calc(100% - var(--space-6));
+	margin: 0 var(--space-3) var(--space-2);
+	padding: var(--space-1) var(--space-2);
+	border: 1px solid var(--guestbook-editor-line);
+	border-radius: var(--radius-small);
+	color: var(--guestbook-editor-muted);
+}
+
+.guestbook-composer__image-preview img {
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: var(--radius-small);
+	object-fit: cover;
+}
+
+.guestbook-composer__image-preview span {
+	min-width: 0;
+	overflow: hidden;
+	font-size: 0.75rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.guestbook-chat .guestbook-composer__image-preview button {
+	display: grid;
+	place-items: center;
+	flex: 0 0 auto;
+	width: 2rem;
+	height: 2rem;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--guestbook-editor-muted);
+}
+
+.guestbook-composer__footer,
+.guestbook-composer__actions,
+.guestbook-composer__tools {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+.guestbook-composer__footer {
+	justify-content: space-between;
+	min-height: 3rem;
+	padding: 0 var(--space-1);
+	border-top: 0;
+}
+
+.guestbook-composer__actions {
+	min-width: 0;
+}
+
+.guestbook-composer__tools {
+	gap: 0.125rem;
+}
+
+.guestbook-composer__tools button {
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border: 0;
+	border-radius: var(--radius-full);
+	background: transparent;
+	color: var(--guestbook-editor-muted);
+	transition: background-color 160ms ease, color 160ms ease;
+}
+
+.guestbook-composer__tools button:hover,
+.guestbook-composer__tools button.is-active {
+	background: var(--guestbook-editor-hover);
+	color: var(--guestbook-editor-text);
+}
+
+.guestbook-composer__mode {
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-full);
+	background: transparent;
+	color: var(--guestbook-editor-muted);
+	transition: background-color 160ms ease, color 160ms ease;
+}
+
+.guestbook-composer__mode:hover {
+	background: var(--guestbook-editor-hover);
+	color: var(--guestbook-editor-text);
+}
+
+/* 工具按钮悬停提示，样式与音乐播放器按钮一致 */
+.guestbook-composer__tools button[data-tooltip],
+.guestbook-composer__actions button[data-tooltip],
+.guestbook-message__tools button[data-tooltip] {
+	position: relative;
+}
+
+.guestbook-composer__tools button[data-tooltip]::after,
+.guestbook-composer__actions button[data-tooltip]::after,
+.guestbook-message__tools button[data-tooltip]::after {
+	content: attr(data-tooltip);
+	position: absolute;
+	bottom: calc(100% + 0.5rem);
+	left: 50%;
+	z-index: 6;
+	padding: 0.25rem 0.5rem;
+	border-radius: var(--radius-small);
+	background: var(--deep-text);
+	color: var(--page-bg);
+	font-size: 0.75rem;
+	line-height: 1.3;
+	white-space: nowrap;
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transform: translate(-50%, 0.25rem);
+	transition:
+		opacity 180ms ease,
+		transform 180ms ease,
+		visibility 180ms ease;
+}
+
+.guestbook-composer__tools button[data-tooltip]:hover::after,
+.guestbook-composer__tools button[data-tooltip]:focus-visible::after,
+.guestbook-composer__actions button[data-tooltip]:hover::after,
+.guestbook-composer__actions button[data-tooltip]:focus-visible::after,
+.guestbook-message__tools button[data-tooltip]:hover::after,
+.guestbook-message__tools button[data-tooltip]:focus-visible::after {
+	opacity: 1;
+	visibility: visible;
+	transform: translate(-50%, 0);
+}
+
+/* 选中的工具按钮用胶囊底，宽度随图标或文字自然变化 */
+.guestbook-composer__tools button.is-active {
+	border-radius: var(--radius-full);
+}
+
+.guestbook-composer__tools .guestbook-chat__dock-chip {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.375rem;
+	width: auto;
+	min-width: 2.25rem;
+	/* 选中/悬停时的胶囊要托住图标和数字，左右留足内边距 */
+	padding: 0 var(--space-2);
+	font-size: 0.78rem;
+	font-weight: 700;
+}
+
+.guestbook-chat__dock-chip-dot {
+	position: absolute;
+	top: 0.3125rem;
+	right: 0.3125rem;
+	width: 0.375rem;
+	height: 0.375rem;
+	border-radius: var(--radius-full);
+	background: var(--guestbook-danger);
+}
+
+.guestbook-chat .guestbook-composer__identity {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	flex: 0 0 auto;
+	max-width: 10rem;
+	overflow: hidden;
+	min-height: 2.25rem;
+	padding: 0 0.75rem;
+	border: 0;
+	border-radius: var(--radius-full);
+	background: transparent;
+	color: var(--guestbook-editor-text);
+	font: inherit;
+	font-size: 0.82rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 160ms ease;
+}
+
+.guestbook-composer__identity:hover,
+.guestbook-composer__identity:focus-visible {
+	background: var(--guestbook-editor-hover);
+}
+
+.guestbook-composer__identity-role {
+	flex: 0 0 auto;
+	color: var(--guestbook-danger);
+	font-weight: 700;
+}
+
+/* 身份条左侧头像：登录用账号头像，游客用邮箱推导，加载失败时退回人形图标 */
+.guestbook-composer__identity-mark {
+	position: relative;
+	display: grid;
+	place-items: center;
+	flex: 0 0 auto;
+	width: 1.125rem;
+	height: 1.125rem;
+	border-radius: var(--radius-full);
+	color: var(--guestbook-editor-muted);
+	overflow: hidden;
+}
+
+.guestbook-composer__identity-mark img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.guestbook-composer__identity-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.guestbook-composer__send {
+	display: grid;
+	place-items: center;
+	flex: 0 0 auto;
+	width: 2.5rem;
+	height: 2.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-full);
+	background: var(--guestbook-editor-hover);
+	color: var(--guestbook-editor-muted);
+	transition: background-color 160ms ease, color 160ms ease, opacity 160ms ease;
+}
+
+/* 有内容才切换成黑白主按钮；空内容保持灰底禁用态 */
+.guestbook-composer__send:not(:disabled) {
+	background: var(--guestbook-send-bg);
+	color: var(--guestbook-send-text);
+}
+
+.guestbook-composer__send:hover:not(:disabled) {
+	opacity: 0.85;
+}
+
+.guestbook-chat .guestbook-composer__send:disabled {
+	opacity: 1;
+}
+
+/* 输入卡背面：始终露出一条卡片边，登录入口放在左上角 */
+.guestbook-composer-host {
+	position: relative;
+}
+
+.guestbook-composer__backplate {
+	position: absolute;
+	/* 左右对齐到前方输入卡圆角结束、直边开始的位置 */
+	right: 1.5rem;
+	left: 1.5rem;
+	bottom: calc(100% - 0.25rem);
+	z-index: 0;
+	display: flex;
+	flex-direction: column;
+	padding: var(--space-2) 0;
+	border: 0;
+	/* 背面卡片只有上方露出来，底部不需要圆角 */
+	border-radius: 1.25rem 1.25rem 0 0;
+	background: var(--guestbook-editor-hover);
+	box-shadow: none;
+}
+
+.guestbook-composer__backplate-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+	min-height: 1.75rem;
+	padding: 0 var(--space-4);
+}
+
+/* 字数挪到发送键左侧 */
+.guestbook-composer__count {
+	color: var(--guestbook-editor-muted);
+	font-size: 0.72rem;
+	font-variant-numeric: tabular-nums;
+	pointer-events: none;
+}
+
+/* 身份条右侧状态文案 + 展开箭头 */
+.guestbook-composer__identity-state {
+	flex: 0 0 auto;
+	margin-inline-start: auto;
+	padding-inline-start: var(--space-2);
+	color: var(--guestbook-editor-muted);
+	font-size: 0.72rem;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.guestbook-composer__identity-chevron {
+	flex: 0 0 auto;
+	color: var(--guestbook-editor-muted);
+	transition: transform 200ms ease;
+}
+
+.guestbook-composer__identity-chevron.is-open {
+	transform: rotate(180deg);
+}
+
+.guestbook-composer__backplate-panel {
+	display: grid;
+	grid-template-rows: 0fr;
+	opacity: 0;
+	transition:
+		grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+		opacity 160ms ease;
+}
+
+.guestbook-composer__backplate.is-open .guestbook-composer__backplate-panel {
+	grid-template-rows: 1fr;
+	opacity: 1;
+}
+
+/* 收起时不能残留表单的上下内边距，否则登录条下方会多出一截空白 */
+.guestbook-composer__backplate-panel > form {
+	min-height: 0;
+	overflow: hidden;
+	padding-block: 0;
+}
+
+.guestbook-chat
+	.guestbook-composer__backplate
+	.guestbook-composer__identity {
+	flex: 1 1 auto;
+	max-width: none;
+	justify-content: flex-start;
+	min-height: 1.75rem;
+	padding: 0 var(--space-2);
+	border-radius: 0.5rem;
+	background: transparent;
+	color: var(--guestbook-editor-muted);
+	font-size: 0.78rem;
+}
+
+.guestbook-chat
+	.guestbook-composer__backplate
+	.guestbook-composer__identity:hover,
+.guestbook-chat
+	.guestbook-composer__backplate
+	.guestbook-composer__identity:focus-visible {
+	background: color-mix(in srgb, var(--guestbook-editor-bg) 70%, transparent);
+	color: var(--guestbook-editor-text);
+}
+
+.guestbook-composer__profile-close,
+.guestbook-composer__profile-reset {
+	display: grid;
+	place-items: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-full);
+	background: transparent;
+	color: var(--guestbook-editor-muted);
+}
+
+.guestbook-composer__profile-close:hover {
+	background: color-mix(in srgb, var(--guestbook-editor-bg) 70%, transparent);
+	color: var(--guestbook-editor-text);
+}
+
+.guestbook-composer__profile-reset {
+	color: var(--guestbook-danger);
+}
+
+.guestbook-composer__profile-reset:hover {
+	background: color-mix(in srgb, var(--guestbook-danger) 14%, transparent);
+}
+
+.guestbook-composer__profile {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding: var(--space-2) var(--space-4);
+}
+
+.guestbook-composer__profile .guestbook-profile-modal__body {
+	padding-top: var(--space-1);
+}
+
+.guestbook-composer__profile .guestbook-profile-modal__body input {
+	border-color: var(--guestbook-editor-line);
+	background: var(--page-bg);
+}
+
+/* 资料表单宽屏一行三个，窄屏回落成一列 */
+.guestbook-composer__profile .guestbook-profile-modal__body {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	align-items: end;
+}
+
+.guestbook-composer__profile .guestbook-profile-modal__body > * {
+	grid-column: 1 / -1;
+}
+
+.guestbook-composer__profile .guestbook-profile-modal__body > label {
+	grid-column: auto;
+}
+
+@media (max-width: 640px) {
+	.guestbook-composer__profile .guestbook-profile-modal__body {
+		grid-template-columns: 1fr;
+	}
+}
+
+.guestbook-composer__profile-logout,
+.guestbook-composer__profile-login {
+	min-height: 2.25rem;
+	padding: 0 var(--space-3);
+	border: 0;
+	border-radius: 0.75rem;
+	font: inherit;
+	font-size: 0.85rem;
+	font-weight: 650;
+	cursor: pointer;
+	transition: background-color 160ms ease, color 160ms ease;
+}
+
+.guestbook-composer__profile-logout {
+	background: color-mix(in srgb, var(--guestbook-danger) 12%, transparent);
+	color: var(--guestbook-danger);
+}
+
+.guestbook-composer__profile-logout:hover {
+	background: color-mix(in srgb, var(--guestbook-danger) 20%, transparent);
+}
+
+.guestbook-composer__profile-login {
+	background: color-mix(in srgb, var(--guestbook-editor-bg) 60%, transparent);
+	color: var(--guestbook-editor-text);
+}
+
+.guestbook-composer__profile-login:hover:not(:disabled) {
+	background: var(--guestbook-editor-bg);
+}
+
+.guestbook-profile-modal__body {
+	display: grid;
+	gap: var(--space-3);
+	min-width: 0;
+}
+
+.guestbook-profile-modal__body label {
+	min-width: 0;
+}
+
+.guestbook-profile-modal__signed {
+	margin: 0;
+	color: var(--deep-text);
+	font-size: 0.9rem;
+	font-weight: 700;
+}
+
+.guestbook-profile-modal__body label {
+	display: grid;
+	gap: var(--space-1);
+}
+
+.guestbook-profile-modal__body label > span {
+	font-size: 0.78rem;
+	font-weight: 650;
+}
+
+.guestbook-profile-modal__body input {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	min-height: var(--control-size);
+	padding: 0 var(--space-3);
+	border: 1px solid var(--guestbook-editor-line);
+	border-radius: var(--radius-medium);
+	background: var(--guestbook-editor-bg);
+	color: var(--guestbook-editor-text);
+	font: inherit;
+	font-size: 0.9rem;
+}
+
+/* 选中只改单层边框，不再叠加 outline，避免左右两端被容器裁掉 */
+.guestbook-profile-modal__body input:focus {
+	border-color: var(--guestbook-focus);
+	outline: 0;
+}
+
+.guestbook-profile-modal__error {
+	margin: 0;
+	color: var(--guestbook-danger);
+	font-size: 0.78rem;
+}
+
+.guestbook-profile-modal__login-entry {
+	display: grid;
+	gap: var(--space-2);
+	margin-top: var(--space-2);
+}
+
+.guestbook-profile-modal__divider {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	color: var(--guestbook-editor-muted);
+	font-size: 0.72rem;
+}
+
+.guestbook-profile-modal__divider::before,
+.guestbook-profile-modal__divider::after {
+	flex: 1;
+	border-top: 1px solid var(--guestbook-editor-line);
+	content: "";
+}
+
+.guestbook-profile-modal__login-entry > button {
+	min-height: var(--control-size);
+	padding: 0 var(--space-3);
+	border: 0;
+	border-radius: 0.75rem;
+	background: color-mix(in srgb, var(--guestbook-editor-bg) 60%, transparent);
+	color: var(--guestbook-editor-text);
+	font: inherit;
+	font-size: 0.85rem;
+	font-weight: 650;
+	cursor: pointer;
+	transition: background-color 160ms ease, color 160ms ease;
+}
+
+.guestbook-profile-modal__login-entry > button:hover:not(:disabled) {
+	background: var(--guestbook-editor-bg);
+	color: var(--deep-text);
+}
+
+.guestbook-profile-modal__login-entry > button:disabled {
+	cursor: not-allowed;
+	opacity: 0.48;
+}
+
+.guestbook-composer__file-input {
+	display: none;
+}
+
+.guestbook-composer__emojis {
+	position: absolute;
+	bottom: calc(3rem + var(--space-2));
+	left: var(--space-2);
+	display: flex;
+	flex-direction: column;
+	width: min(32rem, calc(100% - var(--space-4)));
+	max-height: min(22rem, 50vh);
+	overflow: hidden;
+	border: 1px solid var(--guestbook-editor-line);
+	border-radius: var(--radius-medium);
+	background: var(--guestbook-editor-bg);
+	color: var(--guestbook-editor-text);
+	z-index: 8;
+}
+
+.guestbook-composer__emoji-state {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	min-height: 8rem;
+	padding: var(--space-4);
+	color: var(--guestbook-editor-muted);
+	font-size: 0.8rem;
+}
+
+.guestbook-composer__emoji-state button {
+	min-height: var(--control-size);
+	padding: 0 var(--space-3);
+	border: 1px solid var(--guestbook-editor-line);
+	border-radius: var(--radius-small);
+	background: transparent;
+	color: var(--guestbook-editor-text);
+}
+
+.guestbook-composer__emoji-tabs {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+	min-height: 3.5rem;
+	overflow-x: auto;
+	padding: var(--space-1) var(--space-2);
+	border-bottom: 1px solid var(--guestbook-editor-line);
+}
+
+.guestbook-composer__emoji-tabs button,
+.guestbook-composer__emoji-grid button {
+	display: grid;
+	place-items: center;
+	width: var(--control-size);
+	height: var(--control-size);
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-small);
+	background: transparent;
+}
+
+.guestbook-composer__emoji-tabs button {
+	flex: 0 0 auto;
+}
+
+.guestbook-composer__emoji-tabs button:hover,
+.guestbook-composer__emoji-tabs button.is-active,
+.guestbook-composer__emoji-grid button:hover {
+	background: var(--guestbook-editor-hover);
+}
+
+.guestbook-composer__emoji-tabs img {
+	width: 1.75rem;
+	height: 1.75rem;
+	object-fit: contain;
+}
+
+.guestbook-composer__emoji-grid {
+	display: grid;
+	grid-template-columns: repeat(8, minmax(0, 1fr));
+	justify-items: center;
+	gap: var(--space-1);
+	min-height: 0;
+	overflow-y: auto;
+	padding: var(--space-2);
+}
+
+.guestbook-composer__emoji-grid img {
+	width: 2rem;
+	height: 2rem;
+	object-fit: contain;
+}
+
+.guestbook-composer__error {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: 2.25rem;
+	margin-top: var(--space-2);
+	padding: var(--space-1) var(--space-2);
+	border: 1px solid color-mix(in srgb, #ca8a04 35%, transparent);
+	border-radius: var(--radius-small);
+	background: color-mix(in srgb, #facc15 10%, transparent);
+	color: var(--deep-text);
+	font-size: 0.72rem;
+}
+
+.guestbook-composer__error > svg {
+	flex: 0 0 auto;
+	color: #ca8a04;
+}
+
+.guestbook-composer__error > span {
+	min-width: 0;
+	flex: 1;
+}
+
+.guestbook-chat .guestbook-composer__error > button {
+	display: grid;
+	place-items: center;
+	flex: 0 0 auto;
+	width: 2rem;
+	height: 2rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-small);
+	background: transparent;
+	color: var(--guestbook-editor-muted);
+}
+
+.guestbook-chat .guestbook-composer__error > button:hover {
+	background: var(--guestbook-editor-hover);
+	color: var(--guestbook-editor-text);
+}
+
+:root.dark .guestbook-composer__error > svg {
+	color: #facc15;
+}
+
+.guestbook-announcement-modal__body ul {
+	padding-left: var(--space-5);
+	list-style: disc outside;
+}
+
+.guestbook-delete-modal__panel {
+	max-width: 30rem;
+}
+
+.guestbook-delete-modal__body p {
+	margin: 0;
+}
+
+.guestbook-delete-modal__body blockquote {
+	max-height: 8rem;
+	margin: var(--space-3) 0 0;
+	overflow: auto;
+	padding: var(--space-3);
+	border-left: 3px solid var(--guestbook-muted);
+	background: var(--guestbook-panel);
+	color: var(--deep-text);
+	font-size: 0.85rem;
+	white-space: pre-wrap;
+}
+
+.guestbook-delete-modal__error {
+	margin-top: var(--space-3);
+	color: var(--guestbook-danger);
+}
+
+.guestbook-delete-modal__actions {
+	gap: var(--space-2);
+}
+
+.guestbook-delete-modal__cancel,
+.guestbook-delete-modal__confirm {
+	min-height: var(--control-size);
+	padding: 0 var(--space-3);
+	border-radius: var(--radius-medium);
+	font-weight: 700;
+}
+
+.guestbook-delete-modal__cancel {
+	border: 1px solid var(--guestbook-line);
+	background: transparent;
+	color: var(--deep-text);
+}
+
+.guestbook-delete-modal__confirm {
+	border: 1px solid var(--guestbook-danger);
+	background: var(--guestbook-danger);
+	color: var(--page-bg);
+}
+
+.is-spinning {
+	animation: guestbook-spin 0.85s linear infinite;
+}
+
+@keyframes guestbook-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes guestbook-skeleton {
+	50% {
+		opacity: 0.45;
+	}
+}
+
+@keyframes guestbook-highlight {
+	0%,
+	100% {
+		box-shadow: 0 0 0 0 transparent;
+	}
+	20%,
+	70% {
+		box-shadow: 0 0 0 3px var(--primary);
+	}
+}
+
+@media (max-width: 768px) {
+	.guestbook-page {
+		min-height: 100vh;
+		min-height: 100dvh;
+	}
+
+	.guestbook-chat__messages,
+	.guestbook-chat__loading {
+		padding-right: var(--space-3);
+		padding-left: var(--space-3);
+	}
+
+	.guestbook-chat__sidebar {
+		position: fixed;
+		top: 0;
+		left: auto;
+		right: 0;
+		bottom: 0;
+		z-index: 7;
+		display: flex;
+		width: min(20rem, 88vw);
+		max-height: none;
+		border-radius: 0;
+		background: var(--page-bg);
+		box-shadow: none;
+		backdrop-filter: none;
+		transform: translateX(100%);
+		transition: transform 180ms ease;
+		pointer-events: none;
+	}
+
+	.guestbook-chat__sidebar.is-open {
+		transform: translateX(0);
+		pointer-events: auto;
+	}
+
+	.guestbook-chat__sidebar-overlay {
+		position: fixed;
+		inset: 0;
+		display: block;
+		z-index: 6;
+		padding: 0;
+		border: 0;
+		background: var(--guestbook-overlay);
+	}
+
+	.guestbook-message {
+		margin-bottom: var(--space-4);
+	}
+
+	.guestbook-message__main {
+		gap: var(--space-2);
+	}
+
+	.guestbook-message__avatar {
+		width: 2.25rem;
+		height: 2.25rem;
+	}
+
+	.guestbook-message__column {
+		max-width: calc(100% - 3.125rem);
+	}
+
+	/* 移动端没有悬停，操作按钮常驻显示在指纹行 */
+	.guestbook-message__tools {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.guestbook-message__bubble {
+		padding: var(--space-2) var(--space-3);
+	}
+
+	.guestbook-message__body,
+	.guestbook-message__body p {
+		font-size: 0.9rem;
+	}
+
+	.guestbook-message__quote {
+		width: calc(100% - var(--guestbook-avatar-size) / 2);
+		min-height: 2.75rem;
+		padding-top: var(--space-1);
+		padding-bottom: var(--space-1);
+	}
+
+	.guestbook-message__editor {
+		width: min(68vw, 24rem);
+	}
+
+	/* 留言页隐藏底部 dock，输入条直接贴底，不再预留它的高度 */
+	.guestbook-chat__composer-area {
+		padding-right: var(--space-3);
+		/* 只保留安全区，避免底部多出一条空白带 */
+		padding-bottom: env(safe-area-inset-bottom);
+		padding-left: var(--space-3);
+	}
+
+	.guestbook-chat__composer-area::after {
+		height: env(safe-area-inset-bottom);
+	}
+
+	/* 软键盘已经盖住底部安全区，键盘开启时不再额外留白 */
+	.guestbook-chat__composer-area:has(.guestbook-composer.is-keyboard-open) {
+		padding-bottom: 0;
+	}
+
+	.guestbook-chat__composer-area:has(.guestbook-composer.is-keyboard-open)::after {
+		height: 0;
+	}
+
+	.guestbook-composer {
+		padding: var(--space-2) var(--space-3);
+	}
+
+	.guestbook-chat__fallback-composer {
+		padding: var(--space-2) var(--space-3);
+	}
+
+	.guestbook-composer textarea {
+		font-size: 1rem;
+	}
+
+	.guestbook-composer textarea,
+	.guestbook-chat__fallback-textarea {
+		min-height: 3.5rem;
+	}
+
+	.guestbook-composer textarea {
+		max-height: min(40dvh, 18rem);
+		padding: var(--space-2) var(--space-3);
+	}
+
+	.guestbook-chat__fallback-textarea {
+		margin-top: var(--space-2);
+		margin-bottom: var(--space-2);
+	}
+
+	.guestbook-composer__footer,
+	.guestbook-composer__actions {
+		gap: var(--space-1);
+	}
+
+	.guestbook-composer__footer {
+		min-height: calc(var(--control-size) + var(--space-2));
+	}
+
+	.guestbook-chat .guestbook-composer__identity {
+		max-width: 6rem;
+		padding-right: 0.5rem;
+		padding-left: 0.5rem;
+		font-size: 0.68rem;
+	}
+
+	.guestbook-composer__error {
+		margin-left: 0;
+	}
+
+	.guestbook-composer__emojis {
+		right: var(--space-1);
+		left: var(--space-1);
+		width: auto;
+		max-width: none;
+		max-height: 42vh;
+	}
+
+	.guestbook-composer__emoji-grid {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+
+	/* ── 移动端统一使用桌面卡片布局，只精简底栏按钮 ── */
+	.guestbook-composer--mobile {
+		display: flex;
+		flex-direction: column;
+		padding: var(--space-2) var(--space-3);
+		border-radius: 1.5rem;
+	}
+
+	.guestbook-composer--mobile .guestbook-composer__error {
+		order: -1;
+		margin: 0 0 var(--space-1);
+		border-radius: var(--radius-medium);
+	}
+
+	.guestbook-composer--mobile .guestbook-composer__footer {
+		min-height: 2.75rem;
+		gap: var(--space-1);
+		padding: 0;
+	}
+
+	.guestbook-composer--mobile .guestbook-composer__tools {
+		gap: 0.125rem;
+	}
+
+	.guestbook-composer--mobile .guestbook-composer__tools button {
+		width: 2.25rem;
+		height: 2.25rem;
+	}
+
+	.guestbook-composer--mobile .guestbook-composer__actions {
+		gap: 0.25rem;
+	}
+
+	.guestbook-composer--mobile .guestbook-composer__send {
+		width: 2.5rem;
+		height: 2.5rem;
+	}
+
+	.guestbook-composer--mobile textarea {
+		min-height: 3.5rem;
+		max-height: min(40dvh, 18rem);
+		padding: var(--space-2) var(--space-1);
+		font-size: 1rem;
+	}
+
+	.guestbook-composer--mobile .guestbook-composer__voice {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		min-height: 3.5rem;
+		padding: 0 var(--space-2);
+		border: 0;
+		border-radius: var(--radius-medium);
+		background: transparent;
+		color: var(--guestbook-editor-text);
+		font: inherit;
+		font-size: 0.95rem;
+		font-weight: 650;
+		touch-action: none;
+		user-select: none;
+		-webkit-user-select: none;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.guestbook-composer--mobile .guestbook-composer__editor.is-listening .guestbook-composer__voice {
+		background: var(--guestbook-editor-hover);
+		color: var(--guestbook-link);
+	}
+
+	.guestbook-composer--mobile .guestbook-composer__image-preview {
+		margin: 0 0 var(--space-1);
+	}
+
+	.guestbook-composer--mobile .guestbook-composer__reply {
+		border-radius: var(--radius-medium);
+	}
+
+	/* 表情面板从输入卡上方弹出，避免挤占输入区 */
+	.guestbook-composer--mobile .guestbook-composer__emojis {
+		bottom: calc(100% + var(--space-2));
+	}
+
+	/* 留言页用顶部返回 + 汉堡替代底部 dock：隐藏 dock，并让汉堡复用导航抽屉。
+	   两条规则都用 :has(.guestbook-page) 锁定本页，Swup 换页后自动恢复 */
+	body:has(.guestbook-page) .mobile-dock,
+	body:has(.guestbook-page) .mobile-dock__overlay {
+		display: none !important;
+	}
+
+	body:has(.guestbook-page) #nav-menu-panel.nav-drawer {
+		display: flex !important;
+	}
+
+	body:has(.guestbook-page) #nav-drawer-overlay.nav-drawer-overlay {
+		display: block !important;
+	}
+
+	.guestbook-chat__mobile-bar {
+		position: sticky;
+		top: 0;
+		z-index: 5;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding:
+			calc(var(--space-2) + env(safe-area-inset-top))
+			var(--space-3)
+			var(--space-2);
+		background: color-mix(in srgb, var(--page-bg) 86%, transparent);
+		backdrop-filter: blur(1rem) saturate(1.2);
+	}
+
+	.guestbook-chat__mobile-action {
+		display: grid;
+		place-items: center;
+		width: var(--control-size);
+		height: var(--control-size);
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-full);
+		background: transparent;
+		color: var(--deep-text);
+		transition: background-color 160ms ease;
+	}
+
+	.guestbook-chat__mobile-action:hover,
+	.guestbook-chat__mobile-action:focus-visible {
+		background: var(--guestbook-editor-hover);
+	}
+}
+
+@media (max-width: 480px) {
+	.guestbook-message__edit-actions,
+	.guestbook-message__edit-buttons {
+		gap: var(--space-1);
+	}
+
+	.guestbook-message__edit-tools {
+		gap: 0;
+	}
+
+	.guestbook-message__edit-tool {
+		width: 1.75rem;
+		height: 1.75rem;
+	}
+
+	.guestbook-message__edit-count {
+		font-size: 0.64rem;
+	}
+
+	.guestbook-message__edit-cancel,
+	.guestbook-message__edit-save {
+		height: 2rem;
+		padding: 0 0.7rem;
+		font-size: 0.76rem;
+	}
+
+	.guestbook-message__edit-save {
+		padding: 0 0.8rem;
+	}
+}
+
+@media (max-width: 360px) {
+	.guestbook-composer__tools button {
+		width: 2.25rem;
+		height: 2.25rem;
+	}
+
+	.guestbook-composer__tools .guestbook-chat__dock-chip {
+		min-width: 2.25rem;
+		padding: 0 0.375rem;
+		font-size: 0.7rem;
+	}
+
+	.guestbook-composer__actions {
+		gap: 0.1875rem;
+	}
+
+	.guestbook-chat .guestbook-composer__identity {
+		max-width: 5.5rem;
+		padding-right: 0.5rem;
+		padding-left: 0.5rem;
+		font-size: 0.75rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.guestbook-chat *,
+	.guestbook-chat *::before,
+	.guestbook-chat *::after {
+		scroll-behavior: auto !important;
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/* ------------------------------------------------------------
+   本站布局适配：全屏留言板、隐藏页脚/悬浮坞、消息区内滚、输入框底部固定
+   （源样式按另一版本的布局 ID/页脚类名编写，这里用本站实际的
+   #content-wrapper[data-no-sidebar="guestbook"]、[data-site-footer] 锁定本页）
+   ------------------------------------------------------------ */
+html:has(.guestbook-page) {
+	overflow: hidden;
+}
+
+body:has(.guestbook-page) {
+	overflow: hidden !important;
+}
+
+html:has(.guestbook-page) [data-site-footer],
+html:has(.guestbook-page) .site-footer,
+html:has(.guestbook-page) #mobile-dock,
+html:has(.guestbook-page) #unified-dock,
+html:has(.guestbook-page) #left-sidebar-wrapper,
+html:has(.guestbook-page) #left-sidebar-dynamic,
+html:has(.guestbook-page) #right-sidebar-static,
+html:has(.guestbook-page) #right-sidebar-dynamic,
+html:has(.guestbook-page) #mobile-bottom-sidebar,
+html:has(.guestbook-page) #bottom-sidebar,
+html:has(.guestbook-page) .sidebar-sticky-bottom {
+	display: none !important;
+}
+
+html:has(.guestbook-page) #main-content-wrapper {
+	overflow: hidden;
+}
+
+html:has(.guestbook-page) #main-grid {
+	padding-right: 0 !important;
+	padding-left: 0 !important;
+}
+
+html:has(.guestbook-page) #content-wrapper[data-no-sidebar="guestbook"] {
+	width: 100%;
+	max-width: 100%;
+	height: calc(100dvh - 5.5rem);
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+}
+
+html:has(.guestbook-page) .guestbook-page {
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	margin: 0;
+	overflow: hidden;
+}
+
+html:has(.guestbook-page) .guestbook-page .guestbook-chat {
+	flex: 1 1 0;
+	height: 100%;
+	min-height: 0;
+	overflow: hidden;
+}
+
+@media (max-width: 768px) {
+	html:has(.guestbook-page) #content-wrapper[data-no-sidebar="guestbook"] {
+		height: 100dvh;
+	}
+}
+
+.guestbook-chat__messages {
+	flex: 1 1 0;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.guestbook-chat__composer-area {
+	flex-shrink: 0;
+}

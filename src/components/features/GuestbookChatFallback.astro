@@ -1,0 +1,45 @@
+---
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+
+const skeletonRows = Array.from({ length: 6 });
+---
+
+<section
+	class="guestbook-chat guestbook-chat--fallback"
+	aria-label={i18n(I18nKey.gbTitle)}
+	aria-busy="true"
+>
+	<div class="guestbook-chat__workspace">
+		<div class="guestbook-chat__conversation">
+			<div class="guestbook-chat__loading" aria-label={i18n(I18nKey.gbLoadingAria)}>
+				{skeletonRows.map((_, index) => (
+					<div class:list={["guestbook-chat__skeleton", { "is-admin": index % 3 === 2 }]}>
+						<div class="guestbook-chat__skeleton-avatar"></div>
+						<div class="guestbook-chat__skeleton-copy">
+							<div class="guestbook-chat__skeleton-name"></div>
+							<div class="guestbook-chat__skeleton-bubble"></div>
+							<div class="guestbook-chat__skeleton-meta"></div>
+						</div>
+					</div>
+				))}
+			</div>
+
+			<div class="guestbook-chat__composer-area">
+				<footer class="guestbook-chat__fallback-composer" aria-hidden="true">
+					<div class="guestbook-chat__fallback-editor">
+						<div class="guestbook-chat__fallback-textarea"></div>
+						<div class="guestbook-chat__fallback-toolbar">
+							<span class="guestbook-chat__fallback-tool"></span>
+							<div>
+								<span class="guestbook-chat__fallback-count"></span>
+								<span class="guestbook-chat__fallback-login"></span>
+								<span class="guestbook-chat__fallback-send"></span>
+							</div>
+						</div>
+					</div>
+				</footer>
+			</div>
+		</div>
+	</div>
+</section>

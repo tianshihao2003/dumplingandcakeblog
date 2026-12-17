@@ -10,8 +10,10 @@ type: "none" | "waline" | "twikoo" | "giscus" | "disqus" | "artalk";
 
 - 文章评论与说说评论共用入口，但各自加载逻辑不同。
 - Waline 需要 `PUBLIC_WALINE_SERVER`；邮箱是否必填在 `waline` 段配置。
-- 全站评论区统一使用同一套组件：`src/components/comment/CommentSection.svelte`（输入卡 + 楼中楼 + 表情/图片），样式在 `styles/components/comment-section.css`，宽度 `55rem` 居中；覆盖文章、留言板、友链、书架、影视与游戏、足迹、置顶说说、说说中单条动态的评论弹窗。
-- 各页面只需传不同 `path`：文章 `/posts/<slug>`、留言板 `/guestbook/`、友链 `/friends/`、书架 `/books/`、影视与游戏 `/movies-games/`、足迹 `/life/places/`、说说 `/moments/`、置顶说说 `/moments/pinned/`。
+- 全站文章等评论区统一使用同一套组件：`src/components/comment/CommentSection.svelte`（输入卡 + 楼中楼 + 表情/图片），样式在 `styles/components/comment-section.css`，宽度 `55rem` 居中；覆盖文章、友链、书架、影视与游戏、足迹、置顶说说。
+- 各页面只需传不同 `path`：文章 `/posts/<slug>`、友链 `/friends/`、书架 `/books/`、影视与游戏 `/movies-games/`、足迹 `/life/places/`、说说 `/moments/`、置顶说说 `/moments/pinned/`。
+- `/guestbook/` 留言板单独使用`src/components/features/GuestbookChat.svelte`（Composer + Message 子组件），沿用 `guestbookConfig` 公告、`utils/guestbook-chat` 数据规范与 `guestbook-chat.css`；桌面/手机全屏显示、无页脚与底部悬浮坞、标题栏与底栏输入框固定在视口，中间消息区独立滚动，支持公告弹窗、成员侧栏、表情/图片、语音输入与评论管理。
+- 说说单条动态的评论弹窗使用 `src/components/moments/MomentCommentChat.svelte`，悬浮卡片内复用同一套 `GuestbookChatComposer` / `GuestbookChatMessage` 与 `guestbook-chat.css`，并保留 `>>MOMENT>>…<<MOMENT<<` 引用动态机制。
 - 说说旧评论中的 `>>MOMENT>>…<<MOMENT<<` 与回复标记在展示时自动清理；从动态卡片打开评论弹窗仍会带上当前动态引用。
 - 关掉评论后，页面不会渲染评论区，也不会请求评论服务。
 

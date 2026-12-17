@@ -1,5 +1,4 @@
 ---
-import { Icon } from "astro-icon/components";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 
@@ -19,127 +18,53 @@ const {
 	sectionId,
 } = Astro.props;
 
-// SSR 端分别计算移动端和桌面端的总页数，供初始渲染使用
-const totalPagesMobile = Math.ceil(totalItems / itemsPerPageMobile);
-const totalPagesDesktop = Math.ceil(totalItems / itemsPerPage);
-
-function generatePageNumbers(current: number, total: number) {
-	const delta = 2;
-	const rangeWithDots: (number | string)[] = [];
-
-	if (total <= 7) {
-		for (let i = 1; i <= total; i++) rangeWithDots.push(i);
-		return rangeWithDots;
-	}
-
-	const left = Math.max(2, current - delta);
-	const right = Math.min(total - 1, current + delta);
-
-	rangeWithDots.push(1);
-	if (left > 2) rangeWithDots.push("...");
-	for (let i = left; i <= right; i++) rangeWithDots.push(i);
-	if (right < total - 1) rangeWithDots.push("...");
-	if (total > 1) rangeWithDots.push(total);
-
-	return rangeWithDots;
-}
-
-const desktopPageNumbers = generatePageNumbers(currentPage, totalPagesDesktop);
+// SSR 初始值按移动端条数算，客户端初始化时会按当前视口重算
+const totalPages = Math.ceil(totalItems / itemsPerPageMobile);
 ---
 
 {totalItems > 0 && (
 	<div
-		class="bangumi-pagination responsive-pagination flex justify-center items-center mt-8"
+		class="site-pagination"
 		data-pagination-section={sectionId}
 	>
-		<!-- Mobile simplified pagination -->
-		<div class="mobile-pagination items-center gap-4">
+		<div class="site-pagination__inner">
 			<button
 				type="button"
-				class="btn-card flex items-center justify-center w-11 h-11 rounded-[0.5rem] bg-[var(--card-bg)] border border-[var(--line-divider)] text-[var(--primary)] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--btn-card-bg-hover)] transition-all duration-150"
+				class="site-pagination__btn"
 				data-page="prev"
-				data-section={sectionId}
 				disabled={currentPage === 1}
 				aria-label={i18n(I18nKey.bangumiPrevPage)}
 			>
-				<Icon name="material-symbols:chevron-left-rounded" class="text-[1.75rem]" />
+				<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
 			</button>
 
-			<div class="bg-[var(--card-bg)] flex items-center rounded-[0.5rem] px-3.5 h-11 gap-1.5 border border-dashed border-[var(--line-divider)] shadow-sm">
-				<span class="mobile-current-page text-sm font-bold text-[var(--primary)] tabular-nums">{currentPage}</span>
-				<span class="text-sm text-[var(--content-meta)]">/</span>
-				<span class="mobile-total-pages text-sm font-bold text-[var(--content-meta)] tabular-nums">{totalPagesMobile}</span>
+			<div class="site-pagination__field shadow-sm">
+				<input
+					class="site-pagination__input"
+					type="text"
+					inputmode="numeric"
+					autocomplete="off"
+					aria-label="输入页码后回车跳转"
+					title="输入页码后回车跳转；留空回车跳到最后页"
+					value={currentPage}
+					data-page-input
+				/>
+				<span class="site-pagination__slash">/</span>
+				<span class="site-pagination__total" data-page-total>{totalPages}</span>
 			</div>
 
 			<button
 				type="button"
-				class="btn-card flex items-center justify-center w-11 h-11 rounded-[0.5rem] bg-[var(--card-bg)] border border-[var(--line-divider)] text-[var(--primary)] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--btn-card-bg-hover)] transition-all duration-150"
+				class="site-pagination__btn"
 				data-page="next"
-				data-section={sectionId}
-				disabled={currentPage >= totalPagesMobile}
+				disabled={currentPage >= totalPages}
 				aria-label={i18n(I18nKey.bangumiNextPage)}
 			>
-				<Icon name="material-symbols:chevron-right-rounded" class="text-[1.75rem]" />
-			</button>
-		</div>
-
-		<!-- Desktop full pagination -->
-		<div class="desktop-pagination items-center gap-4">
-			<button
-				type="button"
-				class="btn-card flex items-center justify-center w-11 h-11 rounded-[0.5rem] bg-[var(--card-bg)] border border-[var(--line-divider)] text-[var(--primary)] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--btn-card-bg-hover)] transition-all duration-150"
-				data-page="prev"
-				data-section={sectionId}
-				disabled={currentPage === 1}
-				aria-label={i18n(I18nKey.bangumiPrevPage)}
-			>
-				<Icon name="material-symbols:chevron-left-rounded" class="text-[1.75rem]" />
-			</button>
-
-			<div
-				class="flex flex-row items-center gap-2 text-neutral-700 dark:text-neutral-300 font-bold"
-				data-page-numbers={sectionId}
-			>
-				{desktopPageNumbers.map((pageItem) => (
-					pageItem === "..." ? (
-						<Icon name="material-symbols:more-horiz" class="mx-1 text-[var(--content-meta)]" />
-					) : (
-						<button
-							type="button"
-							class:list={[
-								"bangumi-page-btn w-11 h-11 flex items-center justify-center font-bold text-base rounded-[0.5rem] overflow-hidden transition-all duration-150 border",
-								{
-									"bg-[var(--primary)] text-white dark:text-black/70 border-[var(--primary)]": pageItem === currentPage,
-									"bg-[var(--card-bg)] border-[var(--line-divider)] hover:bg-[var(--btn-card-bg-hover)] text-neutral-700 dark:text-neutral-300 active:scale-90": pageItem !== currentPage
-								}
-							]}
-							data-page={pageItem}
-							data-section={sectionId}
-							aria-label={`${pageItem}`}
-							aria-current={pageItem === currentPage ? "page" : undefined}
-						>
-							{pageItem}
-						</button>
-					)
-				))}
-			</div>
-
-			<button
-				type="button"
-				class="btn-card flex items-center justify-center w-11 h-11 rounded-[0.5rem] bg-[var(--card-bg)] border border-[var(--line-divider)] text-[var(--primary)] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--btn-card-bg-hover)] transition-all duration-150"
-				data-page="next"
-				data-section={sectionId}
-				disabled={currentPage >= totalPagesDesktop}
-				aria-label={i18n(I18nKey.bangumiNextPage)}
-			>
-				<Icon name="material-symbols:chevron-right-rounded" class="text-[1.75rem]" />
+				<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
 			</button>
 		</div>
 	</div>
 )}
-
-<!-- Tailwind safelist for JS-generated pagination buttons (avoid purge → 直角) -->
-<div class="hidden w-11 h-11 rounded-[0.5rem] bg-[var(--primary)] text-white dark:text-black/70 border border-[var(--primary)] bg-[var(--card-bg)] border-[var(--line-divider)] hover:bg-[var(--btn-card-bg-hover)] text-neutral-700 dark:text-neutral-300" aria-hidden="true"></div>
 
 <script is:inline define:vars={{ itemsPerPage, itemsPerPageMobile, sectionId }}>
 	(function() {
@@ -162,11 +87,18 @@ const desktopPageNumbers = generatePageNumbers(currentPage, totalPagesDesktop);
 			const pagination = document.querySelector(`[data-pagination-section="${sectionId}"]`);
 			if (!pagination) return;
 
-			function updateMobileDisplay() {
-				const el = pagination.querySelector('.mobile-current-page');
-				if (el) el.textContent = currentPage.toString();
-				const totalEl = pagination.querySelector('.mobile-total-pages');
-				if (totalEl) totalEl.textContent = getTotalPages(getItemsPerPage()).toString();
+			const prevBtn = pagination.querySelector('[data-page="prev"]');
+			const nextBtn = pagination.querySelector('[data-page="next"]');
+			const totalEl = pagination.querySelector('[data-page-total]');
+			const inputEl = pagination.querySelector('[data-page-input]');
+
+			function syncControls(total) {
+				if (prevBtn) prevBtn.disabled = currentPage === 1;
+				if (nextBtn) nextBtn.disabled = currentPage >= total;
+				if (totalEl) totalEl.textContent = total.toString();
+				if (inputEl && document.activeElement !== inputEl) {
+					inputEl.value = currentPage.toString();
+				}
 			}
 
 			function updatePage() {
@@ -182,80 +114,61 @@ const desktopPageNumbers = generatePageNumbers(currentPage, totalPagesDesktop);
 					items[i].style.display = 'block';
 				}
 
-				updatePaginationButtons(total);
-				updateMobileDisplay();
+				syncControls(total);
 			}
 
-			function generatePageNumbers(current, total) {
-				const delta = 2;
-				const rangeWithDots = [];
-				if (total <= 7) {
-					for (let i = 1; i <= total; i++) rangeWithDots.push(i);
-					return rangeWithDots;
-				}
-				const left = Math.max(2, current - delta);
-				const right = Math.min(total - 1, current + delta);
-				rangeWithDots.push(1);
-				if (left > 2) rangeWithDots.push('...');
-				for (let i = left; i <= right; i++) rangeWithDots.push(i);
-				if (right < total - 1) rangeWithDots.push('...');
-				if (total > 1) rangeWithDots.push(total);
-				return rangeWithDots;
+			function goToPage(target) {
+				const total = getTotalPages(getItemsPerPage());
+				currentPage = Math.max(1, Math.min(total, target));
+				if (inputEl) inputEl.value = currentPage.toString();
+				updatePage();
 			}
 
-			function updatePaginationButtons(total) {
-				const prevButtons = pagination.querySelectorAll('[data-page="prev"]');
-				const nextButtons = pagination.querySelectorAll('[data-page="next"]');
-				const pageNumbersContainer = pagination.querySelector(`[data-page-numbers="${sectionId}"]`);
-
-				prevButtons.forEach(btn => { btn.disabled = currentPage === 1; });
-				nextButtons.forEach(btn => { btn.disabled = currentPage >= total; });
-
-				if (pageNumbersContainer) {
-					pageNumbersContainer.innerHTML = '';
-					generatePageNumbers(currentPage, total).forEach(pageItem => {
-						if (pageItem === '...') {
-							const wrapper = document.createElement('span');
-							wrapper.innerHTML = '<svg class="mx-1" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>';
-							pageNumbersContainer.appendChild(wrapper.firstChild);
-						} else {
-							const btn = document.createElement('button');
-							btn.className = pageItem === currentPage
-								? 'bangumi-page-btn w-11 h-11 flex items-center justify-center font-bold text-base rounded-[0.5rem] overflow-hidden bg-[var(--primary)] text-white dark:text-black/70 border border-[var(--primary)]'
-								: 'bangumi-page-btn w-11 h-11 flex items-center justify-center font-bold text-base rounded-[0.5rem] overflow-hidden bg-[var(--card-bg)] border border-[var(--line-divider)] hover:bg-[var(--btn-card-bg-hover)] text-neutral-700 dark:text-neutral-300 active:scale-90';
-							btn.dataset.page = pageItem.toString();
-							btn.dataset.section = sectionId;
-							btn.textContent = pageItem.toString();
-							btn.addEventListener('click', function() {
-								currentPage = pageItem;
-								updatePage();
-							});
-							pageNumbersContainer.appendChild(btn);
-						}
-					});
-				}
-			}
-
-			// Prev/next button handlers
-			pagination.querySelectorAll('[data-page]').forEach(btn => {
-				btn.addEventListener('click', function() {
-					const action = this.dataset.page;
-					const pg = getItemsPerPage();
-					const total = getTotalPages(pg);
-
-					if (action === 'prev') {
-						currentPage = Math.max(1, currentPage - 1);
-					} else if (action === 'next') {
-						currentPage = Math.min(total, currentPage + 1);
-					} else {
-						currentPage = parseInt(action);
-					}
-
-					updatePage();
+			if (prevBtn) {
+				prevBtn.addEventListener('click', function() {
+					goToPage(currentPage - 1);
 				});
-			});
+			}
+			if (nextBtn) {
+				nextBtn.addEventListener('click', function() {
+					goToPage(currentPage + 1);
+				});
+			}
 
-			// Listen for filter changes
+			if (inputEl) {
+				inputEl.addEventListener('input', function() {
+					// 只保留数字；空字符串要保留（供「留空跳末页」用）
+					const digits = inputEl.value.replace(/\D/g, '');
+					if (digits !== inputEl.value) inputEl.value = digits;
+				});
+				inputEl.addEventListener('focus', function() {
+					requestAnimationFrame(function() {
+						if (document.activeElement === inputEl) inputEl.select();
+					});
+				});
+				inputEl.addEventListener('keydown', function(event) {
+					if (event.key === 'Enter') {
+						event.preventDefault();
+						const raw = inputEl.value.trim();
+						const total = getTotalPages(getItemsPerPage());
+						// 留空回车 → 跳到最后一页
+						const parsed = raw === '' ? total : Number.parseInt(raw, 10);
+						const target = Number.isNaN(parsed) ? currentPage : parsed;
+						goToPage(target);
+						inputEl.value = currentPage.toString();
+						return;
+					}
+					if (event.key === 'Escape') {
+						event.preventDefault();
+						inputEl.blur();
+					}
+				});
+				inputEl.addEventListener('blur', function() {
+					inputEl.value = currentPage.toString();
+				});
+			}
+
+			// 筛选变化后回到第一页
 			pagination.addEventListener('updatePagination', function() {
 				currentPage = 1;
 				updatePage();
@@ -268,12 +181,12 @@ const desktopPageNumbers = generatePageNumbers(currentPage, totalPagesDesktop);
 				resizeTimer = setTimeout(function() {
 					const wasMobile = isMobile;
 					isMobile = window.innerWidth < 768;
-					// If breakpoint crossed, reset to page 1 and re-render
+					// 跨断点换每页条数，回到第一页重排
 					if (wasMobile !== isMobile) {
 						currentPage = 1;
 						updatePage();
 					} else {
-						updateMobileDisplay();
+						syncControls(getTotalPages(getItemsPerPage()));
 					}
 				}, 150);
 			});
@@ -288,47 +201,3 @@ const desktopPageNumbers = generatePageNumbers(currentPage, totalPagesDesktop);
 		}
 	})();
 </script>
-
-<style>
-	.responsive-pagination {
-		max-width: 100%;
-		overflow-x: auto;
-		-webkit-overflow-scrolling: touch;
-	}
-
-	.mobile-pagination {
-		display: flex;
-		padding: 0 0.5rem;
-	}
-
-	.desktop-pagination {
-		display: none;
-	}
-
-	/* 统一为 3/9 简化样式，桌面/移动同款（对齐图片） */
-	@media (min-width: 768px) {
-		.mobile-pagination { display: flex; }
-		.desktop-pagination { display: none; }
-	}
-
-	.bangumi-page-btn {
-		transition: all 0.15s ease-[var(--ease-standard)];
-	}
-
-	@media (hover: none) and (pointer: coarse) {
-		.bangumi-page-btn,
-		.btn-card[data-page] {
-			min-height: 40px;
-			min-width: 40px;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.bangumi-page-btn,
-		.btn-card[data-page] {
-			transition: none;
-		}
-	}
-</style>
-<!-- Tailwind safelist for JS-generated pagination buttons (avoid purge → 直角) -->
-<div class="hidden w-11 h-11 rounded-lg bg-[var(--primary)] text-white dark:text-black/70 border border-[var(--primary)] bg-[var(--card-bg)] border-[var(--line-divider)] hover:bg-[var(--btn-card-bg-hover)] text-neutral-700 dark:text-neutral-300 rounded-lg border-dashed" aria-hidden="true"></div>

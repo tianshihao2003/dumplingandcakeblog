@@ -302,6 +302,8 @@ export function normalizeMomentComment(
 ): MomentChatMessage {
 	const raw = comment.orig || htmlToPlainText(comment.comment);
 	const parsed = parseMomentMessageBody(raw);
+	// 兼容统一评论区用原生 pid/rid 提交的回复，历史动态回复仍走正文标记
+	const nativeReply = "pid" in comment && comment.pid ? comment.pid : null;
 
 	const nick = comment.nick || "匿名访客";
 	const isAdmin =
@@ -310,6 +312,7 @@ export function normalizeMomentComment(
 	return {
 		id: String(comment.objectId),
 		objectId: comment.objectId,
+		rootId: "rid" in comment ? comment.rid : comment.objectId,
 		userId: comment.user_id,
 		nick,
 		avatar: comment.avatar || "",
@@ -322,8 +325,11 @@ export function normalizeMomentComment(
 		addr: comment.addr,
 		label: comment.label,
 		isAdmin,
-		replyToId: parsed.replyToId,
-		replyToNick: parsed.replyToNick,
+		replyToId: nativeReply ? String(nativeReply) : parsed.replyToId,
+		replyToNick:
+			nativeReply && "reply_user" in comment
+				? comment.reply_user?.nick
+				: parsed.replyToNick,
 		status: comment.status,
 	};
 }

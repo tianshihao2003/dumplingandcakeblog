@@ -381,28 +381,6 @@ function goToPage(page: number) {
 	});
 }
 
-function generatePageNumbers(
-	current: number,
-	total: number,
-): (number | string)[] {
-	const delta = 2;
-	const rangeWithDots: (number | string)[] = [];
-	if (total <= 7) {
-		for (let i = 1; i <= total; i++) rangeWithDots.push(i);
-		return rangeWithDots;
-	}
-	const left = Math.max(2, current - delta);
-	const right = Math.min(total - 1, current + delta);
-	rangeWithDots.push(1);
-	if (left > 2) rangeWithDots.push("...");
-	for (let i = left; i <= right; i++) rangeWithDots.push(i);
-	if (right < total - 1) rangeWithDots.push("...");
-	if (total > 1) rangeWithDots.push(total);
-	return rangeWithDots;
-}
-
-const pageNumbers = $derived(generatePageNumbers(currentPage, totalPages));
-
 // 注意：不要把 currentPage 回写成 pageInput 的 $effect——那会在用户清空输入框时
 // 把状态又改回当前页，导致「留空回车跳末页」失效。
 // 输入框显示由模板的 value={pageInput} 单向驱动，翻页时在 goToPage 里同步。
@@ -773,21 +751,21 @@ $effect(() => {
 	</div>
 
 	{#if totalPages > 1}
-		<div class="article-list-pagination">
-			<div class="article-list-pagination__inner article-list-pagination__inner--simple">
+		<div class="site-pagination">
+			<div class="site-pagination__inner">
 				<button
 					type="button"
-					class="article-list-pagination__btn"
+					class="site-pagination__btn"
 					disabled={currentPage === 1}
 					aria-label="上一页"
 					onclick={() => goToPage(currentPage - 1)}
 				>
-					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
 				</button>
 
-				<div class="bg-[var(--card-bg)] flex items-center rounded-[0.5rem] px-3.5 h-11 gap-1 border border-dashed border-[var(--line-divider)] shadow-sm transition-colors focus-within:border-[var(--primary)]">
+				<div class="site-pagination__field shadow-sm">
 					<input
-						class="article-list-pagination__input tabular-nums"
+						class="site-pagination__input"
 						type="text"
 						inputmode="numeric"
 						autocomplete="off"
@@ -799,18 +777,18 @@ $effect(() => {
 						onfocus={handlePageFocus}
 						onblur={handlePageBlur}
 					/>
-					<span class="text-sm text-[var(--content-meta)]">/</span>
-					<span class="text-sm font-bold text-[var(--content-meta)] tabular-nums">{totalPages}</span>
+					<span class="site-pagination__slash">/</span>
+					<span class="site-pagination__total">{totalPages}</span>
 				</div>
 
 				<button
 					type="button"
-					class="article-list-pagination__btn"
+					class="site-pagination__btn"
 					disabled={currentPage === totalPages}
 					aria-label="下一页"
 					onclick={() => goToPage(currentPage + 1)}
 				>
-					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
 				</button>
 			</div>
 		</div>

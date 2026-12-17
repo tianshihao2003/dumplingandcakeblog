@@ -11,7 +11,7 @@
 | `/categories/` | 分类知识图谱（分类没有独立页面，分类链接都落这里） | `siteConfig.pages.categories` |
 | `/moments/` | 说说 / 闪念 | `momentConfig` |
 | `/friends/` | 友链（按 tags 折叠分组 + 对话气泡 / 注意事项 / 本站信息复制） | `friendsConfig`（页面文案）+ `content/友链/`（数据） |
-| `/guestbook/` | 留言板 | `guestbookConfig` |
+| `/guestbook/` | 留言板（独立聊天室 UI，全屏无页脚，输入框固定底部） | `guestbookConfig` |
 | `/books/` | 书架（有限 3D 书架，点书翻转看笔记，保留页头统计） | `content/书影音游/book` |
 | `/books/<slug>/` | 书籍阅读笔记（文章详情同款 UI + 目录 + 评论） | `content/书影音游/book` |
 | `/movies-games/` | 影视与游戏 | `content/书影音游/game` |
