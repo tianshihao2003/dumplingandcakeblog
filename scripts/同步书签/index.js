@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 
 /**
- * 同步 Chrome 书签 → Obsidian 源库的 blog/导航（Chrome 是唯一数据源）
+ * 同步 Chrome 书签 → 博客仓库的 src/content/导航（Chrome 是唯一数据源）
  *
  * 用法：
  *   pnpm cli bookmarks [--dry-run] [--nav-dir <路径>]
  *
- * 写入目标默认是 Obsidian 库的 blog/导航（可用 OBSIDIAN_BLOG_DIR 或 --nav-dir 改）。
- * 博客仓库 src/content 只是发布副本：同步完导航后跑桌面「博客站-一键发布.bat」
- * （pnpm sync 复制内容 → pnpm images 图床化 → commit + push）才会到线上。
- * 禁忌：本脚本只写导航目录内的 .md，绝不碰 Obsidian 库其他任何文件。
+ * 导航自 2026-12-19 起不再留存 Obsidian，直接以博客仓库 src/content/导航 为源
+ * （可用 BLOG_REPO_DIR 或 --nav-dir 改）。其余内容集合（文章/动态/书影音游）
+ * 仍以 Obsidian 为源，由 pnpm sync 三方同步；导航不在 sync 范围内，不会被它碰。
+ * 同步完导航后跑桌面「博客站-一键发布.bat」（sync → 图床 → commit + push）才到线上。
+ * 禁忌：本脚本只写导航目录内的 .md，绝不碰 Obsidian 库任何文件、也不碰仓库其他内容。
  *
  * 数据源（按顺序合并，同 URL 去重）：
  *   Chrome/User Data/Default/AccountBookmarks  登录账号里的书签
@@ -34,16 +35,22 @@ import os from "node:os";
 
 const DRY = process.argv.includes("--dry-run");
 
-// 唯一内容源是 Obsidian 库的 blog/；导航只是其中的一个子目录
-const BLOG_DIR =
-	process.env.OBSIDIAN_BLOG_DIR ||
-	String.raw`B:\Obsidian Vault Collection\Obsidian Vault content\blog`;
+// 导航的唯一源是博客仓库的 src/content/导航（不再经过 Obsidian）
+const REPO_DIR =
+	process.env.BLOG_REPO_DIR ||
+	String.raw`E:\GithubProgect\MyRunProject\dumplingandcakeblog`;
 const navArgIdx = process.argv.indexOf("--nav-dir");
 const NAV_DIR = path.resolve(
 	navArgIdx !== -1 && process.argv[navArgIdx + 1]
 		? process.argv[navArgIdx + 1]
-		: path.join(BLOG_DIR, "导航"),
+		: path.join(REPO_DIR, "src", "content", "导航"),
 );
+
+// 目标目录必须已存在：缺失时宁可中止，也不把全部书签当新条目重建（会丢手写描述）
+if (!fs.existsSync(NAV_DIR)) {
+	console.error(`导航目录不存在，已中止: ${NAV_DIR}\n先确认目录位置，或用 --nav-dir 指定。`);
+	process.exit(1);
+}
 
 // 禁忌防线：任何写/删路径必须落在导航目录内，越界立即中止
 const NAV_ROOT = NAV_DIR + path.sep;
