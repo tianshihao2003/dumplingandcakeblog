@@ -1,7 +1,11 @@
 import { onNavigation } from "@/utils/swup-lifecycle";
 
 const DEFAULT_HIDE_DELAY = 0;
-const DEFAULT_MAX_WAIT = 8000;
+/**
+ * 首屏就绪等待上限（ms）：只等图片与字体，超时直接退场。
+ * 不再依赖 window.load —— 慢网下它会被远程图片/字体拖到几十秒。
+ */
+const DEFAULT_MAX_WAIT = 3000;
 /** waitForPageLoaderHidden 的兜底上限，比 DEFAULT_MAX_WAIT 更宽，正常路径不会走到 */
 const DEFAULT_HIDDEN_WAIT = 10000;
 
@@ -21,6 +25,8 @@ const PROGRESS_MAX_SPEED = 2.4;
 const PROGRESS_MIN_SPEED = 0.02;
 /** 视觉值最多领先真实进度 3.5%，既保持一直在动，又不至于说谎 */
 const PROGRESS_CREEP = 0.035;
+/** 超时兜底时的进度上限：页面还没真正就绪，只收在 99% 直接退场，不画到 100% */
+const PROGRESS_TIMEOUT_CAP = 0.99;
 /** 画满后停一下再退场，100% 才有「完成」的存在感 */
 const PROGRESS_HOLD = 120;
 
@@ -148,17 +154,19 @@ export function trackPageReadiness({
 			}),
 		),
 	);
-	const fontSettled = (documentRef.fonts?.ready ?? Promise.resolve()).then(
-		() => {
+	const fontSettled = Promise.resolve(documentRef.fonts?.ready)
+		.catch(() => null)
+		.then(() => {
 			fontsDone = true;
 			report();
-		},
-	);
+		});
 
 	return withTimeout(Promise.all([imageSettled, fontSettled]), maxWait).then(
-		() => {
+		(result) => {
 			closed = true;
-			onProgress?.(1);
+			// Promise.all 完成时带回结果数组；withTimeout 超时则是无值 resolve（undefined）。
+			// 超时不把进度补满到 100%：页面尚未真正就绪，停在 99% 直接退场。
+			onProgress?.(result === undefined ? PROGRESS_TIMEOUT_CAP : 1);
 		},
 	);
 }
@@ -195,7 +203,8 @@ function createProgressPainter({ ring, percent, window: windowRef }) {
 		last = now;
 		// 没到 100% 之前最多领先真实进度 3.5%，并封顶在 99%：
 		// 环和数字都不会在页面还没就绪时先报「100%」
-		const ceiling = target >= 1 ? 1 : Math.min(0.99, target + PROGRESS_CREEP);
+		const ceiling =
+			target >= 1 ? 1 : Math.min(PROGRESS_TIMEOUT_CAP, target + PROGRESS_CREEP);
 		const diff = ceiling - shown;
 		if (diff <= 0) {
 			frame = 0;
@@ -538,8 +547,8 @@ export function waitForPageLoaderHidden({
 		// 加载页只在「首屏直出」时播放：show() 只有 initPageLoader 的初次入口会调，
 		// Swup 切页不再触发它，所以正常路径上 hidden 事件一定会到。
 		// 上限留着纯属兜底 —— 万一显隐链被某次导航打断，等它的调用方也不能被永久挂住
-		// （首页数据层会一直停在 data-guide-opening="pending"，标题与卡片全被按住）。
-		// 上限取得比 trackPageReadiness 的 DEFAULT_MAX_WAIT 更宽。
+		// （首页数据层与移动端首屏会一直停在等待状态）。
+		// 上限取得比 trackPageReadiness 的 DEFAULT_MAX_WAIT 更宽（含退场动画）。
 		timer = setTimeout(settle, timeout);
 	});
 }
@@ -595,17 +604,15 @@ export function initPageLoader({
 	} else {
 		// 只有首屏直出这一次会播放：切页导航不再调 show()
 		controller.show();
-		// 先给一个可见的起始弧，避免等待 window.load 期间环是空的
+		// 先给一个可见的起始弧，避免等待就绪期间环是空的
 		painter.set(PROGRESS_SEED);
 
-		const hideInitialLoader = () => {
-			windowRef.requestAnimationFrame(() => {
-				void controller.hideWhenReady();
-			});
-		};
-
-		if (documentRef.readyState === "complete") hideInitialLoader();
-		else windowRef.addEventListener("load", hideInitialLoader, { once: true });
+		// 立刻走隐藏流程，不再等 window.load：是否就绪由 trackPageReadiness
+		// （图片 + 字体，上限 DEFAULT_MAX_WAIT）判定；只等 window.load 时，
+		// 慢网下它会被远程图片/字体拖到几十秒，加载页会在 100% 上干等。
+		windowRef.requestAnimationFrame(() => {
+			void controller.hideWhenReady();
+		});
 	}
 
 	onNavigation(() => {

@@ -11,10 +11,9 @@ description: 恢复首屏加载动画，并去掉首屏隐藏图片、外部字�
 恢复参考站原版加载页：全屏底色 + 液态气泡小脸 + 环形进度 + 实时百分比；退场时气泡化掉、眼睛飞进灵动岛。
 
 - 只在每个文档第一次打开时出现，Swup 站内跳转不会重复弹
-- 进度按图片/字体加载推进，最多等 2 秒；动画至少显示 0.7 秒
-- 加载期间 `HomeHero` / 数据层继续等 `firefly:page-loader-hidden` 事件，动画结束后再启动
-- 无 JS 或脚本异常时，8 秒后由 CSS 自动让开
-- `prefers-reduced-motion` 下直接隐藏，不播动画
+- 进度按图片/字体加载推进，最多等 3 秒；超时停在 99% 直接退场（不再等 `window.load`）
+- 加载期间 `HomeDataLayer`（桌面）/ `HomeHeroLegacy`（移动端）继续等 `firefly:page-loader-hidden` 事件，退场结束后再启动
+- `prefers-reduced-motion` 下直接隐藏，不播退场动画；显隐由脚本控制（无 JS 时不会自动消失）
 
 ## 首屏加载优化
 
