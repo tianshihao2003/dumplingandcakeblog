@@ -17,7 +17,10 @@ import {
 	getSortedPosts,
 	isDraftPost,
 } from "@/utils/content-utils";
-import { getApiUrlList, processCoverImageSync } from "@/utils/image-utils";
+import {
+	getApiUrlList,
+	resolveCoverImagesForEntries,
+} from "@/utils/image-utils";
 import {
 	getCategoryUrl,
 	getFileDirFromPath,
@@ -59,6 +62,14 @@ const currentPage = clampArticleListPage(
 const startIndex = (currentPage - 1) * postsPerPage;
 const pageEntries = regularEntries.slice(startIndex, startIndex + postsPerPage);
 
+// 同页（置顶轮播 + 当前页常规文章）随机封面不重复：按文章 id 确定性 hash + 冲突线性探测
+const pageCoverImages = resolveCoverImagesForEntries(
+	[...pinnedEntries, ...pageEntries].map((entry) => ({
+		id: entry.id,
+		image: entry.data.image || "api",
+	})),
+);
+
 const baseTitle = "文章列表";
 const baseDescription = "按整页滚动浏览所有文章。";
 const pageStatus = i18n(I18nKey.paginationStatus)
@@ -83,12 +94,12 @@ const dateFormatter = new Intl.DateTimeFormat(
 	},
 );
 
-async function resolveArticleImage(entry: (typeof allPosts)[number]) {
-	const processedImage = processCoverImageSync(
-		entry.data.image || "api",
-		entry.id,
-	);
-	const imageApiUrls = getApiUrlList(entry.data.image, entry.id);
+async function resolveArticleImage(
+	entry: (typeof allPosts)[number],
+	assignedImage: string,
+) {
+	const processedImage = assignedImage;
+	const imageApiUrls = getApiUrlList(entry.data.image || "api", entry.id);
 
 	if (!processedImage) {
 		return {
@@ -150,7 +161,10 @@ const fallbackImageUrl = coverImageConfig.randomCoverImage.fallback
 
 const createArticleListPost = async (entry: (typeof allPosts)[number]) => {
 	const { remarkPluginFrontmatter } = await render(entry);
-	const articleImage = await resolveArticleImage(entry);
+	const articleImage = await resolveArticleImage(
+		entry,
+		pageCoverImages.get(entry.id) || "",
+	);
 	const rawCategory = getCategoryFromId(entry.id);
 	const category = rawCategory || "未分类";
 	const tags = (entry.data.tags || [])

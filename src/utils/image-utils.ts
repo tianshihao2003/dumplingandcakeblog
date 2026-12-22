@@ -34,7 +34,7 @@ function appendSeedParam(apiUrl: string, hash: number): string {
  */
 export function processCoverImageSync(
 	image: string | undefined,
-	_seed?: string,
+	seed?: string,
 ): string {
 	if (!image || image === "") {
 		return "";
@@ -52,9 +52,59 @@ export function processCoverImageSync(
 		return "";
 	}
 
-	// 每次渲染随机选择一张图片（开发模式下刷新页面会变化）
-	const apiIndex = Math.floor(Math.random() * randomCoverImage.apis.length);
+	// 按文章 id 的确定性 hash 选图：刷新/构建稳定，同一篇文章在各页面保持一致
+	const apiIndex = getSeedHash(seed) % randomCoverImage.apis.length;
 	return randomCoverImage.apis[apiIndex];
+}
+
+export interface RandomCoverEntry {
+	id: string;
+	image?: string | null;
+}
+
+/**
+ * 为同一页面/同一组卡片里的文章分配封面：
+ * - 真实 image 原样返回；image === "api" 的按文章 id 确定性 hash 选随机封面；
+ * - 同组内若 hash 落到同一张图，按 id 升序做确定性线性探测（不放回），
+ *   保证同页随机封面不重复且刷新/构建结果稳定。
+ */
+export function resolveCoverImagesForEntries(
+	entries: RandomCoverEntry[],
+): Map<string, string> {
+	const result = new Map<string, string>();
+	const uniqueEntries = Array.from(
+		new Map(entries.map((entry) => [entry.id, entry])).values(),
+	);
+	const apis = randomCoverImage.apis || [];
+	const canRandom = randomCoverImage.enable && apis.length > 0;
+
+	const randomEntries = uniqueEntries
+		.filter((entry) => entry.image === "api")
+		.slice()
+		.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
+	const used = new Set<number>();
+	for (const entry of randomEntries) {
+		if (!canRandom) {
+			result.set(entry.id, "");
+			continue;
+		}
+		let apiIndex = getSeedHash(entry.id) % apis.length;
+		let probe = 0;
+		while (used.has(apiIndex) && probe < apis.length) {
+			apiIndex = (apiIndex + 1) % apis.length;
+			probe++;
+		}
+		used.add(apiIndex);
+		result.set(entry.id, apis[apiIndex]);
+	}
+
+	for (const entry of uniqueEntries) {
+		if (!result.has(entry.id)) {
+			result.set(entry.id, entry.image || "");
+		}
+	}
+	return result;
 }
 
 /**

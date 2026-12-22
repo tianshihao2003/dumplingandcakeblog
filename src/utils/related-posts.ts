@@ -16,7 +16,7 @@ import { getCategoryFromId } from "@/utils/category-tree";
 import { getSortedPosts, isDraftPost } from "@/utils/content-utils";
 import { buildCoverImage } from "@/utils/cover-image";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
-import { processCoverImageSync } from "@/utils/image-utils";
+import { resolveCoverImagesForEntries } from "@/utils/image-utils";
 import {
 	getFileDirFromPath,
 	getPostUrlBySlug,
@@ -94,11 +94,14 @@ export async function getRelatedPostCards(
 		);
 
 	const picked = scored.slice(0, limit).map((x) => x.p);
+	const coverImages = resolveCoverImagesForEntries(
+		picked.map((p) => ({ id: p.id, image: p.data.image || "api" })),
+	);
 
 	return Promise.all(
 		picked.map(async (p) => {
 			const cover = await buildCoverImage({
-				image: processCoverImageSync(p.data.image, p.id),
+				image: coverImages.get(p.id) || "",
 				basePath: getFileDirFromPath(p.filePath || ""),
 				widths,
 				sizes,

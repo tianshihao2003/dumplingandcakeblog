@@ -5,7 +5,7 @@ import WidgetLayout from "@/components/common/WidgetLayout.astro";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { getPostsInScope, isDraftPost } from "@/utils/content-utils";
-import { processCoverImageSync } from "@/utils/image-utils";
+import { resolveCoverImagesForEntries } from "@/utils/image-utils";
 import {
 	isVideoUrl,
 	resolveMomentMedia,
@@ -18,19 +18,23 @@ const posts = await getPostsInScope("public");
 const moments = await getCollection("moments");
 const bangumi = await getCollection("bangumi");
 
+const recentPosts = posts
+	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
+	.slice(0, 2);
+const recentPostCovers = resolveCoverImagesForEntries(
+	recentPosts.map((p) => ({ id: p.id, image: p.data.image || "api" })),
+);
+
 const allItems = [
-	...posts
-		.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
-		.slice(0, 2)
-		.map((p) => ({
-			type: "post",
-			title: p.data.title,
-			date: p.data.published,
-			url: getPostUrlBySlug(p.id),
-			image: processCoverImageSync(p.data.image || "api", p.id),
-			id: p.id,
-			draft: isDraftPost(p),
-		})),
+	...recentPosts.map((p) => ({
+		type: "post",
+		title: p.data.title,
+		date: p.data.published,
+		url: getPostUrlBySlug(p.id),
+		image: recentPostCovers.get(p.id) || "",
+		id: p.id,
+		draft: isDraftPost(p),
+	})),
 	...moments
 		.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
 		.slice(0, 2)

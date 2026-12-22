@@ -217,8 +217,8 @@ export const siteConfig: SiteConfig = {
 
 	// 分页配置
 	pagination: {
-		// 每页显示的文章数量
-		postsPerPage: 10,
+		// 每页显示的文章数量（列表/网格共用；当前 6 篇/页）
+		postsPerPage: 6,
 	},
 
 	// 统计分析

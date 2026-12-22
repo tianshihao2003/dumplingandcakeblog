@@ -23,7 +23,7 @@ import {
 	formatCompactNumber,
 } from "@/utils/home-data-layer.js";
 import { getGuidePostSets } from "@/utils/home-guide-grid.js";
-import { processCoverImageSync } from "@/utils/image-utils";
+import { resolveCoverImagesForEntries } from "@/utils/image-utils";
 import {
 	getFileDirFromPath,
 	getPostUrlBySlug,
@@ -48,6 +48,7 @@ const totalWords = countedPosts.reduce(
  */
 const DECK_PINNED_COUNT = 3;
 const DECK_RECENT_COUNT = 5;
+const SCENE_AGENT_COUNT = 3;
 
 interface DeckItem {
 	index: number;
@@ -72,9 +73,27 @@ const deckPosts = Array.from(
 	).values(),
 );
 
+/** 首页同屏随机封面去重：牌堆 + 分类剧场（分类最新文章）共用一份确定性分配 */
+const leadPostByCategory = new Map<string, (typeof posts)[number]>();
+for (const post of posts) {
+	for (const name of categoryNamesOf(post)) {
+		if (!leadPostByCategory.has(name)) leadPostByCategory.set(name, post);
+	}
+}
+const sceneLeads = categories
+	.slice(0, SCENE_AGENT_COUNT)
+	.map((category) => leadPostByCategory.get(category.name))
+	.filter((lead): lead is CollectionEntry<"posts"> => Boolean(lead));
+const homeCoverImages = resolveCoverImagesForEntries(
+	[...deckPosts, ...sceneLeads].map((post) => ({
+		id: post.id,
+		image: post.data.image || "api",
+	})),
+);
+
 const deckItems: DeckItem[] = await Promise.all(
 	deckPosts.map(async (post, index) => {
-		const image = processCoverImageSync(post.data.image, post.id);
+		const image = homeCoverImages.get(post.id) || "";
 		const cover = image
 			? await buildCoverImage({
 					image,
@@ -157,7 +176,6 @@ const indexGroups = [
 /* ---- 内容索引：分类剧场 ----
    提示框里打出「有多少个分类」，虚线分下去，三张圆盘是篇数最多的三个分类。
    圆盘里放该分类最新一篇文章的封面，所以取图口径要和牌堆一致（构建期解析）。 */
-const SCENE_AGENT_COUNT = 3;
 /** 三条分支：左右两条从提示框底沿弓出去，中间笔直向下，端点落在圆盘顶沿 */
 const SCENE_LINES = [
 	"M300 110C300 162 102 152 102 196",
@@ -173,14 +191,6 @@ function categoryNamesOf(post: (typeof posts)[number]): string[] {
 	return parts.map((_, index) => parts.slice(0, index + 1).join("/"));
 }
 
-/** posts 已按发布时间倒序，每个分类第一次命中的那篇就是最新的 */
-const leadPostByCategory = new Map<string, (typeof posts)[number]>();
-for (const post of posts) {
-	for (const name of categoryNamesOf(post)) {
-		if (!leadPostByCategory.has(name)) leadPostByCategory.set(name, post);
-	}
-}
-
 interface SceneAgent {
 	name: string;
 	count: number;
@@ -190,7 +200,7 @@ interface SceneAgent {
 const sceneAgents: SceneAgent[] = await Promise.all(
 	categories.slice(0, SCENE_AGENT_COUNT).map(async (category) => {
 		const lead = leadPostByCategory.get(category.name);
-		const image = lead ? processCoverImageSync(lead.data.image, lead.id) : "";
+		const image = lead ? homeCoverImages.get(lead.id) || "" : "";
 		const cover =
 			image && lead
 				? await buildCoverImage({
