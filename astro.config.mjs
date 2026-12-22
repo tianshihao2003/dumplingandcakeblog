@@ -193,62 +193,11 @@ export default defineConfig({
 				return true;
 			},
 		}),
-		mdx({
-			processor: unified({
-				gfm: true,
-				smartypants: true,
-				remarkPlugins: [
-					remarkMath,
-					remarkReadingTime,
-					remarkExcerpt,
-					remarkDirective,
-					remarkSectionize,
-					remarkMdxDirectiveComponents,
-					parseDirectiveNode,
-					remarkMermaid,
-				],
-				rehypePlugins: [
-					[rehypeKatex, { katex }],
-					[rehypeCallouts, { theme: siteConfig.rehypeCallouts.theme }],
-					rehypeSlug,
-					rehypeMermaid,
-					rehypeFigure,
-					[rehypeExternalLinks, { siteUrl: siteConfig.site_url }],
-					[rehypeEmailProtection, { method: "base64" }],
-					[
-						rehypeComponents,
-						{
-							components: {
-								github: GithubCardComponent,
-							},
-						},
-					],
-					[
-						rehypeAutolinkHeadings,
-						{
-							behavior: "append",
-							properties: {
-								className: ["anchor"],
-							},
-							content: {
-								type: "element",
-								tagName: "span",
-								properties: {
-									className: ["anchor-icon"],
-									"data-pagefind-ignore": true,
-								},
-								children: [
-									{
-										type: "text",
-										value: "#",
-									},
-								],
-							},
-						},
-					],
-				],
-			}),
-		}),
+		// 不传 processor：MDX 继承下方 markdown.processor，
+		// astro-expressive-code 的 rehype 插件只注入到 markdown.processor，
+		// 单独给 mdx 建 processor 会让 MDX 文章代码块绕过 expressive-code（无行号/语言徽章/高亮），
+		// 与参考站 my-blog 的 mdx() 写法保持一致
+		mdx(),
 	],
 	markdown: {
 		processor: unified({
@@ -261,6 +210,7 @@ export default defineConfig({
 				remarkExcerpt,
 				remarkDirective,
 				remarkSectionize,
+				remarkMdxDirectiveComponents,
 				parseDirectiveNode,
 				remarkMermaid,
 			],

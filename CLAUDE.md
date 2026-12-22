@@ -529,7 +529,8 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 
 ### 5.23 MDX 指令组件与通用 Markdown 阅读样式（2026-12-22，移植自 my-blog）
 
-- **插件**：`src/plugins/remark-mdx-directive-components.js` 把 `::name{...}` / `:::name{...}` / `:name[文字]{...}` 指令（`remark-directive` 解析）转成 MDX JSX 节点，交给 MDX 顶部 import 的 Astro 组件渲染；已接入 `astro.config.mjs` 的 `mdx({ processor: unified({ remarkPlugins: [... remarkMdxDirectiveComponents, parseDirectiveNode, ...] }) })`，**必须排在 parseDirectiveNode 之前**。插件按 `file.path` 只处理 `.mdx`，在 `.md` 里写指令不会生效。
+- **插件**：`src/plugins/remark-mdx-directive-components.js` 把 `::name{...}` / `:::name{...}` / `:name[文字]{...}` 指令（`remark-directive` 解析）转成 MDX JSX 节点，交给 MDX 顶部 import 的 Astro 组件渲染；加在 `astro.config.mjs` 的 `markdown.processor` remarkPlugins 里（`remarkSectionize` 之后、`parseDirectiveNode` 之前，**必须排在 parseDirectiveNode 之前**），由 `mdx()` 继承；插件按 `file.path` 只处理 `.mdx`，在 `.md` 里写指令不会生效。
+- ⚠️ **不要给 `mdx()` 单独传 `processor`**：`astro-expressive-code` 只把 rehype 插件注入 `markdown.processor`，MDX 必须让 `mdx()`（不传参，默认 `extendMarkdownConfig: true`）继承同一个 processor；另建 mdx processor 会让 MDX 文章代码块绕过 expressive-code——没有行号列、语言徽章、语法高亮与复制按钮，退回朴素 `<pre><code>`（2026-12-22 踩过，已按参考站 my-blog 改为 `mdx()` + 共用 markdown.processor）。
 - **组件**：`src/components/mdx/` 27 个（Accordion/Tabs+Tab/Timeline/Chat/SocialLinks/Folding/CardList/LinkCard/LinkBanner/Alert/Quote/Quiz/Title/Pic/VideoEmbed/EmojiTail/StepChecklist/Mermaid + 行内 Badge/Key/Tip/Copy/CodeLang/ProfileCard/Blur/ArtText）。样式都在组件内 `<style is:global>`，读站点令牌（`--card-surface` / `--card-border` / `--article-title-marker` 等，见 `main.css` 顶部别名与 `tokens/colors.css`）。
 - **使用约定**：组件要在 MDX 顶部 `import`；非字符串参数用 `$变量` 并在顶层 `import` / `export const` 定义（如 ProfileCard 的 `avatar="$ownerAvatar"`）；Accordion/Timeline/Quiz 的行式 DSL 必须放在代码围栏内（`{}` 会被 MDX 当表达式）。
 - **移植适配**（与参考站 my-blog 不同处）：① Mermaid 改为复用本站浏览器端 mermaid@11 渲染（`src/plugins/mermaid-render-script.js` 增加 `swup:content:replaced` 重画），不引入 `@mermanjs/web`；② Chat 用 `profileConfig.avatar` 作站长头像、助手缺省文字兜底（本站无 `siteConfig.avatar.owner/bot`）；③ Quote 默认图标改为 `material-symbols:chat-bubble-outline`（本站 astro-icon include 未含 mingcute）；④ Tabs 用 AbortController 清理并监听 `swup:content:replaced`，StepChecklist 监听 `swup:content:replaced` 恢复进度，ArtText 复用 Swup 事件扫描；⑤ 组件内 `!important` 已按 §4.2 去除。
@@ -1016,6 +1017,7 @@ dispatchDomEvent(documentRef, LOADER_HIDDEN_EVENT, { timestamp: Date.now() });
 | 删除 `swup-lifecycle-controller.ts` | 所有页面过渡逻辑丢失 |
 | 使用 Python 脚本操作/修改文件 | 曾因字符串替换逻辑破坏文件内容，一律用 Node 脚本处理 |
 | 在 `.md` 文章里写 MDX 指令组件（`::alert` 等），或在 `.mdx` 里漏掉顶部 `import` | `remark-mdx-directive-components` 只处理 `.mdx`；组件不在作用域时 MDX 编译报错/不渲染，正文需改用 `.mdx` 并 import 对应组件 |
+| 给 `mdx()` 单独传 `processor: unified(...)`（不复用 `markdown.processor`） | astro-expressive-code 只注入 `markdown.processor`，MDX 文章代码块会绕过 expressive-code，没有行号/语言徽章/高亮/复制按钮；应写 `mdx()` 让 MDX 继承 `markdown.processor`（MDX 专属 remark 插件加进 markdown.processor 即可），见 §5.23 |
 | 页面交互内联脚本放在 Swup 容器（MainGridLayout slot）外 | 从其它页面 SPA 导航进入时脚本不会执行，事件委托/初始化失效（2026-08 笔记本评论按钮教训：脚本必须在容器内，配合 `window.__xxx` guard 防重复注册） | 见 §11.4 |
 | dev 下 Astro island hydrate 报 `504 (Outdated Optimize Dep)` | 组件 onMount 永不执行，UI 卡初始状态（如评论"加载中…"、按钮无反应），SSR 输出却正常，极具迷惑性 | 删除 `node_modules/.vite` 后重启 `pnpm dev` |
 | 不做参考调研就盲猜写代码 / 排查问题 | 反复试错浪费大量时间（2026-08 评论功能教训） | 见 §14.5「先参考，后编写」 |
