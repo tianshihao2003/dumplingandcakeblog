@@ -885,30 +885,34 @@ export function initMyFeature() {
 
 ## 12. PageLoader 集成规范
 
-### 12.1 行为（当前状态：加载动画已关闭）
+### 12.1 行为（2026-12-09 恢复、2026-12-22 修订；`siteConfig.pageLoader.enabled = true`）
 
-- **所有情况**：立即隐藏（`PageLoader.astro` 默认 `hidden` + `page-loader--hidden`，`page-loader-controller.js` 立即派发 `LOADER_HIDDEN_EVENT`）
-- **恢复加载动画**：将 `PageLoader.astro` 的 class 改回 `page-loader page-loader--visible`，移除 `hidden` 属性，恢复 `page-loader-controller.js` 中的条件逻辑。注意：2026-08 死代码清理已删除 `return controller` 后的 `bindSwup`（Swup 钩子绑定显示动画）及辅助函数 `isHomeUrl`/`getVisitUrl`/`isInternalPageVisit`/`isMobile`，恢复动画时需一并重写这些逻辑
+- **只在桌面端（≥769px）首页首次直出时播放**：`PageLoader.astro` 仅首页渲染 `hidden={false}`；`page-loader-controller.js#isLoaderSupported` 在窄屏直接 `hideLoaderImmediately()` 并返回 null（断点与 `page-loader.css` 的 `@media (max-width: 768px)` 一致）；非首页同样立即隐藏。**Swup 站内切页不会重播**：`show()` 只在 `initPageLoader` 首屏入口调一次（`window.__fireflyPageLoader` guard），`onNavigation` 里的 `hideWhenReady()` 只是兜底。
+- **就绪与隐藏流程**：`initPageLoader` 调 `controller.show()` 启动 `trackPageReadiness`（只统计 `#swup-container`、`#left-sidebar-dynamic`、`#right-sidebar-dynamic` 内尚未完成的非 lazy 图片 + `document.fonts.ready`；上限 `DEFAULT_MAX_WAIT = 3000ms`），紧接着（rAF 后）调 `controller.hideWhenReady()` 等就绪 Promise —— **不再等 `window.load`**（慢网下 `window.load` 会被远程图片/字体拖到几十秒，只等它会令加载页停在 100% 干等）。就绪后进入退场：`painter.whenSettled()`（≤700ms，等视觉进度追上目标）→ `PROGRESS_HOLD` 120ms → 退场动画（`EXIT_FLIGHT_DELAY 160 + EXIT_FLIGHT_DURATION 620 = EXIT_TOTAL 780ms`，环/气泡/背景并行淡出）→ `finishHide()` 置 `hidden` 并派发 `firefly:page-loader-hidden`。
+- **进度口径**：图片 78% + 字体 16%（合计 94%），真就绪时 target 置 1 显示 100%；3 秒超时分支只推进到 `PROGRESS_TIMEOUT_CAP = 0.99`（**不画到 100%**）后照常退场。绘制器视觉值最多领先真实进度 3.5%、非 1 目标封顶 99%，速度上限 240%/s。
+- **兜底与降级**：`prefers-reduced-motion: reduce` 直接 `finishHide`（不播退场）；`waitForPageLoaderHidden()` 自带 10 秒兜底；显隐完全依赖脚本（无 JS 时不会自动消失）。
+- 旧说明里「加载动画已关闭 / 恢复方法」已过时：2026-08 删掉的旧 `bindSwup` 等未恢复，当前就是上面这套首屏一次性实现（`src/utils/page-loader-controller.js`）。
 
 ### 12.2 关键：LOADER_HIDDEN_EVENT 必须派发
 
-`HomeHero.astro` 在 `await waitForPageLoaderHidden()` 后才启动 GSAP 动画。如果立即隐藏时不派发事件，动画永远不运行，首页内容 `opacity: 0` 不可见。
+`HomeDataLayer.astro`（桌面首页数据层）与 `HomeHeroLegacy.astro`（移动端旧首屏）都在 `await waitForPageLoaderHidden()` 之后才启动各自的动画/交互。如果隐藏时不派发事件，这些初始化永远不运行。
 
 ```javascript
-// 立即隐藏时必须派发（当前所有情况都走此路径）
+// finishHide（窄屏/非首页立即隐藏与正常退场最终都走这里）必须派发
 loader.hidden = true;
+loader.classList.remove("page-loader--visible", "page-loader--exiting");
 loader.classList.add("page-loader--hidden");
-loader.classList.remove("page-loader--visible");
 documentRef.documentElement.classList.remove("is-page-loading");
 documentRef.body?.removeAttribute("aria-busy");
 dispatchDomEvent(documentRef, LOADER_HIDDEN_EVENT, { timestamp: Date.now() });
-return controller;
 ```
 
 ### 12.3 禁止
 
 - 在 Layout.astro 中重复注册 PageLoader 的 Swup 钩子
 - 在 PageLoader 外部调用 `controller.show()`（由 PageLoader 自己管理生命周期）
+- 把首屏隐藏重新挂回只在 `window.load` 之后触发（慢网会被拖住）
+- 超时/兜底路径把进度直接补到 100%（应停在 99% 退场）
 
 ---
 
@@ -978,7 +982,7 @@ return controller;
 |--------|------|
 | 将 `enableBanner` 设为 `true` | 非首页出现 35vh 空白 |
 | 将 `isBannerMode` 设为 `true` | 渲染 wallpaper-wrapper，破坏无 banner 布局 |
-| 移除 PageLoader 的 `LOADER_HIDDEN_EVENT` 派发 | HomeHero 动画不运行，首页不可见 |
+| 移除 PageLoader 的 `LOADER_HIDDEN_EVENT` 派发 / 把加载页隐藏挂回只在 `window.load` 后触发 | 首页数据层与移动端首屏等不到启动；慢网下加载页被 `window.load` 拖住，停在 100% 很久 |
 | `content:replace` 中 `setTimeout` 延迟派发事件 | Svelte 组件重初始化时序不确定 |
 | `page:view` 中 `behavior: "smooth"` | 过渡动画期间页面抖动 |
 | Swup 容器内用 `client:load` | 每次导航重新挂载 |
@@ -1036,7 +1040,6 @@ return controller;
 | `page-loader-controller.js` 是纯 JS | 类型不一致 | 需要时转 TS |
 | 465 个 `!important` | 与 Tailwind 冲突的必要覆盖 | 逐步清理 |
 | 52 个 `window.*` 全局变量 | 模块间隐式耦合 | 长期目标 |
-| PageLoader 加载动画已关闭 | 首页无 loading 过渡 | 恢复方法见第 12 节 |
 | HomeHero GSAP 入口动画已跳过 | 首页元素直接显示，无逐个动画 | 恢复需重写 `initHeroOpening()` |
 | `stylus` 依赖 | 已移除（2026-08） | — |
 | 空目录残留（album/daily/admin 等） | 已清理（2026-08） | — |

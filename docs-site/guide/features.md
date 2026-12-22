@@ -36,10 +36,11 @@ type: "none" | "waline" | "twikoo" | "giscus" | "disqus" | "artalk";
 
 ## 首屏加载动画
 
-- 每个文档第一次打开时显示：白色全屏 + 圆形进度环 + 小脸 + 百分比。
-- 进度按图片/字体加载推进，最多等 2 秒，至少显示 0.7 秒；Swup 站内跳转不会重复出现。
+- 只在桌面端（≥769px）首页首次直出时显示：全屏底色 + 圆形进度环 + 小脸 + 百分比；Swup 站内跳转不会重复出现，窄屏/非首页直接跳过。
+- 进度按首屏图片（仅非 lazy）+ 字体加载推进，最多等 3 秒（`DEFAULT_MAX_WAIT = 3000ms`）；超时停在 99% 直接退场，不等 `window.load`，避免慢网下卡在 100%。
+- 退场：进度追上后停 120ms，再播约 0.9 秒退场动画（环/气泡淡出、眼睛飞进灵动岛），结束后派发 `firefly:page-loader-hidden`。
 - 组件：`src/components/features/PageLoader.astro`；样式：`styles/components/page-loader.css`；控制器：`utils/page-loader-controller.js`。
-- 无 JS / 脚本异常时 8 秒自动让开；`prefers-reduced-motion` 下直接隐藏。
+- `prefers-reduced-motion` 下直接隐藏不播退场；显隐由脚本控制（无 JS 时不会自动隐藏）。
 
 ## 文章详情页
 
