@@ -152,9 +152,11 @@
 	width: 100%;
 }
 
-/* 避免刷新瞬间闪单列：Svelte 水合前仅显示与 data-article-view 一致的视图 */
-.article-list-virtual[data-view="grid"] .article-list-vertical,
-.article-list-virtual[data-view="list"] .article-list-masonry {
+/* 避免刷新瞬间闪单列：服务端同时输出列表/网格两套视图，<head> 内联脚本在首帧前
+   按 localStorage 偏好写入 html[data-article-view]；CSS 据此在首次绘制前隐藏另一套视图。
+   未设置属性（首次访问/无存储）默认列表。 */
+html[data-article-view="grid"] .article-list-view--list,
+html:not([data-article-view="grid"]) .article-list-view--grid {
 	display: none;
 }
 

@@ -150,15 +150,26 @@ function isArticleListView(
 	return value === "list" || value === "grid";
 }
 
+function syncArticleViewAttr(next: ArticleListView) {
+	if (typeof document !== "undefined") {
+		document.documentElement.setAttribute("data-article-view", next);
+	}
+}
+
 function syncViewFromStorage() {
-	if (typeof localStorage === "undefined") return;
-	const savedView = localStorage.getItem("postListLayout");
+	let savedView: string | null = null;
+	try {
+		if (typeof localStorage !== "undefined") {
+			savedView = localStorage.getItem("postListLayout");
+		}
+	} catch (_) {}
 	if (isArticleListView(savedView)) {
 		view = savedView;
 	} else if (!viewInitialized) {
 		view = defaultView;
 	}
 	viewInitialized = true;
+	syncArticleViewAttr(view);
 }
 
 function getGridColumnCount() {
@@ -318,7 +329,9 @@ function initCoverLifecycles() {
 
 function handleLayoutChange(event: Event) {
 	const layout = (event as CustomEvent<{ layout?: string }>).detail?.layout;
-	if (!isArticleListView(layout) || layout === view) return;
+	if (!isArticleListView(layout)) return;
+	syncArticleViewAttr(layout);
+	if (layout === view) return;
 	view = layout;
 	updateGridColumns();
 	requestAnimationFrame(() => initCoverLifecycles());
@@ -537,8 +550,7 @@ $effect(() => {
 		data-view={view}
 		style={`--article-list-grid-columns: ${gridColumnCount};`}
 	>
-		{#if view === "grid"}
-		<div class="article-list-view">
+		<div class="article-list-view article-list-view--grid">
 			<div class="article-list-regular__toolbar" aria-label="常规文章">
 				<h2 class="article-list-regular__title">文章</h2>
 				<span class="article-list-regular__count">共 <strong>{totalPosts ?? posts.length}</strong> 篇文章</span>
@@ -611,10 +623,8 @@ $effect(() => {
 				{/each}
 			</div>
 		</div>
-		{/if}
 
-		{#if view === "list"}
-		<div class="article-list-view">
+		<div class="article-list-view article-list-view--list">
 			<div class="article-list-regular__toolbar" aria-label="常规文章">
 				<h2 class="article-list-regular__title">文章</h2>
 				<span class="article-list-regular__count">共 <strong>{totalPosts ?? posts.length}</strong> 篇文章</span>
@@ -670,6 +680,5 @@ $effect(() => {
 				{/each}
 			</div>
 		</div>
-		{/if}
 	</div>
 {/if}
