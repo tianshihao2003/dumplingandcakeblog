@@ -47,6 +47,7 @@ content:
             label: 发布时间
             type: date
             required: true
+            description: 首次发布日期，发布后不要修改（更新旧文章请改「更新时间」）
             options:
               time: false
               format: yyyy-MM-dd
@@ -54,6 +55,7 @@ content:
           - name: updated
             label: 更新时间
             type: date
+            description: 最后更新日期（可选）；不填时文章页「最后更新于」按发布时间显示
             options:
               time: false
               format: yyyy-MM-dd

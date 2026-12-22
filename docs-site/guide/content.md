@@ -9,6 +9,7 @@ src/content/文章/<分类>/<文件名>.mdx
 
 - 分类 = 文件夹路径，frontmatter 里写 `category` 会被忽略。
 - 排序：`published` 倒序；同分类可用 `order` 调整；`pinned: true` 置顶。
+- 日期：`published` 是首次发布日期，发布后不要改；`updated` 是最后更新日期（可选），更新旧文章只加/改 `updated`。文章页顶部「最后更新于」与 JSON-LD `dateModified` 取 `updated || published`；信息栏发布日期、RSS `pubDate`、排序/置顶/归档/统计仍只用 `published`（更新旧文不会重新推送 RSS）。
 - 草稿：`draft: true`，生产构建在任何地方都不显示（归档、搜索、RSS、sitemap、统计、API、相关文章与详情页都不出现）；本地 `pnpm dev` 下可见用于预览（列表带「草稿」徽章），但不计入任何统计/计数。发布时去掉 `draft: true` 或改 `false`。
 - 已弃用：放在 `src/content/文章/已弃用/` 目录下的文章全站只在 `/archive/` 归档页与文章详情页可见（归档列表带「已弃用」徽章）；首页、`/posts/`、分类/标签计数、知识图谱、搜索、RSS、sitemap、统计、热力图、相关文章、上下篇、书影音游页等出口都不显示。
 - 可见性口径统一在 `src/utils/content-utils.ts`（`getPostsInScope("public" | "archive" | "counted")` 等 helper），新增页面取 posts 一律走这套 helper。
@@ -20,6 +21,7 @@ src/content/文章/<分类>/<文件名>.mdx
 ---
 title: 文章标题
 published: 2026-12-09
+updated: 2026-12-20 # 可选：仅更新旧文章时填写，不要改 published
 description: 列表页摘要
 image: ./assets/cover.webp
 tags: [Astro, 博客]

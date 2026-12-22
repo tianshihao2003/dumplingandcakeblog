@@ -30,6 +30,7 @@ export async function GET(context: APIContext): Promise<Response> {
 		const cleanedContent = stripInvalidXmlChars(rawContent);
 		feedItems.push({
 			title: post.data.title,
+			// pubDate 固定用 published：更新旧文章只改 updated，不能改变 RSS 推送日期
 			pubDate: post.data.published,
 			description: post.data.description || "",
 			link: url(`/posts/${post.id}/`),
