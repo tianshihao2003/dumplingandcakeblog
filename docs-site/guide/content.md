@@ -31,10 +31,12 @@ draft: false
 ## Markdown / MDX 能力
 
 - KaTeX：`$...$` 与 `$$...$$`
-- Mermaid：代码块 ` ```mermaid `
+- Mermaid：代码块 ` ```mermaid `（浏览器端渲染）；也可用 MDX 指令 `:::mermaid` + 同名代码围栏
 - PlantUML：代码块 ` ```plantuml `
 - 代码组、可折叠代码块、语言徽章
-- MDX 组件：`src/components/mdx/`（Tip、Tabs、Timeline、CardList、Chat 等）
+- MDX 组件：`src/components/mdx/`（27 个：Accordion、Tabs、Timeline、Chat、Alert、Folding、CardList、LinkCard、LinkBanner、Quote、Quiz、Title、Pic、VideoEmbed、EmojiTail、Checklist、Mermaid，以及行内 Badge、Key、Tip、Copy、CodeLang、ProfileCard、Blur、ArtText）；指令解析在 `src/plugins/remark-mdx-directive-components.js`，只对 `.mdx` 生效，组件需在 MDX 顶部 `import`
+- 完整组件总表、参数与示例：博客文章《网页版通用 Markdown 阅读样式与 MDX 组件指南》
+- 通用正文阅读样式参考（可搬到其他站点）：`docs/markdown-reading-style.md` + `docs/markdown-reading-style.css`
 - 图片：支持图组与 Fancybox 放大
 
 ## 内容同步

@@ -89,6 +89,25 @@
 			}
 		});
 
+		// Swup 导航后新插入的图表需要重新渲染（本脚本有 window.mermaidInitialized 单例守卫，
+		// 导航时不会再次执行，因此必须靠事件重新扫描 .mermaid[data-mermaid-code]）
+		document.addEventListener("swup:content:replaced", () => {
+			currentTheme = null;
+			retryCount = 0;
+			setTimeout(async () => {
+				try {
+					if (typeof window.mermaid === "undefined") {
+						await loadMermaid();
+						await initializeMermaid();
+					} else {
+						await renderMermaidDiagrams();
+					}
+				} catch (error) {
+					console.error("Failed to render Mermaid after navigation:", error);
+				}
+			}, 120);
+		});
+
 		// 监听页面可见性变化，页面重新可见时重新渲染
 		document.addEventListener("visibilitychange", () => {
 			if (!document.hidden) {
