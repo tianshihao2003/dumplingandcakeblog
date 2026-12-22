@@ -114,7 +114,7 @@ docs/                     # 部署文档（deploy-pagescms-vercel.md 等）+ ssh
 **`public/assets/images/`**（构建直出、不优化）：
 | 目录 | 用途 |
 |------|------|
-| `covers/` | 文章随机封面池（62 张，`coverImageConfig.randomCoverImage` 从中随机取，文件名 1.webp 起编号） |
+| `covers/` | 文章随机封面池（33 张，全部 WebP，文件名按 1.webp–33.webp 连续编号；`coverImageConfig.randomCoverImage.apis` 与之一一对应，新增/替换后保持编号连续并同步配置） |
 | `post-covers/` | **每篇文章的专属封面**（`pnpm cli cover` 生成，见下方「文章封面生成」）；与上面的随机池分开，避免被随机逻辑抽中 |
 | `home/main/`、`home/portrait/` | 首页套图（hero 数据图 / 竖版背景） |
 | `emoji/` | 表情与小图标（openai-dark/light.png 等） |
