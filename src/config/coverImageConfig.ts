@@ -22,28 +22,16 @@ export const coverImageConfig: CoverImageConfig = {
 	randomCoverImage: {
 		// 随机封面图功能开关
 		enable: true,
-		// 封面图API列表
+		// 封面图列表（仅保留 public/assets/images/covers/ 实际存在的文件）
 		apis: [
-			"/assets/images/covers/1.webp",
-			"/assets/images/covers/2.webp",
 			"/assets/images/covers/3.webp",
-			"/assets/images/covers/5.webp",
 			"/assets/images/covers/10.webp",
-			"/assets/images/covers/11.webp",
-			"/assets/images/covers/13.webp",
 			"/assets/images/covers/17.webp",
 			"/assets/images/covers/18.webp",
 			"/assets/images/covers/21.webp",
-			"/assets/images/covers/23.webp",
 			"/assets/images/covers/28.webp",
-			"/assets/images/covers/31.webp",
-			"/assets/images/covers/32.webp",
 			"/assets/images/covers/33.webp",
-			"/assets/images/covers/36.webp",
-			"/assets/images/covers/45.webp",
-			"/assets/images/covers/48.webp",
 			"/assets/images/covers/49.webp",
-			"/assets/images/covers/50.webp",
 			"/assets/images/covers/61.webp",
 			"/assets/images/covers/大肥鱼-20261205-07.webp",
 			"/assets/images/covers/大肥鱼-20261208-17.webp",
