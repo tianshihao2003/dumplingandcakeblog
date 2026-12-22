@@ -2,6 +2,7 @@
 title: OpenCode Go 没了邀请返现，我还是没退订
 published: 2026-08-08
 updated: 2026-12-22
+pinned: true
 tags:
   - OpenCode
   - DeepSeek
