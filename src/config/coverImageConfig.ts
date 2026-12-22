@@ -22,7 +22,7 @@ export const coverImageConfig: CoverImageConfig = {
 	randomCoverImage: {
 		// 随机封面图功能开关
 		enable: true,
-		// 封面图列表（已统一编号为 1.webp…33.webp，仅保留 public/assets/images/covers/ 实际存在的文件）
+		// 封面图列表（已统一编号为 1.webp…36.webp，仅保留 public/assets/images/covers/ 实际存在的文件）
 		apis: [
 			"/assets/images/covers/1.webp",
 			"/assets/images/covers/2.webp",
@@ -57,6 +57,9 @@ export const coverImageConfig: CoverImageConfig = {
 			"/assets/images/covers/31.webp",
 			"/assets/images/covers/32.webp",
 			"/assets/images/covers/33.webp",
+			"/assets/images/covers/34.webp",
+			"/assets/images/covers/35.webp",
+			"/assets/images/covers/36.webp",
 		],
 		// API失败时的回退图片路径（相对于src目录或以/开头的public目录路径）
 		fallback: "assets/images/cover.avif",
