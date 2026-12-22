@@ -36,9 +36,8 @@ import Tab from "@components/mdx/Tab.astro";
 import Tabs from "@components/mdx/Tabs.astro";
 import Title from "@components/mdx/Title.astro";
 import VideoEmbed from "@components/mdx/VideoEmbed.astro";
-import { profileConfig } from "@/config";
 
-export const ownerAvatar = profileConfig.avatar;
+export const ownerAvatar = "/assets/images/covers/Q版本-20261021-10.webp";
 
 本文分成两部分：先给出可搬到任意站点的「网页版通用 Markdown 阅读样式」参考，再系统介绍本站通过指令写法使用的 MDX 组件。
 
@@ -393,11 +392,11 @@ MDX 是 Markdown 的超集：在普通 Markdown 里可以直接写 JSX/Astro 组
 ::::tabs{label="组件说明"}
 :::tab{label="演示"}
 
-::link-card{link="https://astro.build/" title="Astro 官方站点" desc="内容驱动的静态站点框架" icon="simple-icons:astro" banner="/assets/images/covers/1.webp"}
+::link-card{link="https://astro.build/" title="Astro 官方站点" desc="内容驱动的静态站点框架" icon="simple-icons:astro" banner="/assets/images/covers/Q版本-20261021-10.webp"}
 
-::link-card{link="https://mdxjs.com/" title="MDX 官方文档" desc="在 Markdown 中直接写 JSX" icon="simple-icons:mdx" banner="/assets/images/covers/1.webp"}
+::link-card{link="https://mdxjs.com/" title="MDX 官方文档" desc="在 Markdown 中直接写 JSX" icon="simple-icons:mdx" banner="/assets/images/covers/Q版本-20261021-10.webp"}
 
-::link-card{link="https://github.com/tianshihao2003/dumplingandcakeblog" title="博客源码" desc="本站的完整实现" icon="fa7-brands:github" banner="/assets/images/covers/1.webp"}
+::link-card{link="https://github.com/tianshihao2003/dumplingandcakeblog" title="博客源码" desc="本站的完整实现" icon="fa7-brands:github" banner="/assets/images/covers/Q版本-20261021-10.webp"}
 
 ::link-card{link="https://developer.mozilla.org/" title="MDN Web Docs" desc="Web 开发文档" icon="simple-icons:mdnwebdocs"}
 
@@ -416,11 +415,11 @@ MDX 是 Markdown 的超集：在普通 Markdown 里可以直接写 JSX/Astro 组
 :::tab{label="语法"}
 
 ````mdx
-::link-card{link="https://astro.build/" title="Astro 官方站点" desc="内容驱动的静态站点框架" icon="simple-icons:astro" banner="/assets/images/covers/1.webp"}
+::link-card{link="https://astro.build/" title="Astro 官方站点" desc="内容驱动的静态站点框架" icon="simple-icons:astro" banner="/assets/images/covers/Q版本-20261021-10.webp"}
 
-::link-card{link="https://mdxjs.com/" title="MDX 官方文档" desc="在 Markdown 中直接写 JSX" icon="simple-icons:mdx" banner="/assets/images/covers/1.webp"}
+::link-card{link="https://mdxjs.com/" title="MDX 官方文档" desc="在 Markdown 中直接写 JSX" icon="simple-icons:mdx" banner="/assets/images/covers/Q版本-20261021-10.webp"}
 
-::link-card{link="https://github.com/tianshihao2003/dumplingandcakeblog" title="博客源码" desc="本站的完整实现" icon="fa7-brands:github" banner="/assets/images/covers/1.webp"}
+::link-card{link="https://github.com/tianshihao2003/dumplingandcakeblog" title="博客源码" desc="本站的完整实现" icon="fa7-brands:github" banner="/assets/images/covers/Q版本-20261021-10.webp"}
 
 ::link-card{link="https://developer.mozilla.org/" title="MDN Web Docs" desc="Web 开发文档" icon="simple-icons:mdnwebdocs"}
 ````
@@ -435,7 +434,7 @@ MDX 是 Markdown 的超集：在普通 Markdown 里可以直接写 JSX/Astro 组
 ::::tabs{label="组件说明"}
 :::tab{label="演示"}
 
-::link-banner{link="https://astro.build/" title="Astro 官方站点" desc="内容驱动的静态站点框架" banner="/assets/images/covers/1.webp" icon="simple-icons:astro"}
+::link-banner{link="https://astro.build/" title="Astro 官方站点" desc="内容驱动的静态站点框架" banner="/assets/images/covers/Q版本-20261021-10.webp" icon="simple-icons:astro"}
 
 :::
 :::tab{label="参数"}
@@ -452,7 +451,7 @@ MDX 是 Markdown 的超集：在普通 Markdown 里可以直接写 JSX/Astro 组
 :::tab{label="语法"}
 
 ```mdx
-::link-banner{link="https://astro.build/" title="Astro 官方站点" desc="内容驱动的静态站点框架" banner="/assets/images/covers/1.webp" icon="simple-icons:astro"}
+::link-banner{link="https://astro.build/" title="Astro 官方站点" desc="内容驱动的静态站点框架" banner="/assets/images/covers/Q版本-20261021-10.webp" icon="simple-icons:astro"}
 ```
 
 :::
@@ -727,16 +726,16 @@ MDX 是 Markdown 的超集：在普通 Markdown 里可以直接写 JSX/Astro 组
 
 :::pic{layout="feature"}
 - /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面
-- /assets/images/covers/1.webp | 示例图片二
-- /assets/images/covers/1.webp | 示例图片三
-- /assets/images/covers/1.webp | 示例图片四
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面二
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面三
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面四
 :::
 
 :::pic{layout="duo"}
-- /assets/images/covers/1.webp | 示例图片一
-- /assets/images/covers/1.webp | 示例图片二
-- /assets/images/covers/1.webp | 示例图片三
-- /assets/images/covers/1.webp | 示例图片四
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面一
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面二
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面三
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面四
 :::
 
 ::::
@@ -756,16 +755,16 @@ MDX 是 Markdown 的超集：在普通 Markdown 里可以直接写 JSX/Astro 组
 ```mdx
 :::pic{layout="feature"}
 - /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面
-- /assets/images/covers/1.webp | 示例图片二
-- /assets/images/covers/1.webp | 示例图片三
-- /assets/images/covers/1.webp | 示例图片四
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面二
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面三
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面四
 :::
 
 :::pic{layout="duo"}
-- /assets/images/covers/1.webp | 示例图片一
-- /assets/images/covers/1.webp | 示例图片二
-- /assets/images/covers/1.webp | 示例图片三
-- /assets/images/covers/1.webp | 示例图片四
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面一
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面二
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面三
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面四
 :::
 ```
 
