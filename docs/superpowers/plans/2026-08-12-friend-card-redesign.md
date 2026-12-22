@@ -6,7 +6,7 @@
 
 **Architecture:** 服务端渲染三个区块（新朋友/我的朋友们/更多伙伴，已上线），卡片组件重写为「截图整卡背景 + 下半部信息」结构；交互全部走事件委托 + 守卫变量（符合 CLAUDE.md 第 8/9 节）；截图与延迟数据由 GitHub Action 定时生成提交仓库，前端降级容错（无截图 → 纯头像卡，无状态 JSON → 隐藏徽标）。
 
-**Tech Stack:** Astro 7.1.6、Svelte 5、Tailwind v4（原子类 + CSS）、Playwright、Node 22+、GitHub Actions。
+**Tech Stack:** Astro 7.5.3、Svelte 5、Tailwind v4（原子类 + CSS）、Playwright、Node 22+、GitHub Actions。
 
 ## Global Constraints
 

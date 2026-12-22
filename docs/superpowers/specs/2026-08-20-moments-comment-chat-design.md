@@ -6,7 +6,7 @@
 
 **Architecture**：单 Waline 频道 `"/moments/"` 存储，`src/utils/moment-chat.ts` 复用 `guestbook-chat` 协议层并新增 `MOMENT_QUOTE` 编解码，`src/components/moments/MomentCommentChat.svelte` 复用 `GuestbookChat*` 的 Message/Composer/Sidebar 与 `guestbook-chat.css`，`MomentCard` 仅触发 `open(momentId)` 预填引用，全局 `window.__momentComment` 单例。
 
-**Tech Stack**：Astro 7.1.6 + Svelte 5 runes + Tailwind v4 + `@waline/api 1.1.2` + `marked+gfm` + `guestbook-chat.css` token，`pnpm 9.14 / Node >=22 / Biome 2.5.7`
+**Tech Stack**：Astro 7.5.3 + Svelte 5 runes + Tailwind v4 + `@waline/api 1.1.2` + `marked+gfm` + `guestbook-chat.css` token，`pnpm 9.14 / Node >=22 / Biome 2.5.7`
 
 ---
 

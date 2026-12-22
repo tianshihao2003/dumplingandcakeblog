@@ -35,7 +35,7 @@
 | 项 | 值 |
 |---|---|
 | 名称 | Firefly v6.6.13 — "团子和蛋糕的博客" |
-| 框架 | Astro 7.1.6 + Svelte 5 + Tailwind CSS v4 |
+| 框架 | Astro 7.5.3 + Svelte 5 + Tailwind CSS v4 |
 | 包管理 | pnpm 9.14.4 (ESM, `preinstall` 强制) |
 | 运行时 | Node.js >= 22 |
 | 部署 | **EdgeOne Pages**（GitHub 集成自动构建并托管 blog.tsh520.cn，2026-09-04 从 GitHub Pages 迁移，见 `docs/deploy-edgeone-pages.md`；GitHub Pages 的遗留配置 `pages.yml` 与 `public/CNAME` 已于 2026-09-21 删除，GitHub Pages 站点内容保留但不再更新） |
@@ -43,7 +43,7 @@
 | 后台 | PagesCMS 自托管（Vercel + EdgeOne 加速）：https://cms.tsh520.cn/（配置见第 19 节） |
 | 来源 | Fork 自 CuteLeaf/Firefly ← saicaca/fuwari，已深度定制为独立演化 |
 
-> ⚠️ **Astro 版本已升级至 7.x**（`feat/astro-7-upgrade` 已合并），勿再按 6.4.x 文档操作。
+> ⚠️ **Astro 版本已升级至 7.x**（`feat/astro-7-upgrade` 已合并；2026-12-22 进一步升级到 7.5.3 + `@astrojs/mdx` 8.2.1），勿再按 6.4.x 文档操作。
 
 ---
 
@@ -1130,7 +1130,9 @@ dispatchDomEvent(documentRef, LOADER_HIDDEN_EVENT, { timestamp: Date.now() });
 
 | 依赖 | 版本 | 说明 |
 |------|------|------|
-| Astro | 7.1.x | **已升级 7.x**（勿按 6.x 文档操作）|
+| Astro | 7.5.3 | **已升级 7.x**（2026-12-22 升级到 7.5.3；勿按 6.x 文档操作）|
+| @astrojs/mdx | 8.2.1 | 配套升级；`@astrojs/markdown-remark` 7.4.0 / `@astrojs/markdown-satteri` 0.5.1 |
+| @astrojs/svelte / sitemap / rss / check / ts-plugin | 9.1.7 / 3.7.8 / 4.0.20 / 0.9.12 / 1.11.1 | 2026-12-22 随 Astro 7.5.3 同步升级 |
 | Svelte | 5.x | runes API（`$props`, `$state`, `$derived`, `$effect`） |
 | Tailwind CSS | 4.x | CSS-first 配置，无 `tailwind.config.js` |
 | Swup | @swup/astro | 不迁移到 View Transitions |
