@@ -52,13 +52,14 @@
 ```
 src/
 ├── assets/images/       # 头像、封面等构建时图片
-├── components/          # 按功能域组织的组件（140 个文件）
+├── components/          # 按功能域组织的组件（194 个文件）
 │   ├── analytics/       # GA, Clarity, Umami (3)
 │   ├── comment/         # 评论系统：index + 5 种后端 + 2 个弹窗组件（Waline 树形回复 pid/rid/at + 表情 :item: 标记，昵称/邮箱必填） (9)
 │   ├── common/          # 跨域共享基础组件 (17)
 │   ├── controls/        # 交互控件：搜索、归档三视图树（ArchivePanel/ArchiveTree）、主题、Dock (8)
 │   ├── features/        # 独立功能模块 (26, 含 music-visualizer/、ArticleTtsPlayer.svelte 文章朗读播放器)
 │   ├── layout/          # 布局组件：Navbar, Footer, SideBar, HomeHero... (23)
+│   ├── mdx/             # MDX 指令组件 (27：Accordion/Tabs/Timeline/Alert/Quiz/Checklist/Mermaid 等，详见 §5.23)
 │   ├── misc/            # License, RelatedPosts, SharePoster (3)
 │   ├── moments/         # 动态卡片与评论弹窗
 │   ├── pages/           # 页面级组件：bangumi, books（BooksWall：移植 book-wall 的有限 3D 书架 + 阅读器；/books/<slug> 笔记页复用文章详情 UI；bookwall/ 下保留 MIT 许可）, movies-games, music (11)
@@ -81,7 +82,7 @@ src/
 │   └── 404, about, archive, apps, changelog, circle, debug-urls, friends,
 │       guestbook, movies-games/, music, projects, search,
 │       sponsor, rss, robots.txt, og
-├── plugins/             # 自定义 remark/rehype 插件 (11)
+├── plugins/             # 自定义 remark/rehype 插件 (12，含 remark-mdx-directive-components.js 与 mermaid-render-script.js)
 ├── styles/              # CSS 样式（82 个文件，含 about 技术栈/时间线/更新日志图谱）
 │   ├── tokens/          # 设计令牌：colors, breakpoints, animation, z-index
 │   ├── base/            # reset, utilities
@@ -102,7 +103,7 @@ src/
 .claude/settings.json     # 命令白名单（分类器不可用时不卡 Bash）
 pagefind.yml              # Pagefind 索引排除配置（katex、搜索面板等）
 scripts/                  # 开发脚本：12 个中文命名脚本目录（生成图标/新建文章/生成摘要/生成封面/转WebP/添加导航/下载影视/下载音乐/回填友链字段/友链截图/友链状态检测/TTS服务）+ cli.js、vision.mjs（图片识别）、compress-images.mjs、rename-images.mjs、import-wallpapers.mjs、check-svelte-warnings.mjs（脚本清单见第 0 节；生成封面 见第 2 节「文章封面生成」；TTS服务 为 edge-tts 朗读服务，部署产物，教程见 docs/deploy-edge-tts.md）
-docs/                     # 部署文档（deploy-pagescms-vercel.md 等）+ ssh-hardening.md（服务器 SSH 加固操作手册，2026-10-20）+ superpowers/{specs,plans}（改版设计稿与实现计划，2026-09-30 起）
+docs/                     # 部署文档（deploy-pagescms-vercel.md 等）+ ssh-hardening.md（服务器 SSH 加固操作手册，2026-10-20）+ markdown-reading-style.md / .css（通用 Markdown 阅读样式参考，2026-12-22）+ superpowers/{specs,plans}（改版设计稿与实现计划，2026-09-30 起）
 ```
 
 **禁止在 `components/` 根目录平铺组件文件，必须放入对应功能域子目录。**
@@ -525,6 +526,15 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 - **布局**：`MainGridLayout.astro` 把页脚放在 `#main-grid` / `max-w` 容器**外面**，自己占整屏宽；内部 top/world/bar 用 `--page-width` 居中。侧栏页不会再被左右栏或 page-width 挤压。`data-site-footer` 保留，文章目录底部钳制继续以它为参考。
 - **降级**：动效全在 `@media (prefers-reduced-motion: no-preference)`；`@media (scripting: none)` 直接显示分镜终态并隐藏涂鸦（无 JS 时涂鸦没有位置）。不新增 `!important`。
 - **特殊页**：`/guestbook/`、`/categories/` 图谱、`/music/` 仍由现有 CSS 隐藏 `.footer`；新页脚跟着一起隐藏。
+
+### 5.23 MDX 指令组件与通用 Markdown 阅读样式（2026-12-22，移植自 my-blog）
+
+- **插件**：`src/plugins/remark-mdx-directive-components.js` 把 `::name{...}` / `:::name{...}` / `:name[文字]{...}` 指令（`remark-directive` 解析）转成 MDX JSX 节点，交给 MDX 顶部 import 的 Astro 组件渲染；已接入 `astro.config.mjs` 的 `mdx({ processor: unified({ remarkPlugins: [... remarkMdxDirectiveComponents, parseDirectiveNode, ...] }) })`，**必须排在 parseDirectiveNode 之前**。插件按 `file.path` 只处理 `.mdx`，在 `.md` 里写指令不会生效。
+- **组件**：`src/components/mdx/` 27 个（Accordion/Tabs+Tab/Timeline/Chat/SocialLinks/Folding/CardList/LinkCard/LinkBanner/Alert/Quote/Quiz/Title/Pic/VideoEmbed/EmojiTail/StepChecklist/Mermaid + 行内 Badge/Key/Tip/Copy/CodeLang/ProfileCard/Blur/ArtText）。样式都在组件内 `<style is:global>`，读站点令牌（`--card-surface` / `--card-border` / `--article-title-marker` 等，见 `main.css` 顶部别名与 `tokens/colors.css`）。
+- **使用约定**：组件要在 MDX 顶部 `import`；非字符串参数用 `$变量` 并在顶层 `import` / `export const` 定义（如 ProfileCard 的 `avatar="$ownerAvatar"`）；Accordion/Timeline/Quiz 的行式 DSL 必须放在代码围栏内（`{}` 会被 MDX 当表达式）。
+- **移植适配**（与参考站 my-blog 不同处）：① Mermaid 改为复用本站浏览器端 mermaid@11 渲染（`src/plugins/mermaid-render-script.js` 增加 `swup:content:replaced` 重画），不引入 `@mermanjs/web`；② Chat 用 `profileConfig.avatar` 作站长头像、助手缺省文字兜底（本站无 `siteConfig.avatar.owner/bot`）；③ Quote 默认图标改为 `material-symbols:chat-bubble-outline`（本站 astro-icon include 未含 mingcute）；④ Tabs 用 AbortController 清理并监听 `swup:content:replaced`，StepChecklist 监听 `swup:content:replaced` 恢复进度，ArtText 复用 Swup 事件扫描；⑤ 组件内 `!important` 已按 §4.2 去除。
+- **通用阅读样式**：`docs/markdown-reading-style.css`（`--md-*` 令牌、不依赖站点变量、`.markdown-reading` 容器 + `.dark` / `data-theme="dark"`）+ 说明 `docs/markdown-reading-style.md`；内容与本站 `styles/features/markdown.css` 同源，方便复刻到其他站点。
+- **指南文章**：`src/content/文章/博客指南/网页版通用Markdown阅读样式与MDX组件指南.mdx`（组件总表、每个组件用途/参数/可复制示例 + 阅读样式说明）。改组件 API/参数时同步改这篇文章。
 
 ### 5.18 归档页（2026-10-20 整页照参考站重做）
 
@@ -990,6 +1000,7 @@ return controller;
 | 修改 `backgroundWallpaper.ts` 的 `mode` | 已移除壁纸切换功能 |
 | 删除 `swup-lifecycle-controller.ts` | 所有页面过渡逻辑丢失 |
 | 使用 Python 脚本操作/修改文件 | 曾因字符串替换逻辑破坏文件内容，一律用 Node 脚本处理 |
+| 在 `.md` 文章里写 MDX 指令组件（`::alert` 等），或在 `.mdx` 里漏掉顶部 `import` | `remark-mdx-directive-components` 只处理 `.mdx`；组件不在作用域时 MDX 编译报错/不渲染，正文需改用 `.mdx` 并 import 对应组件 |
 | 页面交互内联脚本放在 Swup 容器（MainGridLayout slot）外 | 从其它页面 SPA 导航进入时脚本不会执行，事件委托/初始化失效（2026-08 笔记本评论按钮教训：脚本必须在容器内，配合 `window.__xxx` guard 防重复注册） | 见 §11.4 |
 | dev 下 Astro island hydrate 报 `504 (Outdated Optimize Dep)` | 组件 onMount 永不执行，UI 卡初始状态（如评论"加载中…"、按钮无反应），SSR 输出却正常，极具迷惑性 | 删除 `node_modules/.vite` 后重启 `pnpm dev` |
 | 不做参考调研就盲猜写代码 / 排查问题 | 反复试错浪费大量时间（2026-08 评论功能教训） | 见 §14.5「先参考，后编写」 |

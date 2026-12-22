@@ -1,0 +1,26 @@
+---
+/**
+ * 本站 Mermaid 是浏览器端渲染（CDN 加载 mermaid，见 src/plugins/mermaid-render-script.js）。
+ * 这里输出与 rehype-mermaid 完全一致的 DOM 结构，复用同一套样式与渲染脚本，
+ * 不引入参考站构建期 @mermanjs/web 依赖。
+ */
+import mermaidRenderScript from "../../plugins/mermaid-render-script.js?raw";
+
+interface Props {
+	chart: string;
+	label?: string;
+}
+
+const { chart, label = "流程图" } = Astro.props;
+---
+
+<div
+	class="mermaid-diagram-container mdx-mermaid"
+	role="img"
+	aria-label={label}
+>
+	<div class="mermaid-wrapper">
+		<div class="mermaid" data-mermaid-code={chart}>{chart}</div>
+	</div>
+	<script is:inline set:html={mermaidRenderScript}></script>
+</div>
