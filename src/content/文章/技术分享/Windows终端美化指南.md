@@ -3,10 +3,12 @@ title: Windows 终端美化指南
 published: 2026-11-19
 tags:
   - 美化
-image: https://img.tsh520.cn/file/blog/article/9Rttnmm7.webp
+description: 装完开始菜单里会出现 Windows Terminal（WT）。
 ---
 
 > 目标：把 Windows Terminal 配成 **「浅色毛玻璃 + Frost 白底配色 + 自定义背景图 + Powerline 提示符」**。 全程照抄即可，不需要编程基础。每一步都标了「做什么」和「为什么」。
+
+![Windows Terminal 美化后的最终效果：浅色毛玻璃背景 + Frost 配色 + Powerline 提示符](https://img.tsh520.cn/file/blog/article/9Rttnmm7.webp)
 
 ---
 
