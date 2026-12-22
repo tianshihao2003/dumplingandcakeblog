@@ -183,7 +183,9 @@ const tags = [...tagCounts.entries()]
 const now = new Date();
 const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
-const filterMeta = { countByDate, currentMonth };
+/** 每页展示的影视条目数：同时是常见 2/3/4/5 列卡片网格的整数倍，90 条约 8 页 */
+const MG_PAGE_SIZE = 12;
+const filterMeta = { countByDate, currentMonth, pageSize: MG_PAGE_SIZE };
 
 /** 卡片搜索用的纯文本（中文名 + 原名 + 标签 + 短评） */
 const searchTextOf = (item: MgItem) =>
@@ -388,9 +390,12 @@ const searchTextOf = (item: MgItem) =>
 
 							<div class="mg-grid" data-mg-grid>
 								{
-									mgItems.map((item) => (
+									mgItems.map((item, index) => (
 										<div
-											class="mg-item"
+											class:list={[
+												"mg-item",
+												{ "is-page-hidden": index >= MG_PAGE_SIZE },
+											]}
 											data-type={typeKeyOf(item)}
 											data-status={statusMap[item.type] || "unknown"}
 											data-tags={(item.tags || []).join(",")}
@@ -406,6 +411,49 @@ const searchTextOf = (item: MgItem) =>
 							</div>
 
 							<div class="mg-filter-empty" data-mg-empty hidden>没有符合条件的内容</div>
+
+							<nav
+								class="article-list-pagination"
+								data-mg-pagination
+								data-page-label={i18n(I18nKey.paginationPage)}
+								data-unit-label={i18n(I18nKey.bangumiPage)}
+								aria-label={i18n(I18nKey.paginationNav)}
+								hidden
+							>
+								<div class="article-list-pagination__inner">
+									<button
+										type="button"
+										class="article-list-pagination__btn"
+										data-mg-page-prev
+										aria-label={i18n(I18nKey.paginationPrev)}
+									>
+										<Icon
+											name="material-symbols:chevron-left-rounded"
+											is:inline
+											width="1.25em"
+											height="1.25em"
+										/>
+										<span class="article-list-pagination__label">{i18n(I18nKey.paginationPrev)}</span>
+									</button>
+
+									<div class="article-list-pagination__pages" data-mg-page-list></div>
+
+									<button
+										type="button"
+										class="article-list-pagination__btn"
+										data-mg-page-next
+										aria-label={i18n(I18nKey.paginationNext)}
+									>
+										<span class="article-list-pagination__label">{i18n(I18nKey.paginationNext)}</span>
+										<Icon
+											name="material-symbols:chevron-right-rounded"
+											is:inline
+											width="1.25em"
+											height="1.25em"
+										/>
+									</button>
+								</div>
+							</nav>
 						</div>
 					</div>
 				) : (
@@ -463,14 +511,22 @@ const searchTextOf = (item: MgItem) =>
 	<script is:inline define:vars={{ filterMeta }}>
 	(function () {
 		var META = filterMeta;
+		var PER_PAGE = META.pageSize || 12;
 		var state = { q: "", type: "all", status: "all", tag: "", date: "", month: "" };
 		var sort = { by: "date", dir: "desc" };
 		var calCursor = META.currentMonth;
 		var searchTimer = null;
+		var currentPage = 1;
 
-		function items() {
+		/* 全部影视条目常驻内存数组；网格 DOM 只挂载当前页的卡片。
+		   首次初始化时把全量条目记到 grid 元素上，Swup 换页后新 grid 重新收集。 */
+		function masterItems() {
 			var grid = document.querySelector("[data-mg-grid]");
-			return grid ? Array.prototype.slice.call(grid.querySelectorAll(".mg-item")) : [];
+			if (!grid) return [];
+			if (!grid.__mgMaster) {
+				grid.__mgMaster = Array.prototype.slice.call(grid.querySelectorAll(".mg-item"));
+			}
+			return grid.__mgMaster;
 		}
 		function filtering() {
 			return !!(state.q || state.type !== "all" || state.status !== "all" || state.tag || state.date || state.month);
@@ -485,11 +541,9 @@ const searchTextOf = (item: MgItem) =>
 			return true;
 		}
 
-		/* ---------- 排序：按顺序重新 append 回网格（DOM 顺序 = 视觉顺序） ---------- */
+		/* ---------- 排序：只排内存数组，由 apply() 按当前页重新挂载 DOM ---------- */
 		function applySort() {
-			var grid = document.querySelector("[data-mg-grid]");
-			if (!grid) return;
-			var list = items();
+			var list = masterItems();
 			list.sort(function (a, b) {
 				var av, bv;
 				if (sort.by === "score") {
@@ -502,33 +556,137 @@ const searchTextOf = (item: MgItem) =>
 				var cmp = av < bv ? -1 : av > bv ? 1 : 0;
 				return sort.dir === "asc" ? cmp : -cmp;
 			});
-			list.forEach(function (el) {
-				grid.appendChild(el);
-			});
 		}
 
-		/* ---------- 应用筛选 ---------- */
-		function apply() {
-			var list = items();
+		/* ---------- 分页：与参考站 my-blog 同一套页码窗口算法（最多 5 个页码 + 省略号） ---------- */
+		function createPageItems(start, end) {
+			var result = [];
+			for (var p = start; p <= end; p++) result.push({ kind: "page", page: p });
+			return result;
+		}
+		function getPaginationItems(cur, totalPagesValue, maxVisiblePages) {
+			var total = Math.max(1, Math.floor(totalPagesValue));
+			var maxVisible = Math.max(3, Math.floor(maxVisiblePages));
+			var current = Math.max(1, Math.min(total, Math.floor(cur) || 1));
+			if (total <= maxVisible) return createPageItems(1, total);
+			var edgeWindowSize = maxVisible - 1;
+			var edgeThreshold = Math.ceil(maxVisible / 2);
+			if (current <= edgeThreshold) {
+				return createPageItems(1, edgeWindowSize).concat([{ kind: "ellipsis" }, { kind: "page", page: total }]);
+			}
+			if (current >= total - edgeThreshold + 1) {
+				return [{ kind: "page", page: 1 }, { kind: "ellipsis" }].concat(createPageItems(total - edgeWindowSize + 1, total));
+			}
+			var middleWindowSize = maxVisible - 2;
+			var middleStart = current - Math.floor(middleWindowSize / 2);
+			return [{ kind: "page", page: 1 }, { kind: "ellipsis" }]
+				.concat(createPageItems(middleStart, middleStart + middleWindowSize - 1))
+				.concat([{ kind: "ellipsis" }, { kind: "page", page: total }]);
+		}
+		function renderPagination(total, totalPages) {
+			var nav = document.querySelector("[data-mg-pagination]");
+			if (!nav) return;
+			var prev = nav.querySelector("[data-mg-page-prev]");
+			var next = nav.querySelector("[data-mg-page-next]");
+			var listEl = nav.querySelector("[data-mg-page-list]");
+			var hide = total === 0 || totalPages <= 1;
+			nav.hidden = hide;
+			if (prev) {
+				prev.disabled = currentPage <= 1;
+				prev.classList.toggle("is-disabled", currentPage <= 1);
+			}
+			if (next) {
+				next.disabled = currentPage >= totalPages;
+				next.classList.toggle("is-disabled", currentPage >= totalPages);
+			}
+			if (!listEl) return;
+			listEl.replaceChildren();
+			if (hide) return;
+			var labelPage = nav.getAttribute("data-page-label") || "第";
+			var labelUnit = nav.getAttribute("data-unit-label") || "页";
+			var items = getPaginationItems(currentPage, totalPages, 5);
+			items.forEach(function (item) {
+				if (item.kind === "ellipsis") {
+					var ellipsis = document.createElement("span");
+					ellipsis.className = "article-list-pagination__ellipsis";
+					ellipsis.setAttribute("aria-hidden", "true");
+					ellipsis.textContent = "...";
+					listEl.appendChild(ellipsis);
+					return;
+				}
+				if (item.page === currentPage) {
+					var active = document.createElement("span");
+					active.className = "article-list-pagination__page is-active";
+					active.setAttribute("aria-current", "page");
+					active.textContent = String(item.page);
+					listEl.appendChild(active);
+					return;
+				}
+				var btn = document.createElement("button");
+				btn.type = "button";
+				btn.className = "article-list-pagination__page";
+				btn.setAttribute("aria-label", labelPage + " " + item.page + " " + labelUnit);
+				btn.textContent = String(item.page);
+				btn.addEventListener("click", function () { goToPage(item.page); });
+				listEl.appendChild(btn);
+			});
+		}
+		function scrollToResultsTop() {
+			var layout = document.querySelector(".mg-layout");
+			if (!layout) return;
+			var top = layout.getBoundingClientRect().top + window.scrollY - 88;
+			window.scrollTo(0, Math.max(0, top));
+		}
+		function goToPage(target) {
+			var matched = masterItems().filter(matches);
+			var totalPages = Math.max(1, Math.ceil(matched.length / PER_PAGE));
+			var nextPage = Math.max(1, Math.min(totalPages, target));
+			if (nextPage === currentPage) return;
+			currentPage = nextPage;
+			apply(false);
+			scrollToResultsTop();
+		}
+		function bindPaginationControls() {
+			var nav = document.querySelector("[data-mg-pagination]");
+			if (!nav) return;
+			var prev = nav.querySelector("[data-mg-page-prev]");
+			var next = nav.querySelector("[data-mg-page-next]");
+			if (prev) prev.onclick = function () { goToPage(currentPage - 1); };
+			if (next) next.onclick = function () { goToPage(currentPage + 1); };
+		}
+
+		/* ---------- 应用筛选 + 分页：默认回到第 1 页，goToPage() 传 false 保持当前页 ---------- */
+		function apply(resetPage) {
+			if (resetPage !== false) currentPage = 1;
+			var grid = document.querySelector("[data-mg-grid]");
+			if (!grid) return;
 			var bar = document.querySelector("[data-mg-statusbar]");
 			var chips = document.querySelector("[data-mg-chips]");
 			var countEl = document.querySelector("[data-mg-count]");
 			var empty = document.querySelector("[data-mg-empty]");
 
+			var matched = masterItems().filter(matches);
+			var total = matched.length;
+			var totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+			if (currentPage > totalPages) currentPage = totalPages;
+			if (currentPage < 1) currentPage = 1;
+
+			var start = (currentPage - 1) * PER_PAGE;
+			var pageItems = matched.slice(start, start + PER_PAGE);
+			var frag = document.createDocumentFragment();
+			pageItems.forEach(function (el) {
+				el.classList.remove("is-hide");
+				el.classList.remove("is-page-hidden");
+				frag.appendChild(el);
+			});
+			grid.replaceChildren(frag);
+			renderPagination(total, totalPages);
+
+			if (empty) empty.hidden = total > 0;
 			if (!filtering()) {
-				list.forEach(function (el) { el.classList.remove("is-hide"); });
 				if (bar) bar.hidden = true;
-				if (empty) empty.hidden = true;
 				return;
 			}
-
-			var shown = 0;
-			list.forEach(function (el) {
-				var ok = matches(el);
-				el.classList.toggle("is-hide", !ok);
-				if (ok) shown++;
-			});
-
 			if (bar && chips && countEl) {
 				chips.replaceChildren();
 				var parts = [];
@@ -558,10 +716,9 @@ const searchTextOf = (item: MgItem) =>
 					chip.addEventListener("click", function () { part.reset(); apply(); renderCalendar(); });
 					chips.appendChild(chip);
 				});
-				countEl.textContent = shown + " 条";
+				countEl.textContent = total + " 条";
 				bar.hidden = false;
 			}
-			if (empty) empty.hidden = shown > 0;
 		}
 
 		function typeLabel(key) {
@@ -621,6 +778,7 @@ const searchTextOf = (item: MgItem) =>
 					b.classList.toggle("is-active", b === btn);
 				});
 				applySort();
+				apply();
 			});
 		});
 
@@ -801,6 +959,7 @@ const searchTextOf = (item: MgItem) =>
 			state = { q: "", type: "all", status: "all", tag: "", date: "", month: "" };
 			sort = { by: "date", dir: "desc" };
 			calCursor = META.currentMonth;
+			currentPage = 1;
 			if (searchInput) searchInput.value = "";
 			syncSearchClear();
 			syncOptionActive();
@@ -812,12 +971,17 @@ const searchTextOf = (item: MgItem) =>
 				);
 			});
 			renderCalendar();
-			items().forEach(function (el) { el.classList.remove("is-hide"); });
+			masterItems().forEach(function (el) {
+				el.classList.remove("is-hide");
+				el.classList.remove("is-page-hidden");
+			});
 			var bar = document.querySelector("[data-mg-statusbar]");
 			if (bar) bar.hidden = true;
 			var empty = document.querySelector("[data-mg-empty]");
 			if (empty) empty.hidden = true;
 			applySort();
+			bindPaginationControls();
+			apply();
 			mobileView = "";
 			bindMobileTools();
 			setMobileView("");

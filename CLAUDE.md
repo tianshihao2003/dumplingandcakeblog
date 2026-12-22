@@ -714,7 +714,7 @@ AI 写稿或改稿时，**鼓励提出自己的创意表达**（新的组件组�
 页面自包含在 `src/pages/movies-games/index.astro`（数据来自 bangumi 集合里 anime/game/real 三类，78 条），布局 CSS 追加在 `src/styles/features/movies-games.css` 末尾。
 
 - **左栏六块**（sticky，顺序站长指定）：搜索 → 观看日期（月历，按条目的 `published`）→ 排序（日期↑↓ / 评分↑↓）→ 类型（原页面上方那排 tab）→ 观看状态（原那排筛选）→ 标签（条目 `tags` 的并集）。排序/类型/观看状态**默认收起**（details），观看日期与标签默认展开。
-- **全部纯前端**：不命中加 `.mg-item.is-hide` 隐藏；排序按顺序重新 append 回网格。数据属性是契约：`data-type` / `data-status` / `data-tags` / `data-date` / `data-month` / `data-score` / `data-search`。
+- **全部纯前端 + 客户端分页**：全部条目保存在内存数组（`grid.__mgMaster`），网格 DOM 只挂载当前页 12 条卡片（`MG_PAGE_SIZE = 12`，90 条约 8 页；SSR 首屏只显示前 12 条、其余加 `.is-page-hidden`）；筛选/排序/搜索/日历/清空变化时重算总页数并回到第 1 页；无结果显示空态并隐藏分页；分页复用 `.article-list-pagination` 样式与 my-blog 的页码窗口算法（上一页/下一页、最多 5 个页码与省略号、点击页码跳页、翻页滚动回结果区顶部），Swup 换页后由 `init()` 重新收集条目。数据属性是契约：`data-type` / `data-status` / `data-tags` / `data-date` / `data-month` / `data-score` / `data-search`。
 - **移动端**（≤1023px）：左栏整块收进右下角统一悬浮坞槽位（`slot="dock-tools"` → `[data-mg-tools]` 六个按钮），按钮与桌面 FloatingDock、评论、回顶部共用同一套 `.ud-btn` UI/动效与 flex 列，不再单独排 fixed 列，也不会有「回顶部」出现时盖住筛选按钮的问题。本页手机档额外藏掉了统一坞的「展开」列（用不到音乐/主题抽屉）。
 - ⚠️ **类名撞车（踩过）**：左栏标签块最初也叫 `.mg-tags` / `.mg-tag`，和**卡片封面上的标签胶囊同名**，把卡片胶囊覆盖成透明底 + 深色字，压在封面上等于没字。已把左栏那组规则限定到 `.mg-side` 前缀下。加组件前先搜类名是否被卡片占用（卡片用的是 `.mg-card` / `.mg-cover` / `.mg-img` / `.mg-gradient` / `.mg-status` / `.mg-score` / `.mg-info` / `.mg-title` / `.mg-tags` / `.mg-tag` / `.mg-overlay` / `.mg-comment`）。
 - **卡片圆角只改 `.mg-card`**（0.75rem），**不要动全局 `--radius-large`**（它是 0，全站其它卡片靠它保持直角）。

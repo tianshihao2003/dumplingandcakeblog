@@ -562,8 +562,9 @@ html.dark .mg-card:hover {
   }
 }
 
-/* 筛选隐藏（JS 给不命中/未命中的卡片加这个类） */
-.mg-item.is-hide {
+/* 筛选隐藏（兼容旧筛选标记）；分页隐藏：SSR 首屏只展示第 1 页卡片，其余等 JS 分页接管 */
+.mg-item.is-hide,
+.mg-item.is-page-hidden {
   display: none;
 }
 
