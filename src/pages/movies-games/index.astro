@@ -183,7 +183,7 @@ const tags = [...tagCounts.entries()]
 const now = new Date();
 const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
-/** 每页展示的影视条目数：同时是常见 2/3/4/5 列卡片网格的整数倍，90 条约 8 页 */
+/** SSR 首屏默认只显示前 12 条，其余加 .is-page-hidden；JS 接管后按实际列数 × 行数动态计算每页条数 */
 const MG_PAGE_SIZE = 12;
 const filterMeta = { countByDate, currentMonth, pageSize: MG_PAGE_SIZE };
 
@@ -511,12 +511,31 @@ const searchTextOf = (item: MgItem) =>
 	<script is:inline define:vars={{ filterMeta }}>
 	(function () {
 		var META = filterMeta;
-		var PER_PAGE = META.pageSize || 12;
+		var DEFAULT_PAGE_SIZE = META.pageSize || 12;
+		var pageSize = DEFAULT_PAGE_SIZE;
 		var state = { q: "", type: "all", status: "all", tag: "", date: "", month: "" };
 		var sort = { by: "date", dir: "desc" };
 		var calCursor = META.currentMonth;
 		var searchTimer = null;
 		var currentPage = 1;
+
+		/* ---------- 响应式网格：列数 × 行数 动态决定每页条数 ----------
+		   列数由 .mg-grid 的最小卡片宽度与容器宽度算出；每页保证铺满整数行：
+		   1–2 列 4 行、3–4 列 3 行、≥5 列 2 行 */
+		function getGridColumns(grid) {
+			var cs = getComputedStyle(grid);
+			var minRaw = (cs.getPropertyValue("--mg-card-min") || "12rem").trim();
+			var rootFs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+			var minPx = minRaw.indexOf("rem") >= 0 ? parseFloat(minRaw) * rootFs : parseFloat(minRaw);
+			var gapPx = parseFloat(cs.columnGap || cs.gap || "16px") || 0;
+			if (!grid.clientWidth || !minPx) return 1;
+			return Math.max(1, Math.floor((grid.clientWidth + gapPx) / (minPx + gapPx)));
+		}
+		function computePageSize(grid) {
+			var cols = getGridColumns(grid);
+			var rows = cols <= 2 ? 4 : cols <= 4 ? 3 : 2;
+			return Math.max(1, cols * rows);
+		}
 
 		/* 全部影视条目常驻内存数组；网格 DOM 只挂载当前页的卡片。
 		   首次初始化时把全量条目记到 grid 元素上，Swup 换页后新 grid 重新收集。 */
@@ -639,12 +658,38 @@ const searchTextOf = (item: MgItem) =>
 		}
 		function goToPage(target) {
 			var matched = masterItems().filter(matches);
-			var totalPages = Math.max(1, Math.ceil(matched.length / PER_PAGE));
+			var totalPages = Math.max(1, Math.ceil(matched.length / pageSize));
 			var nextPage = Math.max(1, Math.min(totalPages, target));
 			if (nextPage === currentPage) return;
 			currentPage = nextPage;
 			apply(false);
 			scrollToResultsTop();
+		}
+		function handleViewportResize() {
+			var grid = document.querySelector("[data-mg-grid]");
+			if (!grid) return;
+			var newSize = computePageSize(grid);
+			if (newSize === pageSize) return;
+			var firstIndex = (currentPage - 1) * pageSize;
+			pageSize = newSize;
+			var matched = masterItems().filter(matches);
+			var totalPages = Math.max(1, Math.ceil(matched.length / pageSize));
+			var targetPage = Math.floor(firstIndex / pageSize) + 1;
+			currentPage = Math.max(1, Math.min(totalPages, targetPage));
+			apply(false);
+		}
+		function bindResizePagination() {
+			if (!window.__mgPaginationResizeBound) {
+				window.__mgPaginationResizeBound = true;
+				var resizeTimer = null;
+				window.addEventListener("resize", function () {
+					if (resizeTimer) clearTimeout(resizeTimer);
+					resizeTimer = setTimeout(function () {
+						if (typeof window.__mgResizeHandler === "function") window.__mgResizeHandler();
+					}, 150);
+				});
+			}
+			window.__mgResizeHandler = handleViewportResize;
 		}
 		function bindPaginationControls() {
 			var nav = document.querySelector("[data-mg-pagination]");
@@ -667,12 +712,12 @@ const searchTextOf = (item: MgItem) =>
 
 			var matched = masterItems().filter(matches);
 			var total = matched.length;
-			var totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+			var totalPages = Math.max(1, Math.ceil(total / pageSize));
 			if (currentPage > totalPages) currentPage = totalPages;
 			if (currentPage < 1) currentPage = 1;
 
-			var start = (currentPage - 1) * PER_PAGE;
-			var pageItems = matched.slice(start, start + PER_PAGE);
+			var start = (currentPage - 1) * pageSize;
+			var pageItems = matched.slice(start, start + pageSize);
 			var frag = document.createDocumentFragment();
 			pageItems.forEach(function (el) {
 				el.classList.remove("is-hide");
@@ -960,6 +1005,8 @@ const searchTextOf = (item: MgItem) =>
 			sort = { by: "date", dir: "desc" };
 			calCursor = META.currentMonth;
 			currentPage = 1;
+			var grid = document.querySelector("[data-mg-grid]");
+			pageSize = grid ? computePageSize(grid) : DEFAULT_PAGE_SIZE;
 			if (searchInput) searchInput.value = "";
 			syncSearchClear();
 			syncOptionActive();
@@ -981,6 +1028,7 @@ const searchTextOf = (item: MgItem) =>
 			if (empty) empty.hidden = true;
 			applySort();
 			bindPaginationControls();
+			bindResizePagination();
 			apply();
 			mobileView = "";
 			bindMobileTools();

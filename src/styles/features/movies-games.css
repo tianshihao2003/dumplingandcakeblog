@@ -543,11 +543,13 @@ html.dark .mg-card:hover {
   display: none;
 }
 
-/* 网格：改成按卡片最小宽度自适应（原先是 Tailwind 固定列数） */
+/* 网格：按卡片最小宽度自适应列数并拉伸填满整行（JS 分页据此计算每页 = 列数 × 行数） */
 .mg-grid {
+  --mg-card-min: 12rem;
+  --mg-gap: 1rem;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--mg-card-min)), 1fr));
+  gap: var(--mg-gap);
 }
 
 /* 窄屏（≤1023px）：单列网格，左栏收进右下角按钮（不再堆叠在网格上方） */
@@ -557,8 +559,8 @@ html.dark .mg-card:hover {
     gap: 0.875rem;
   }
   .mg-grid {
-    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
-    gap: 0.75rem;
+    --mg-card-min: 10.5rem;
+    --mg-gap: 0.75rem;
   }
 }
 
