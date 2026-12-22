@@ -99,7 +99,7 @@ MDX 是 Markdown 的超集：在普通 Markdown 里可以直接写 JSX/Astro 组
 | --- | --- |
 | [手风琴 Accordion](#手风琴-accordion) | 分组卡片，适合技术栈和入口列表 |
 | [时间线 Timeline](#时间线-timeline) | 可展开的时间线记录 |
-| [对话 Chat](#对话-chat) | 用户、助手和系统消息气泡 |
+| [对话 Chat](#对话-chat) | 用户、捣蛋团助手和系统消息气泡 |
 | [社交链接 SocialLinks](#社交链接-sociallinks) | 行级容器，渲染为行内社交头像组 |
 | [折叠面板 Folding](#折叠面板-folding) | 纸面折叠内容，带展开过渡 |
 | [卡片列表 CardList](#卡片列表-cardlist) | 把 Markdown 列表渲染成卡片 |
@@ -238,15 +238,15 @@ MDX 是 Markdown 的超集：在普通 Markdown 里可以直接写 JSX/Astro 组
 
 ### 对话 Chat
 
-对话气泡。角色行区分用户、助手和系统消息，消息文本按纯文本渲染。用户头像取本站 `profileConfig.avatar`；助手未单独配置头像时用文字兜底。
+对话气泡。角色行区分用户、助手和系统消息，消息文本按纯文本渲染。用户头像取本站 `profileConfig.avatar`；助手是本站的「捣蛋团」，用专属头像 `chat-tandangui.webp`（与友链页左侧头像同源），头像缺失或加载失败时退回文字头像。
 
 :::::tabs{label="组件说明"}
 ::::tab{label="演示"}
 
 ::chat
-:s 下面是一段组件演示
-:u{name="访客"} 这些指令需要提前 import 吗
-:a 要的，指令只负责换节点，组件作用域还得自己建。
+:s 捣蛋团抱着恶作剧道具凑了过来……
+:u{name="访客"} 这些指令需要提前 import 吗？别又藏什么机关哦。
+:a 嘿嘿，被你猜中啦～指令只负责把节点换掉，组件作用域还得自己 import，本捣蛋团可不会替你写哦！
 ::
 
 ::::
@@ -255,7 +255,7 @@ MDX 是 Markdown 的超集：在普通 Markdown 里可以直接写 JSX/Astro 组
 | 参数 | 必填 | 说明 |
 | --- | --- | --- |
 | `:u` | 是 | 用户消息 |
-| `:a` | 是 | 助手回复 |
+| `:a` | 是 | 助手「捣蛋团」回复 |
 | `:s` | 否 | 系统提示 |
 | `:u{name="..."}` | 否 | 指定用户显示名 |
 | 消息文本 | 是 | 写在角色前缀之后，不解析 Markdown |
@@ -265,9 +265,9 @@ MDX 是 Markdown 的超集：在普通 Markdown 里可以直接写 JSX/Astro 组
 
 ````mdx
 ::chat
-:s 下面是一段组件演示
-:u{name="访客"} 这些指令需要提前 import 吗
-:a 要的，指令只负责换节点，组件作用域还得自己建。
+:s 捣蛋团抱着恶作剧道具凑了过来……
+:u{name="访客"} 这些指令需要提前 import 吗？别又藏什么机关哦。
+:a 嘿嘿，被你猜中啦～指令只负责把节点换掉，组件作用域还得自己 import，本捣蛋团可不会替你写哦！
 ::
 ````
 
@@ -726,7 +726,7 @@ MDX 是 Markdown 的超集：在普通 Markdown 里可以直接写 JSX/Astro 组
 ::::tab{label="演示"}
 
 :::pic{layout="feature"}
-- /assets/images/covers/1.webp | 示例图片一
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面
 - /assets/images/covers/1.webp | 示例图片二
 - /assets/images/covers/1.webp | 示例图片三
 - /assets/images/covers/1.webp | 示例图片四
@@ -755,7 +755,7 @@ MDX 是 Markdown 的超集：在普通 Markdown 里可以直接写 JSX/Astro 组
 
 ```mdx
 :::pic{layout="feature"}
-- /assets/images/covers/1.webp | 示例图片一
+- /assets/images/covers/Q版本-20261021-10.webp | 蓝发小女仆封面
 - /assets/images/covers/1.webp | 示例图片二
 - /assets/images/covers/1.webp | 示例图片三
 - /assets/images/covers/1.webp | 示例图片四

@@ -41,42 +41,7 @@
   --_spoiler-mask: color-mix(in oklch, var(--primary) 55%, white 45%);
 }
 
-/* 文章内表格横向滚动 */
-.custom-md table,
-article table {
-  display: block;
-  overflow-x: auto;
-  max-width: 100%;
-  -webkit-overflow-scrolling: touch;
-}
-.custom-md table::-webkit-scrollbar,
-article table::-webkit-scrollbar {
-  height: 6px;
-}
-.custom-md table::-webkit-scrollbar-track,
-article table::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-md table::-webkit-scrollbar-thumb,
-article table::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb, rgba(128, 128, 128, 0.3));
-  border-radius: 3px;
-}
-.custom-md table::-webkit-scrollbar-thumb:hover,
-article table::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover, rgba(128, 128, 128, 0.5));
-}
-/* Firefox 滚动条 */
-.custom-md table,
-article table {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb, rgba(128, 128, 128, 0.3)) transparent;
-}
-/* 确保表格单元格不换行 */
-.custom-md table th,
-.custom-md table td,
-article table th,
-article table td {
-  white-space: nowrap;
-  min-width: max-content;
-}
+/* 文章内表格横向滚动已改由 src/utils/scrollbar-utils.ts 给 <table> 外包一层
+   .horizontal-scroll-container（对齐参考站 my-blog 的 content-overflow 方案），
+   这样表格保持 display: table 撑满列宽、圆角外框生效，宽表格在容器内横向滚动。
+   不要再给 table 加 display: block / white-space: nowrap，会压掉 markdown.css 的表格样式。 */

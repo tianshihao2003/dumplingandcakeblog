@@ -38,6 +38,7 @@ const isCentered = centered === true || centered === "true";
 
 		var sequence = 0;
 		var scheduled = false;
+		var domReadyHooked = false;
 		var controllers = [];
 		var resizeObservers = [];
 
@@ -401,6 +402,24 @@ const isCentered = centered === true || centered === "true";
 
 		function schedule() {
 			if (scheduled) return;
+			// 内联脚本可能在 HTML 解析中途执行（如 ArtText 面板内的多个 <script> 会让浏览器
+			// 在一次 Tabs 面板尚未解析完时就有渲染时机），此时初始化只会看到前面已解析的
+			// 面板并提前标记 data-ready，后面的面板就会一直可见/重叠；等 DOMContentLoaded
+			// 后再统一初始化。
+			if (document.readyState === "loading") {
+				if (!domReadyHooked) {
+					domReadyHooked = true;
+					document.addEventListener(
+						"DOMContentLoaded",
+						function () {
+							domReadyHooked = false;
+							schedule();
+						},
+						{ once: true },
+					);
+				}
+				return;
+			}
 			scheduled = true;
 			window.requestAnimationFrame(initAll);
 		}

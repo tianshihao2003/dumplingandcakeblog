@@ -1,5 +1,6 @@
 ---
 import { z } from "astro/zod";
+import botAvatarImage from "@/assets/images/chat-tandangui.webp";
 import { profileConfig } from "@/config";
 
 const chatMessageSchema = z.array(
@@ -26,9 +27,13 @@ const messages =
 		? chatMessageSchema.parse(JSON.parse(messagesInput))
 		: (messagesInput ?? []);
 
-// 本站没有 siteConfig.avatar 的 owner/bot 字段：用站长头像作 owner，助手缺省走文字兜底
+// 用户（站长）头像取 profileConfig.avatar；助手是本站的「捣蛋团」，用专属头像
+// src/assets/images/chat-tandangui.webp（与友链页 FriendChat 左侧头像同源），
+// 头像缺失或图片加载失败时退回文字头像
+const ASSISTANT_NAME = "捣蛋团";
 const ownerAvatar = profileConfig.avatar;
-const botAvatar = "";
+const botAvatar = botAvatarImage.src;
+const botInitial = [...ASSISTANT_NAME][0] || "团";
 
 function initialOf(name: string): string {
 	return [...name.trim()][0] || "我";
@@ -49,6 +54,11 @@ function initialOf(name: string): string {
 
 				const isUser = message.role === "user";
 				const avatar = isUser ? ownerAvatar : botAvatar;
+				const fallbackText = isUser
+					? message.name
+						? initialOf(message.name)
+						: "我"
+					: botInitial;
 
 				return (
 					<div
@@ -63,25 +73,25 @@ function initialOf(name: string): string {
 								isUser ? "mdx-chat__avatar--user" : "mdx-chat__avatar--assistant",
 								!avatar && "mdx-chat__avatar--fallback",
 							]}
-							title={isUser ? message.name || "我" : "助手"}
+							title={isUser ? message.name || "我" : ASSISTANT_NAME}
 							aria-hidden="true"
 						>
 							{avatar ? (
-								<img
-									class="mdx-chat__avatar-image"
-									src={avatar}
-									alt=""
-									loading="lazy"
-									decoding="async"
-								/>
-							) : isUser ? (
-								message.name ? (
-									initialOf(message.name)
-								) : (
-									"我"
-								)
+								<>
+									<img
+										class="mdx-chat__avatar-image"
+										src={avatar}
+										alt=""
+										loading="lazy"
+										decoding="async"
+										onerror="this.hidden=true;this.parentElement.classList.add('mdx-chat__avatar--fallback');this.nextElementSibling.hidden=false;"
+									/>
+									<span class="mdx-chat__avatar-text" hidden>
+										{fallbackText}
+									</span>
+								</>
 							) : (
-								"AI"
+								fallbackText
 							)}
 						</span>
 						<div class="mdx-chat__bubble">{message.text}</div>

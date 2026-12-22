@@ -37,6 +37,16 @@ html:has(#content-wrapper[data-no-sidebar="post"]) {
 .custom-md {
   overflow-wrap: break-word;
 
+  /* 本站全局把 Tailwind 圆角令牌（tokens/breakpoints.css）一律归零以保持方角；
+     参考站沿用 Tailwind 默认值，正文/行内代码/表格/图片需要参考站那套柔和圆角，
+     因此只在正文容器内恢复默认值（表格另用 --radius-large 的 0.75rem，见文件顶部） */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+
   /* 斜体波浪线（紫色） */
   --md-italic-wavy: oklch(0.6 0.15 285);
 
