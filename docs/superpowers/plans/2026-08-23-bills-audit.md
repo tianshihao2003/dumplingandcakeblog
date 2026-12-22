@@ -6,7 +6,7 @@
 
 **Architecture:** 复用现有 `Content Collections + bill-adapter` 单一数据源，`getCollection(bills)` 全量进 `calcBillStats/getTodayMonthYearStats/dailyIncomeExpense/categoryExpenseRank/categoryIncomeList` 5 函数，`bills.astro` 透传到 6 卡，仅新增 3 个 md 与对账脚本，不改动卡片视觉。
 
-**Tech Stack:** Astro 7.1.6 + Svelte 5 + Tailwind v4 + Content Collections (glob) + Zod + pnpm 9.14 / Node >=22 / Biome 2.5.7
+**Tech Stack:** Astro 7.5.3 + Svelte 5 + Tailwind v4 + Content Collections (glob) + Zod + pnpm 9.14 / Node >=22 / Biome 2.5.7
 
 ## Global Constraints
 

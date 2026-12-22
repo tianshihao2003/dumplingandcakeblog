@@ -6,7 +6,7 @@
 
 **Architecture:** 数据源改为 `entry.id` 的 `dirname`（`src/utils/category-tree.ts` 新增工具统一 `getCategoryFromId` + `CategoryNode` 树构建），`content-utils` 聚合、路由、URL、样式、CMS、脚本、Obsidian 插件同步改造，一次性迁移历史 frontmatter。
 
-**Tech Stack:** Astro 7.1.6 + Svelte 5 runes + Tailwind v4 + TypeScript + pnpm 9.14 / Node >=22 + Biome 2.5.7 + Obsidian Plugin (esbuild + node:test)
+**Tech Stack:** Astro 7.5.3 + Svelte 5 runes + Tailwind v4 + TypeScript + pnpm 9.14 / Node >=22 + Biome 2.5.7 + Obsidian Plugin (esbuild + node:test)
 
 ## Global Constraints
 

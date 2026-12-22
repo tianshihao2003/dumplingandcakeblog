@@ -6,7 +6,7 @@
 
 **Architecture:** content.config.ts 增两集合 -> utils/bill-adapter & schedule-adapter 聚合与分组 -> pages/bills & schedules + 仪表盘/日历组件 -> docs/astrbot-contract.md 写入规范（Phase1 构建时全量渲染，Phase2 增量刷新）
 
-**Tech Stack:** Astro 7.1.6 + Svelte 5 + Tailwind v4 + Content Collections (glob) + Zod + pnpm 9.14 / Node >=22 / Biome 2.5.7
+**Tech Stack:** Astro 7.5.3 + Svelte 5 + Tailwind v4 + Content Collections (glob) + Zod + pnpm 9.14 / Node >=22 / Biome 2.5.7
 
 ## Global Constraints
 

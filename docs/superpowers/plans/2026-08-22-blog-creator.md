@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - AstrBot >=4.22.0，`metadata.yaml` 需 `name: astrbot_plugin_blog_creator` 带前缀 + `version: v1.0.0` 带 v
-- Node >=22, pnpm 9.14.4, Astro 7.1.6 + Svelte 5 + Tailwind v4，无 `tailwind.config.js`
+- Node >=22, pnpm 9.14.4, Astro 7.5.3 + Svelte 5 + Tailwind v4，无 `tailwind.config.js`
 - 样式经 `src/styles/main.css`，暗色 `:root.dark`，禁 `!important`/Stylus/`#000`
 - `pnpm build` + `pnpm check` + `pnpm exec biome ci ./src --reporter=github` 全绿再提交
 - `posts` 禁 `frontmatter.category`，分类靠 `src/content/posts/<category_path>/` + `src/utils/category-tree.ts#getCategoryFromId`
