@@ -533,9 +533,75 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 - ⚠️ **不要给 `mdx()` 单独传 `processor`**：`astro-expressive-code` 只把 rehype 插件注入 `markdown.processor`，MDX 必须让 `mdx()`（不传参，默认 `extendMarkdownConfig: true`）继承同一个 processor；另建 mdx processor 会让 MDX 文章代码块绕过 expressive-code——没有行号列、语言徽章、语法高亮与复制按钮，退回朴素 `<pre><code>`（2026-12-22 踩过，已按参考站 my-blog 改为 `mdx()` + 共用 markdown.processor）。
 - **组件**：`src/components/mdx/` 27 个（Accordion/Tabs+Tab/Timeline/Chat/SocialLinks/Folding/CardList/LinkCard/LinkBanner/Alert/Quote/Quiz/Title/Pic/VideoEmbed/EmojiTail/StepChecklist/Mermaid + 行内 Badge/Key/Tip/Copy/CodeLang/ProfileCard/Blur/ArtText）。样式都在组件内 `<style is:global>`，读站点令牌（`--card-surface` / `--card-border` / `--article-title-marker` 等，见 `main.css` 顶部别名与 `tokens/colors.css`）。
 - **使用约定**：组件要在 MDX 顶部 `import`；非字符串参数用 `$变量` 并在顶层 `import` / `export const` 定义（如 ProfileCard 的 `avatar="$ownerAvatar"`）；Accordion/Timeline/Quiz 的行式 DSL 必须放在代码围栏内（`{}` 会被 MDX 当表达式）。
-- **移植适配**（与参考站 my-blog 不同处）：① Mermaid 改为复用本站浏览器端 mermaid@11 渲染（`src/plugins/mermaid-render-script.js` 增加 `swup:content:replaced` 重画），不引入 `@mermanjs/web`；② Chat 用 `profileConfig.avatar` 作站长头像、助手缺省文字兜底（本站无 `siteConfig.avatar.owner/bot`）；③ Quote 默认图标改为 `material-symbols:chat-bubble-outline`（本站 astro-icon include 未含 mingcute）；④ Tabs 用 AbortController 清理并监听 `swup:content:replaced`，StepChecklist 监听 `swup:content:replaced` 恢复进度，ArtText 复用 Swup 事件扫描；⑤ 组件内 `!important` 已按 §4.2 去除。
+- **移植适配**（与参考站 my-blog 不同处）：① Mermaid 改为复用本站浏览器端 mermaid@11 渲染（`src/plugins/mermaid-render-script.js` 增加 `swup:content:replaced` 重画），不引入 `@mermanjs/web`；② Chat 用 `profileConfig.avatar` 作站长头像，助手是本站的「捣蛋团」——头像取 `src/assets/images/chat-tandangui.webp`（与友链页 FriendChat 左侧头像同源），图片缺失/加载失败时退回文字头像「捣」，气泡文案可用捣蛋团的调皮语气；③ Quote 默认图标改为 `material-symbols:chat-bubble-outline`（本站 astro-icon include 未含 mingcute）；④ Tabs 用 AbortController 清理并监听 `swup:content:replaced`，StepChecklist 监听 `swup:content:replaced` 恢复进度，ArtText 复用 Swup 事件扫描；⑤ 组件内 `!important` 已按 §4.2 去除。
 - **通用阅读样式**：`docs/markdown-reading-style.css`（`--md-*` 令牌、不依赖站点变量、`.markdown-reading` 容器 + `.dark` / `data-theme="dark"`）+ 说明 `docs/markdown-reading-style.md`；内容与本站 `styles/features/markdown.css` 同源，方便复刻到其他站点。
 - **指南文章**：`src/content/文章/博客指南/网页版通用Markdown阅读样式与MDX组件指南.mdx`（组件总表、每个组件用途/参数/可复制示例 + 阅读样式说明）。改组件 API/参数时同步改这篇文章。
+- **正文样式与参考站对齐（2026-12-22）**：`styles/features/markdown.css` 与 my-blog 的 `markdown.css` 同源，但本站 `tokens/breakpoints.css` 为保持方角把 Tailwind `--radius-sm/md/lg/xl/2xl/3xl` 归零，所以 `.custom-md` 内恢复 Tailwind 默认圆角（行内代码才有 8px 胶囊圆角）；文章内宽表格由 `src/utils/scrollbar-utils.ts#initCustomScrollbar()` 给 `<table>` 外包 `.horizontal-scroll-container`（对齐 my-blog `content-overflow.ts` 方案，DOMContentLoaded + 每次 Swup 换页都会跑）——**不要再给 `table` 写 `display: block` / `white-space: nowrap`**，会压掉 `markdown.css` 的表格列宽与圆角外框。Tabs 的内联脚本要等 `DOMContentLoaded`（`document.readyState === "loading"` 时挂起）再初始化：ArtText 面板里的多个 `<script>` 会让浏览器在 Tabs 面板还没解析完时就产生渲染时机，提前标记 `data-ready` 会让后面的面板全部可见并重叠。
+
+### 5.24 文章写作与 MDX 表达规范（2026-12-22，AI 写稿/改稿指南）
+
+> 写或改文章前先读本节，并参考完整示例：`src/content/文章/博客指南/网页版通用Markdown阅读样式与MDX组件指南.mdx`（每个组件的演示、参数、可复制语法）与通用阅读样式参考 `docs/markdown-reading-style.md` / `docs/markdown-reading-style.css`。组件清单以 `src/components/mdx/` 实际移植的 27 个为准。
+
+#### 5.24.1 使用原则（内容优先、适度而为）
+
+1. **先内容后形式**：先用清楚的结构（标题、段落、列表、表格、代码块）把信息讲明白；只有确实能提升理解或阅读体验时才用组件，**不要为了用组件而堆砌**。
+2. **适度点睛**：一篇普通文章点缀 1–3 处即可（提示框、Tabs、时间线等），避免通篇每段都是 Alert/Tabs/艺术字；EmojiTail、ArtText、Title 这类装饰性组件更要克制，一篇文章最多一两处。
+3. **只用真实内容**：把示例里的占位文案换成自己的实际内容，不保留「示例图片」「Lorem」之类占位；不确定参数先查指南文章。
+4. **质量门槛**：新文章/改稿用到的组件必须同时检查**亮色与暗色**（背景、边框、文字、行内代码、表格、代码块）、**移动端**不溢出、**Swup 切页后**交互正常（组件脚本已接 `swup:content:replaced`）；发布前按 §18 跑 `pnpm check` + `pnpm build`。
+5. **同步维护**：改组件 API/参数、增删组件时，同步更新指南文章、`docs/markdown-reading-style.md`（若涉及通用样式）与本文件 §5.23 / §5.24。
+
+#### 5.24.2 场景 → 推荐组件速查
+
+**行级（块级）组件**：指令用 `::name{...}` 或 `:::name{...}` 独占一行并成对闭合（嵌套时外层多加冒号，如 `::::tabs` + `:::tab`）：
+
+| 场景 | 推荐组件 | 备注 |
+| --- | --- | --- |
+| 提示、注意、警告、入口引导 | `Alert` | 带类型配色的提示块，支持 card / flat；正文里的「术语解释」用行内 `Tip` |
+| 可折叠的细节、答案、进阶说明 | `Folding` | 单块折叠，正文支持 Markdown；也可以套在 `Accordion` 里 |
+| 分组卡片、技术栈、入口/资源列表 | `Accordion` | 分组行控制标题与默认展开，卡品行定义名称/描述/链接/图标 |
+| 多方案对比、演示 + 参数 + 语法 | `Tabs` + `Tab` | 多标签容器；组件指南里每个组件的「演示/参数/语法」就是它 |
+| 步骤清单、学习进度、待办 | `StepChecklist` | 带进度条与本地记忆的分步清单 |
+| 时间线、版本演进、经历记录 | `Timeline` | 可展开的时间线记录，每行时间 + 标题 + 标签/图标 |
+| 站外链接、推荐阅读 | `LinkCard` / `LinkBanner` | `LinkCard` 可组成响应式网格；`LinkBanner` 是横向大图横幅 |
+| 卡片式要点列表 | `CardList` | 把 Markdown 列表渲染成响应式卡片 |
+| 引用、金句、观点摘录 | `Quote` | 带装饰图标的引用块 |
+| 随堂自测、选择题 | `Quiz` | 单选，最多 4 题，带判分、解析与重做 |
+| 对话、访谈、Q&A 小剧场 | `Chat` | 用户、助手（本站「捣蛋团」，专属头像 + 可调皮语气）、系统消息气泡 |
+| 图片、截图、作品集 | `Pic` | 单图或 `duo` / `feature` 宫格；图片放 `public/assets/images/` 下对应目录并用 `/assets/...` 引用 |
+| 视频嵌入 | `VideoEmbed` | 仅支持 Bilibili / YouTube |
+| 流程图、时序图、架构图 | `Mermaid` | 代码围栏 ` ```mermaid ` 或 `:::mermaid`，浏览器端 mermaid@11（CDN）渲染 |
+| 社交账号、人物链接合集 | `SocialLinks` | 行级容器，渲染为行内社交头像组，自动接在前一段文字末尾 |
+| 章节标题点缀、正文后表情装饰 | `Title` / `EmojiTail` | 装饰性组件，克制使用 |
+| 脚注、来源补充 | Markdown 原生脚注 `[^标记]` | 不是组件：正文 `[^tag]`，文末 `[^tag]: 说明` |
+
+**行内组件**：写法 `:name[文字]{...}`，嵌在句子中：
+
+| 场景 | 推荐组件 | 备注 |
+| --- | --- | --- |
+| 状态、分类、小标签 | `Badge` | 行内胶囊标签 |
+| 快捷键、按键 | `Key` | 键帽样式，如 `Ctrl` + `K` |
+| 术语解释、悬停说明 | `Tip` | 术语下划线 + 悬停/聚焦解释 |
+| 一键复制命令、令牌、路径 | `Copy` | 点击复制正文内容 |
+| 带语言标签的行内代码 | `CodeLang` | 行内代码 + 语言标签 |
+| 人物名片（行内悬停/聚焦展开） | `ProfileCard` | 也可作块级卡片 |
+| 遮罩、剧透、答案（行内或块级） | `Blur` | 悬停或聚焦后显现 |
+| 强调词、情绪点缀 | `ArtText` | 四种变体：`cre` 流动渐变、`story` 衬线批注、`zoom` 滚动放大、`repeat` 跟手回声 |
+
+#### 5.24.3 文件类型与写法约定
+
+- **只能用在 `.mdx` 文章**：`remark-mdx-directive-components` 只处理 `.mdx`；普通 `.md` 里写 `::alert` 不会生效。需要组件时把文章改扩展名为 `.mdx`，并在**顶部 import** 对应组件（如 `import Alert from "@components/mdx/Alert.astro";`）。
+- 非字符串参数用 `$变量`，变量在顶层 `import` / `export const` 定义（如 `avatar="$ownerAvatar"`）。
+- `{}` 会被 MDX 当表达式，`Accordion` / `Timeline` / `Quiz` 的行式 DSL 必须放在代码围栏内（如 ```` ```accordion ```` / ```` ```timeline ````）；正文里的反引号代码块、表格照常写。
+- 语法规范与坑（代码块由 expressive-code 渲染、行内代码/表格样式、Tabs 初始化时机）见 §5.23；不确定时直接看指南文章对应示例复制改写。
+
+#### 5.24.4 AI 创意提案机制（允许 AI 发挥，但先给站长看）
+
+AI 写稿或改稿时，**鼓励提出自己的创意表达**（新的组件组合、排版样式、交互想法、文案语气等），但必须遵守以下流程：
+
+1. **先做出来，别只口头描述**：把创意落成实际可看的样式/示例——可以是草稿文章、独立 demo 页面或组件临时示例，并配截图或在本地预览（`pnpm dev` / `pnpm build` + `pnpm preview`）指给站长看；说明用在哪里、解决什么阅读体验、亮/暗色效果。
+2. **站长认可后才采用**：站长看过后同意，才合入正式文章或沉淀为正式组件，并按 §20 / §21 同步文档与 changelog；未认可就撤回 demo，不留在线上文章或仓库里。
+3. **创意 demo 同样守规矩**：遵循本文件全部规范（§4 样式规则、令牌配色与暗色、事件清理、§15 反模式），不得破坏已有组件、文章或普通 `.md` 排版；试验性改动同样不得直接 push 到 main。
+4. **语气可以有趣，技术必须准确**：如 `Chat` 助手「捣蛋团」的拟人/调皮文案可以保留个性，但技术说明、参数、结论要准确无误。
 
 ### 5.18 归档页（2026-10-20 整页照参考站重做）
 
@@ -1017,6 +1083,7 @@ dispatchDomEvent(documentRef, LOADER_HIDDEN_EVENT, { timestamp: Date.now() });
 | 删除 `swup-lifecycle-controller.ts` | 所有页面过渡逻辑丢失 |
 | 使用 Python 脚本操作/修改文件 | 曾因字符串替换逻辑破坏文件内容，一律用 Node 脚本处理 |
 | 在 `.md` 文章里写 MDX 指令组件（`::alert` 等），或在 `.mdx` 里漏掉顶部 `import` | `remark-mdx-directive-components` 只处理 `.mdx`；组件不在作用域时 MDX 编译报错/不渲染，正文需改用 `.mdx` 并 import 对应组件 |
+| 给正文表格写 `display: block` / `white-space: nowrap` 做横向滚动（`content.css` 旧写法） | 压掉 `markdown.css` 的 `display: table` 列宽与圆角外框，表格变成窄块；宽表格由 `scrollbar-utils.ts` 包 `.horizontal-scroll-container`（见 §5.23 / §5.24） |
 | 给 `mdx()` 单独传 `processor: unified(...)`（不复用 `markdown.processor`） | astro-expressive-code 只注入 `markdown.processor`，MDX 文章代码块会绕过 expressive-code，没有行号/语言徽章/高亮/复制按钮；应写 `mdx()` 让 MDX 继承 `markdown.processor`（MDX 专属 remark 插件加进 markdown.processor 即可），见 §5.23 |
 | 页面交互内联脚本放在 Swup 容器（MainGridLayout slot）外 | 从其它页面 SPA 导航进入时脚本不会执行，事件委托/初始化失效（2026-08 笔记本评论按钮教训：脚本必须在容器内，配合 `window.__xxx` guard 防重复注册） | 见 §11.4 |
 | dev 下 Astro island hydrate 报 `504 (Outdated Optimize Dep)` | 组件 onMount 永不执行，UI 卡初始状态（如评论"加载中…"、按钮无反应），SSR 输出却正常，极具迷惑性 | 删除 `node_modules/.vite` 后重启 `pnpm dev` |

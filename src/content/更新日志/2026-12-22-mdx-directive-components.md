@@ -14,3 +14,8 @@ description: 移植 MDX 指令组件（27 个）并沉淀通用 Markdown 阅读�
 - 新增通用阅读样式参考 `docs/markdown-reading-style.md` 与 `docs/markdown-reading-style.css`（`--md-*` 令牌，不依赖本站主题变量，可直接搬到其他站点）
 - 新增指南文章 `src/content/文章/博客指南/网页版通用Markdown阅读样式与MDX组件指南.mdx`：组件总表、参数说明、可直接复制的示例与真实演示
 - 同步更新根 `CLAUDE.md` §2 / §5.23 / §15 与 `docs-site/guide/content.md`
+- 正文样式对齐参考站 my-blog：行内代码恢复 8px 胶囊圆角（`.custom-md` 内恢复 Tailwind 圆角令牌），正文表格恢复 `display: table` 列宽、圆角外框与 `.horizontal-scroll-container` 横向滚动容器（`scrollbar-utils.ts`）
+- 修复 ArtText 演示与参数/语法面板重叠：Tabs 初始化等待 `DOMContentLoaded`，不再在 HTML 解析中途提前标记 `data-ready`
+- Chat 助手改为本站「捣蛋团」：专属头像 `src/assets/images/chat-tandangui.webp`（加载失败退回文字头像）、文案改用调皮语气；指南演示与参数同步更新
+- 指南 Pic 演示首图替换为站内封面图 `Q版本-20261021-10.webp`
+- 新增 `CLAUDE.md` §5.24「文章写作与 MDX 表达规范」（场景 → 组件速查、`.mdx` 约定、AI 创意提案机制）并在 `AGENTS.md` 加一行指引

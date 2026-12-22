@@ -7,6 +7,7 @@
 ## 开工前
 
 - 写/改内容（文章、动态、友链、更新日志、导航……）先读库根的 **`B:\Obsidian Vault Collection\Obsidian Vault content\AGENTS.md`**：那里的 schema / 字段坑比代码坑更容易静默搞坏页面。⚠️ 该文件只在本地库（备份仓）里，**主仓不跟踪**，新 clone 可能没有。
+- 写/改文章时，遇到合适场景主动用 MDX 组件让内容更生动（场景 → 推荐组件速查、`.mdx` 写法与 AI 创意提案流程见 **CLAUDE.md §5.24「文章写作与 MDX 表达」**）；AI 的新样式创意要先做 demo 给站长确认后再采用。
 - `src/content` 是 `pnpm sync` 从 `B:\Obsidian Vault Collection\Obsidian Vault content\blog` 同步的副本（2026-12-01 起不再是 junction）。**2026-12-15 起源库只维护 `文章` / `动态` / `书影音游`（书影音游只留 `book` / `anime`）**；其余 6 个集合和书影音游 `music` / `game` 只在博客仓 `src/content` 维护，`pnpm sync` 不碰。发文章流程：Obsidian 改稿 → `pnpm sync`（删除用 `pnpm sync:clean`）→ `pnpm images` 图床化 → 回仓库根 commit。GitHub/PagesCMS 改过之后先 `git pull` 再 `pnpm sync`，脚本会把远端改动反写回源库，同篇双改会报冲突不覆盖。
 - 在 `src/content/` 里跑的 `pnpm` 一定失败（没有 package.json）；所有命令回仓库根执行。
 - 技术栈：Astro 7.1.6 + Svelte 5（runes）+ Tailwind v4，**无 `tailwind.config.js`**，勿照 Astro 6 / Tailwind 3 文档操作。
