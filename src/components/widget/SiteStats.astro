@@ -21,8 +21,8 @@ const { class: className, style } = Astro.props;
 // 从配置中获取站点开始日期
 const siteStartDate = siteConfig.siteStartDate || "2025-01-01";
 
-// 获取所有内容
-const posts = await getSortedPosts();
+// 获取所有内容（文章按统计口径：草稿与已弃用文章不计入统计）
+const posts = await getSortedPosts("counted");
 const categories = await getCategoryList();
 const tags = await getTagList();
 const moments = await getCollection("moments");

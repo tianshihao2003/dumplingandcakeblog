@@ -200,6 +200,18 @@
 	color: var(--meta-divider);
 }
 
+.related-card__badge {
+	display: inline-block;
+	margin-right: 0.35rem;
+	padding: 0.02rem 0.35rem;
+	border: 1px dashed currentColor;
+	border-radius: 999px;
+	font-size: 0.64rem;
+	line-height: 1.5;
+	opacity: 0.85;
+	white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.related-card__media img,
 	.related-card__read {

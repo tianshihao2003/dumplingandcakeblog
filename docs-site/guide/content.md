@@ -9,7 +9,9 @@ src/content/文章/<分类>/<文件名>.mdx
 
 - 分类 = 文件夹路径，frontmatter 里写 `category` 会被忽略。
 - 排序：`published` 倒序；同分类可用 `order` 调整；`pinned: true` 置顶。
-- 草稿：`draft: true`，生产构建不显示。
+- 草稿：`draft: true`，生产构建在任何地方都不显示（归档、搜索、RSS、sitemap、统计、API、相关文章与详情页都不出现）；本地 `pnpm dev` 下可见用于预览（列表带「草稿」徽章），但不计入任何统计/计数。发布时去掉 `draft: true` 或改 `false`。
+- 已弃用：放在 `src/content/文章/已弃用/` 目录下的文章全站只在 `/archive/` 归档页与文章详情页可见（归档列表带「已弃用」徽章）；首页、`/posts/`、分类/标签计数、知识图谱、搜索、RSS、sitemap、统计、热力图、相关文章、上下篇、书影音游页等出口都不显示。
+- 可见性口径统一在 `src/utils/content-utils.ts`（`getPostsInScope("public" | "archive" | "counted")` 等 helper），新增页面取 posts 一律走这套 helper。
 - 封面：`image` 支持相对路径、`/` 开头的 public 路径、远程 URL。
 
 ## 常用 frontmatter

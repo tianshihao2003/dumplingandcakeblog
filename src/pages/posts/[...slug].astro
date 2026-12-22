@@ -26,7 +26,7 @@ import { profileConfig } from "@/config/profileConfig";
 import { siteConfig } from "@/config/siteConfig";
 import { getCategoryHue } from "@/utils/category-hue";
 import { getCategoryFromId } from "@/utils/category-tree";
-import { getSortedPosts } from "@/utils/content-utils";
+import { getPostDetailEntries, isDeprecatedPost } from "@/utils/content-utils";
 import { buildCoverImage } from "@/utils/cover-image";
 import { formatDateI18n, formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { getApiUrlList, processCoverImageSync } from "@/utils/image-utils";
@@ -45,7 +45,8 @@ import {
 } from "@/utils/url-utils";
 
 export async function getStaticPaths() {
-	const blogEntries = await getSortedPosts();
+	// 详情页含「已弃用」（归档可点开）；生产排除草稿、dev 含草稿预览
+	const blogEntries = await getPostDetailEntries();
 	return blogEntries.map((entry) => {
 		const slug = removeFileExtension(entry.id);
 		return {
@@ -56,6 +57,11 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
+// 已弃用文章只在归档与详情页可见：页面仍构建，但不进 Pagefind 搜索索引
+// （站点其它页面带 data-pagefind-body，Pagefind 会忽略没有该标记的页面），
+// 同时加 noindex 避免搜索引擎收录。
+const isDeprecated = isDeprecatedPost(entry.id);
+const pagefindIndexable = !isDeprecated;
 const { Content, headings, remarkPluginFrontmatter } =
 	await renderPostCached(entry);
 const publishedDateLabel = formatDateI18n(entry.data.published, false, true);
@@ -155,6 +161,13 @@ const serializedJsonLd = JSON.stringify(jsonLd);
   headings={headings}
 >
   <KatexManager slot="head" />
+  {
+    isDeprecated && (
+      <Fragment slot="head">
+        <meta name="robots" content="noindex" />
+      </Fragment>
+    )
+  }
   <script
     is:inline
     slot="head"
@@ -168,9 +181,9 @@ const serializedJsonLd = JSON.stringify(jsonLd);
       <PostHeaderNav category={categoryName || undefined} />
 
       <h1
-        data-pagefind-body
-        data-pagefind-weight="10"
-        data-pagefind-meta="title"
+        data-pagefind-body={pagefindIndexable ? "" : undefined}
+        data-pagefind-weight={pagefindIndexable ? "10" : undefined}
+        data-pagefind-meta={pagefindIndexable ? "title" : undefined}
         class="post-hero__title"
       >
         {entry.data.title}
@@ -471,7 +484,7 @@ const serializedJsonLd = JSON.stringify(jsonLd);
 
   <div class="flex w-full rounded-(--radius-large) overflow-hidden relative mb-2">
     <div id="post-container" class="card-base z-10 px-3 pb-4 pt-0 relative w-full">
-      <Markdown class="mb-6! markdown-content onload-animation">
+      <Markdown class="mb-6! markdown-content onload-animation" pagefind={pagefindIndexable}>
         <Content />
       </Markdown>
 

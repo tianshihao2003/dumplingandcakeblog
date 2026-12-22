@@ -4,6 +4,7 @@ import { i18n } from "@i18n/translation";
 import { navigateToPage } from "@utils/navigation-utils";
 import { onMount, tick } from "svelte";
 import Icon from "@/components/common/Icon.svelte";
+import { isDeprecatedPostUrl } from "@/config/notesConfig";
 import type { SearchResult } from "@/global";
 import { url as formatUrl, getSearchUrl } from "@/utils/url-utils";
 
@@ -71,9 +72,9 @@ const search = async (keyword: string): Promise<void> => {
 
 			if (import.meta.env.PROD && window.pagefind) {
 				const response = await window.pagefind.search(keyword);
-				searchResults = await Promise.all(
-					response.results.map((item) => item.data()),
-				);
+				searchResults = (
+					await Promise.all(response.results.map((item) => item.data()))
+				).filter((item) => !isDeprecatedPostUrl(item.url));
 			} else if (import.meta.env.DEV) {
 				searchResults = fakeResult;
 			}

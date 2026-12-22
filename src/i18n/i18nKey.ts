@@ -712,6 +712,8 @@ enum I18nKey {
 	gbMoreTools = "gbMoreTools",
 	gbCollapseInput = "gbCollapseInput",
 	deleting = "deleting",
+	draftBadge = "draftBadge",
+	deprecatedBadge = "deprecatedBadge",
 	gotIt = "gotIt",
 	menu = "menu",
 }

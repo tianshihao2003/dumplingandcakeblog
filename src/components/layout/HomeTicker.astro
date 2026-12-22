@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { announcementConfig } from "@/config";
+import { getPostsInScope } from "@/utils/content-utils";
 import "../../styles/components/home-ticker.css";
 
 type TickerItem = {
@@ -23,9 +24,8 @@ threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
 const updateParts: string[] = [];
 
 try {
-	const posts = await getCollection("posts", ({ data }) =>
-		import.meta.env.PROD ? data.draft !== true : true,
-	);
+	// 统计口径：草稿与已弃用文章不计入「最近三天更新」
+	const posts = await getPostsInScope("counted");
 	const count = posts.filter(
 		(post) => new Date(post.data.published) >= threeDaysAgo,
 	).length;

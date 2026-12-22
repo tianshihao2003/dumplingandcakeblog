@@ -7,9 +7,17 @@ import MainGridLayout from "@layouts/MainGridLayout.astro";
 import PageTitle from "@/components/common/PageTitle.astro";
 import { siteConfig } from "@/config";
 import { getCategoryFromId } from "@/utils/category-tree";
-import { getSortedPostsList } from "@/utils/content-utils";
+import {
+	getSortedPostsList,
+	isCountedArchivePost,
+} from "@/utils/content-utils";
 
-const sortedPostsList = await getSortedPostsList();
+// 归档列表：保留「已弃用」，dev 下草稿也可见（带徽章）
+const sortedPostsList = await getSortedPostsList("archive");
+// 归档统计：含已弃用，但不计草稿
+const countedPostsList = sortedPostsList.filter((post) =>
+	isCountedArchivePost(post),
+);
 const title = i18n(I18nKey.archive);
 const description = i18n(I18nKey.archiveDescription);
 const archiveStatsConfig = siteConfig.archiveStats;
@@ -27,7 +35,7 @@ function getYearMonth(date: Date): { year: number; month: number } {
 	};
 }
 const currentYearMonth = getYearMonth(new Date());
-const { currentYearPosts, currentMonthPosts } = sortedPostsList.reduce(
+const { currentYearPosts, currentMonthPosts } = countedPostsList.reduce(
 	(counts, post) => {
 		const publishedYearMonth = getYearMonth(post.data.published);
 		if (publishedYearMonth.year === currentYearMonth.year) {
@@ -40,7 +48,7 @@ const { currentYearPosts, currentMonthPosts } = sortedPostsList.reduce(
 	},
 	{ currentYearPosts: 0, currentMonthPosts: 0 },
 );
-const archivePostSummaries = sortedPostsList.map((post) => ({
+const archivePostSummaries = countedPostsList.map((post) => ({
 	// 分类来自文件目录（本站不用 category frontmatter）
 	category: getCategoryFromId(post.id) || null,
 	tags: post.data.tags,
@@ -60,7 +68,7 @@ const archivePostSummaries = sortedPostsList.map((post) => ({
         />
       </div>
       <ArchiveStats
-        totalPosts={sortedPostsList.length}
+        totalPosts={countedPostsList.length}
         currentYearPosts={currentYearPosts}
         currentMonthPosts={currentMonthPosts}
         currentMonthNumber={currentYearMonth.month}

@@ -49,7 +49,13 @@ export {
 	navBarSearchConfig,
 	navCategoryConfig,
 } from "./navBarConfig"; // 导航栏配置、搜索配置与「分类」下拉规则
-export { isHiddenFromLists, notesHiddenFromLists } from "./notesConfig"; // 自用系列笔记：不进文章列表页与 RSS
+export {
+	deprecatedPostFolders,
+	isDeprecatedPost,
+	isDeprecatedPostUrl,
+	isHiddenFromLists,
+	notesHiddenFromLists,
+} from "./notesConfig"; // 自用系列笔记（不进列表/RSS）与已弃用文章（仅归档与详情页）
 export { live2dModelConfig, spineModelConfig } from "./pioConfig"; // 看板娘配置
 export { profileConfig } from "./profileConfig"; // 用户资料配置
 export { relationshipConfig } from "./relationshipConfig"; // 恋爱计时配置

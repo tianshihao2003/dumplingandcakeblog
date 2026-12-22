@@ -1,4 +1,3 @@
-import { getCollection } from "astro:content";
 import { navCategoryConfig } from "@/config/navBarConfig";
 import { LinkPresets } from "@/constants/link-presets";
 import type { LinkPreset, NavBarLink } from "@/types/config";
@@ -7,6 +6,7 @@ import {
 	type CategoryNode,
 	normalizeCategory,
 } from "./category-tree";
+import { getPostsInScope } from "./content-utils";
 import { getCategoryUrl } from "./url-utils";
 
 /**
@@ -66,8 +66,9 @@ function flatten(
 }
 
 /**
- * 生成「分类」下拉的全部子项。开发模式下包含草稿（与 /categories/ 页面一致的口径），
- * 生产构建时过滤 draft，草稿文章不会把某个分类顶出来。
+ * 生成「分类」下拉的全部子项。
+ * 统一走 content-utils 的统计口径（counted）：草稿与已弃用文章都不计入，
+ * 草稿不会在 dev 里顶出分类、已弃用分类也不会出现在下拉里。
  */
 export async function getNavCategoryLinks(
 	options: NavCategoryOptions = {},
@@ -78,9 +79,7 @@ export async function getNavCategoryLinks(
 		icon = "material-symbols:folder-outline",
 	} = options;
 
-	const posts = await getCollection("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+	const posts = await getPostsInScope("counted");
 
 	// buildCategoryTree 只需要 id + tags；count 统计的是「该分类及其子分类」的文章数
 	const tree = buildCategoryTree(

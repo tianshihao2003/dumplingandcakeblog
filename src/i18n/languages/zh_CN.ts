@@ -631,6 +631,8 @@ export const zh_CN: Translation = {
 
 	// 打赏页面,
 	[Key.pinnedBadge]: "置顶",
+	[Key.draftBadge]: "草稿",
+	[Key.deprecatedBadge]: "已弃用",
 	[Key.plainTextVersion]: "纯文本",
 
 	// 代码块折叠配置,

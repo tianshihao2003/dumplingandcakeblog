@@ -442,7 +442,7 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
   - ⚠️ **站点名触发器不允许有任何外观变化**（悬浮、展开都不变色、不变黑、不降透明度）——站长 2026-09-29 明确要求，别再加 `is-open` 反色或 hover 效果。
   - ⚠️ **不要给它加遮罩层**：悬浮交互下遮罩会拦住「站点名 → 面板」的鼠标路径，还会触发自身 mouseenter 把面板关掉（这个坑踩过一次）。
   - 面板两栏（照参考站）：左栏 18.5rem = 身份 + 社交 + 文章热力图（12 月 × 月内 4 周段），右栏自适应 = 三个倒计时 + 两个事件进度条；卡片 min 33.5rem / max 38rem。
-  - 数据：热力图在**构建期** `getCollection("posts")` 统计当年发文量（跨年后需重新构建）；倒计时与事件进度在客户端按当天算，事件日期（国庆节 10/1、建站日取 `siteConfig.siteStartDate`）通过 `data-events` JSON 传入。
+  - 数据：热力图在**构建期**统计当年发文量（跨年后需重新构建），**走 `content-utils` 的 counted 口径**（排除草稿与已弃用，不再直接 `getCollection("posts")`）；倒计时与事件进度在客户端按当天算，事件日期（国庆节 10/1、建站日取 `siteConfig.siteStartDate`）通过 `data-events` JSON 传入。
   - 「其他站点」：列表在**构建时**直接读 `daohang` 集合里**直接父目录为「我的网站」**的条目（文件夹判定与 `projects.astro` 的 `getFolderCategory` 一致），所以在 `/projects/` 增删站点后这里自动跟着变 —— **不要再回到 navBarConfig 里手抄一份**（`personalSites` 字段已删除）。面板显示的名字取导航 md 的 `name`。
   - **点热力图格子看当月文章**：格子是 `<button>`，构建期把「今年的文章」按月份存成 JSON 内联在组件上（标题 + 链接 + 日期），点格子切到 `posts` 态渲染；返回按钮回 default。右栏三态（default / site / posts）都用 `data-view` + `.nav-profile__view--*` 切换，卡片高度始终锚在左栏、切换不跳动。
   - 仍未移植：参考站的节假日 / 文章元数据 API（本项目不需要，热力图与文章列表都在构建期算好了）。
@@ -582,11 +582,22 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
   id 与配置值都先归一化、再按路径段匹配（Java笔记本 不会误伤 Java笔记本2）。以后增删就改这个数组一行。
 - 生效点**只有三处**（都调 utils/content-utils 的 excludeHiddenNotes，纯过滤函数，不动 getSortedPosts 签名）：
   src/pages/posts/[...page].astro（文章列表页）、src/pages/rss.xml.ts、src/pages/rss.astro。
-- **分类详情页 /categories/... 照常显示这些笔记**；首页、归档、搜索、统计计数、sitemap 都保持原样。
+- **分类图谱 /categories/ 与首页、归档、搜索、统计、sitemap 都不受影响**（注：2026-12-12 起单个分类页已删除，分类入口只剩知识图谱）。
   想连首页/归档一起隐藏，就在对应页面的调用点再包一层 excludeHiddenNotes。
-- 与 draft 的分工：draft 是「全站隐藏（dev 可见）」；本机制是「只从列表与 RSS 拿掉，详情页与分类页照常看得到」。
-- 当前隐藏 304 篇：编程学习/{JavaWeb学习笔记,Python学习笔记,LangChain学习笔记,MySQL学习笔记,JavaWebAI} + Java笔记本 + 学习路线 + **已弃用**（17 篇，2026-10-22 追加：内容过时，站长只想在归档页留档）。
+- 与 draft 的分工：draft 是「全站隐藏（dev 可见）」；本机制是「只从列表与 RSS 拿掉，详情页与分类图谱/归档照常看得到」。
+- **「已弃用」已于 2026-12-22 从这个数组拆出**，改由 `deprecatedPostFolders` 与统一可见性 helper 处理，见下方 §5.13.1。
+- 当前隐藏的仅为自用学习笔记：编程学习/{JavaWeb学习笔记,Python学习笔记,LangChain学习笔记,MySQL学习笔记,JavaWebAI} + Java笔记本 + 学习路线。
 - ⚠️ 往这个数组加东西前先想清楚：**归档页永远看得到**（`archive.astro` 没包 excludeHiddenNotes，是刻意保留的回溯入口）。要连归档一起拿掉，得同时改 `archive.astro` 的调用点。
+
+### 5.13.1 文章可见性：已弃用文章与草稿 draft（2026-12-22 统一收口）
+
+- **唯一真相源在 `src/utils/content-utils.ts`**：可见性谓词与按口径取数 helper 都集中在这里，`src/config/notesConfig.ts` 只保留纯函数目录判定 `isDeprecatedPost` / `isDeprecatedPostUrl`（`deprecatedPostFolders = ["已弃用"]`，按路径段前缀匹配；`astro.config.mjs` 的 sitemap 过滤也复用）。**新增页面/组件取 posts 一律走 `getPostsInScope(scope)` / `getSortedPosts(scope)` / `getSortedPostsList(scope)` / `getPostDetailEntries()`，禁止在调用处直接 `getCollection("posts")` 或手写 draft/目录判断。**
+- 三个口径：
+  - `public`（公共可见）：排除「已弃用」；生产构建排除草稿，dev 保留草稿。用于首页/`/posts/` 列表/分类与标签计数/知识图谱/RSS/相关文章/书影音游/热力图/站点统计等所有非归档、非详情出口。
+  - `archive`（归档与详情页可见）：保留「已弃用」；生产构建排除草稿，dev 保留草稿预览。用于 `/archive/` 归档列表（`getSortedPostsList("archive")`）与文章详情页生成（`getPostDetailEntries()`）。
+  - `counted`（统计/计数口径）：任何环境都不计入草稿与已弃用文章。用于 SiteStats、CategoryBar 总数、分类/标签计数、HomeTicker、NavbarProfileCard 热力图、`profile-posts.json`、`allPostMeta.json`、`calendar.json`、知识图谱、ArticleTocPanel、HomeDataLayer 统计、书影音游匹配等。归档统计卡（ArchiveStats）另有 `isCountedArchivePost`：含已弃用、但不计草稿（归档列表本身用 archive 口径，dev 草稿可见并带徽章）。
+- **已弃用文章（目录 `src/content/文章/已弃用/`）**：全站只剩 `/archive/` 归档页和文章详情页两个入口（从归档点进详情）。归档列表里带「已弃用」徽章；详情页仍构建，但用 pagefind 支持的方式排除出搜索索引（`posts/[...slug].astro` 对已弃用文章不输出 `data-pagefind-body`，`Markdown.astro` 的 `pagefind` prop 传 false；站点其它页面带 body 标记，Pagefind 会忽略无标记页面）+ 搜索组件端 `isDeprecatedPostUrl` 兜底过滤 + 加 `noindex`；sitemap 用 `isDeprecatedPostUrl` 过滤；`og` 不生成。上下篇分两组计算：正常文章只在非已弃用之间相邻，已弃用文章只在已弃用组内相邻（已弃用不会插进正常文章的 prev/next）。
+- **草稿（frontmatter `draft: true`）**：生产构建在任何地方都不出现（归档、sitemap、搜索、RSS、统计、api json、相关文章、书影音游、详情页也不生成）。本地 `pnpm dev` 下草稿可见用于预览：`/posts/` 列表、归档、首页牌堆/轮播、侧栏最近更新、文章目录、相关文章、RSS 预览均可见并带「草稿」徽章；**但不参与任何统计/计数**（归档统计、站点统计、分类计数、标签计数、热力图、知识图谱、api json 等）。发布 = 去掉 `draft: true` 或改 `false`。不改 `src/content` 文章内容，只靠代码/配置判定。
 
 ### 5.12 相册（已删除，2026-12-12）
 
@@ -1000,6 +1011,7 @@ return controller;
 | 修改博客各功能 frontmatter 字段（`src/content.config.ts` 的 zod schema / `.pages.yml` / 页面 `normalizeImages`/`getGridCols` 等展示逻辑）未同步 AstrBot 插件 `plug-in/AstrBot/AstrBot BlogWriter` 的 `build_*_md` 生成逻辑 | 插件写入的旧格式导致页面 `images` 为空、归档卡片/灯箱不显示或 zod 校验失败（如 2026-09-27 笔记从正文 `![](url)` 改为 `images` 数组，前端已用 `images` 宫格展示） | 凡改动 moments/bangumi/笔记本/album/daohang 等集合的字段名、类型或渲染约定，必须立即检查并同步更新插件的 `blog_writer_core.py:build_*_md` 与 `tests/test_core.py`，并提醒站长同步发布插件新版本 |
 | 把 API Key / Token / 密码硬编码进任何被 git 跟踪的文件（scripts/、注释、markdown 都算），或轻信注释里"会被 .gitignore 保护"的声明而不实测 | 公开仓库全历史可读，GitGuardian 告警、密钥被扫描器批量收割滥用（2026-08-30 GitGuardian 事故：DashScope Key 硬编码在 `scripts/生成摘要/index.ts` 长期公开，声明受 .gitignore 保护但实际从未生效） | 密钥一律放 `.env`（已 gitignore）+ `process.env.XXX` 读取，脚本调用带 `--env-file=.env`，`.env.example` 只留空模板；新增任何疑似含密钥的文件，提交前必须实测 `git check-ignore <path>` 与 `git ls-files <path>` 确认未被跟踪；一旦泄露：**先去对应控制台吊销重发（唯一根治）**，再从代码清除，git 历史清理通常不必要且代价大 |
 | 用文件 mtime 做集合排序/展示的兜底依据 | CI（EdgeOne/GitHub Actions）每次全新 clone，所有文件 mtime 都等于构建时刻、比任何业务日期都新——缺字段的旧条目会永远霸占"最新"区块（2026-09 友链页"新朋友"事故） | 排序只认 frontmatter 业务字段（如 friends 的 `added`）；字段缺失时构建期 `console.warn` 并让条目落到最后 |
+| 在新页面/组件里直接 `getCollection("posts")` 或手写 `draft` / 目录判断 | 漏掉「已弃用只在归档与详情页可见」或草稿在生产/dev 的可见性与统计口径，已弃用/草稿出现在不该出现的出口（2026-12-22 统一收口） | 一律走 `src/utils/content-utils.ts` 的 `getPostsInScope(scope)` / `getSortedPosts(scope)` / `getSortedPostsList(scope)` / `getPostDetailEntries()`，详见 §5.13.1 |
 | 用 `import.meta.glob("../../**")` 扫封面/头像 | 会把 `src/content` 下任意文件（如私有 `.py` 脚本）当模块解析，生产构建报 `PARSE_ERROR`（2026-11-21 公众号脚本踩到） | glob 必须限定图片扩展名 `**/*.{png,jpg,jpeg,webp,avif,gif,svg}` |
 | 拿 Astro content 集合的 `item.id` 拼磁盘路径 / 匹配 public 静态文件 | id 是 github-slugger 规则（小写 + 移除标点、空格转连字符），与磁盘文件名不一致（`39-胡超，作品集.md` → id `39-胡超作品集`、`33-RAGNote.md` → `33-ragnote`），Linux CI 大小写敏感必失配 | 文件名 ↔ id 换算必须走同一 slug 规则（截图脚本 `scripts/友链截图/index.mjs` 已内置 github-slugger）；新增含大写/标点文件名的友链后核对 `public/assets/friends-shots/` 截图命名 |
 | dev server 开着同时跑 `pnpm build` | 两者抢 `node_modules/.astro/data-store.json` 锁，报 `EPERM ... data-store.json.tmp -> data-store.json`，易被误判为代码错误 | 先关 dev（或杀掉残留 node/astro 进程）再构建，见 §18.1 |

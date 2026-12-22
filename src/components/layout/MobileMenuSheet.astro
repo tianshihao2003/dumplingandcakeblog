@@ -1,14 +1,8 @@
 ---
-import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 import { commentConfig } from "@/config";
 import { profileConfig } from "@/config/profileConfig";
 import { siteConfig } from "@/config/siteConfig";
-
-const allPosts = await getCollection("posts", ({ data }) => {
-	return import.meta.env.PROD ? data.draft !== true : true;
-});
-const postCount = allPosts.length;
 
 const startDate = new Date(siteConfig.siteStartDate || Date.now());
 const now = new Date();

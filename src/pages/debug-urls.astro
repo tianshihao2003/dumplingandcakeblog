@@ -1,8 +1,9 @@
 ---
-import { getCollection } from "astro:content";
+import { getPostsInScope, isDraftPost } from "@/utils/content-utils";
 import { getPostUrlBySlug, removeFileExtension } from "../utils/url-utils";
 
-const posts = await getCollection("posts");
+// 公共可见口径：排除已弃用文章；生产排除草稿
+const posts = await getPostsInScope("public");
 ---
 
 <html>
@@ -11,7 +12,7 @@ const posts = await getCollection("posts");
   <ul>
     {posts.map(post => (
       <li>
-        ID: {post.id} <br/>
+        ID: {post.id}{isDraftPost(post) ? " (草稿)" : ""} <br/>
         Slug: {removeFileExtension(post.id)} <br/>
         URL: {getPostUrlBySlug(post.id)} <br/>
         <a href={getPostUrlBySlug(post.id)}>Go to Post</a>

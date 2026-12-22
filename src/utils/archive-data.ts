@@ -3,7 +3,11 @@ import { i18n } from "@i18n/translation";
 import { siteConfig } from "@/config";
 import type { ArchiveGroup, ArchivePost, ArchiveViews } from "@/types/archive";
 import { getCategoryFromId } from "@/utils/category-tree";
-import type { PostForList } from "@/utils/content-utils";
+import {
+	isDeprecatedPost,
+	isDraftPost,
+	type PostForList,
+} from "@/utils/content-utils";
 import { formatDateI18n } from "@/utils/date-utils";
 import { getPostUrlBySlug } from "@/utils/url-utils";
 
@@ -68,6 +72,8 @@ export function buildArchiveViews(entries: PostForList[]): ArchiveViews {
 			tags: [
 				...new Set(entry.data.tags.map((tag) => tag.trim()).filter(Boolean)),
 			],
+			deprecated: isDeprecatedPost(entry.id),
+			draft: isDraftPost(entry),
 		};
 		let yearGroup = years.get(year);
 		if (!yearGroup) {
