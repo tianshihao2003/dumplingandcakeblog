@@ -96,8 +96,8 @@ export type SiteConfig = {
 		followTheme?: boolean; // 导航栏图标和标题是否跟随主题色
 	};
 
-	showLastModified: boolean; // 控制"上次编辑"卡片显示的开关
-	outdatedThreshold?: number; // 文章过期阈值（天数），超过此天数才显示"上次编辑"卡片
+	showLastModified: boolean; // 控制文章页顶部「最后更新于」（#outdated-info）提示的开关
+	outdatedThreshold?: number; // 文章过期阈值（天数）：最后更新日期（updated ?? published）超过此天数才显示过时提示
 	sharePoster?: boolean; // 是否显示分享海报按钮
 	postShare?: boolean; // 是否显示文章顶部的分享按钮行
 

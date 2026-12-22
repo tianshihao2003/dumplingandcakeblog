@@ -6,6 +6,7 @@ import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { getSortedPosts } from "@/utils/content-utils";
 import { buildCoverImage } from "@/utils/cover-image";
+import { getLastModifiedDate } from "@/utils/date-utils";
 import {
 	countReadableCharacters,
 	formatCompactNumber,
@@ -49,7 +50,7 @@ const runningDays = siteConfig.siteStartDate
 	? Math.max(0, dayjs().diff(dayjs(siteConfig.siteStartDate), "day"))
 	: null;
 const latestUpdate = posts.reduce<Date | null>((latest, post) => {
-	const updated = post.data.updated ?? post.data.published;
+	const updated = getLastModifiedDate(post.data.published, post.data.updated);
 	return !latest || updated > latest ? updated : latest;
 }, null);
 const updateDays = latestUpdate

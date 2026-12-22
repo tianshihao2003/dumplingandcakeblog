@@ -28,7 +28,11 @@ import { getCategoryHue } from "@/utils/category-hue";
 import { getCategoryFromId } from "@/utils/category-tree";
 import { getPostDetailEntries, isDeprecatedPost } from "@/utils/content-utils";
 import { buildCoverImage } from "@/utils/cover-image";
-import { formatDateI18n, formatDateToYYYYMMDD } from "@/utils/date-utils";
+import {
+	formatDateI18n,
+	formatDateToYYYYMMDD,
+	getLastModifiedDate,
+} from "@/utils/date-utils";
 import { getApiUrlList, processCoverImageSync } from "@/utils/image-utils";
 import { renderPostCached } from "@/utils/post-render";
 import {
@@ -64,7 +68,13 @@ const isDeprecated = isDeprecatedPost(entry.id);
 const pagefindIndexable = !isDeprecated;
 const { Content, headings, remarkPluginFrontmatter } =
 	await renderPostCached(entry);
+// 发布日期始终取 published（信息栏与 JSON-LD datePublished）；
+// 最后更新日期取 updated（未写退回 published），用于顶部 outdated-info 与 JSON-LD dateModified。
 const publishedDateLabel = formatDateI18n(entry.data.published, false, true);
+const lastModifiedDate = getLastModifiedDate(
+	entry.data.published,
+	entry.data.updated,
+);
 const categoryName = getCategoryFromId(entry.id) || "";
 
 // 处理随机图：如果image为"api"，则从配置的API获取随机图
@@ -144,6 +154,7 @@ const jsonLd = {
 		url: Astro.site,
 	},
 	datePublished: formatDateToYYYYMMDD(entry.data.published),
+	dateModified: formatDateToYYYYMMDD(lastModifiedDate),
 	inLanguage: entry.data.lang
 		? entry.data.lang.replace("_", "-")
 		: siteConfig.lang.replace("_", "-"),
@@ -306,7 +317,7 @@ const serializedJsonLd = JSON.stringify(jsonLd);
   <!-- Layer 2: 元信息手风琴 —— 提示 / 数据 / 分类 / 介绍 / 封面 -->
   {
     (() => {
-      const lastModified = dayjs(entry.data.updated || entry.data.published);
+      const lastModified = dayjs.utc(lastModifiedDate);
       const dateStr = lastModified.format("YYYY-MM-DD");
       const outdatedThreshold = siteConfig.outdatedThreshold ?? 1;
       const tags = (entry.data.tags ?? []).filter((tag) => tag.trim());

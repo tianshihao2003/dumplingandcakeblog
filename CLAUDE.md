@@ -603,6 +603,28 @@ AI 写稿或改稿时，**鼓励提出自己的创意表达**（新的组件组�
 3. **创意 demo 同样守规矩**：遵循本文件全部规范（§4 样式规则、令牌配色与暗色、事件清理、§15 反模式），不得破坏已有组件、文章或普通 `.md` 排版；试验性改动同样不得直接 push 到 main。
 4. **语气可以有趣，技术必须准确**：如 `Chat` 助手「捣蛋团」的拟人/调皮文案可以保留个性，但技术说明、参数、结论要准确无误。
 
+#### 5.24.5 文章日期：发布日期 `published` 与更新日期 `updated`（2026-12-22）
+
+- **两套日期各管各的**：
+  - `published` = **首次发布日期**（`src/content.config.ts` 的 posts schema 必填 `z.date()`）。文章发布后**永远不要修改**。
+  - `updated` = **最后更新日期**（可选 `z.date()`；`.pages.yml` 的「更新时间」字段已与 zod 对齐）。不写表示从未更新。
+- **写作铁律：更新旧文章只加/改 `updated`，绝不动 `published`**。改 `published` 会让旧文按新日期重新排序、进 RSS 重新推送、归档/热力图/站点统计的日期一起偏移；哪怕只改正文里一个错别字，也只加/改 `updated: YYYY-MM-DD`：
+
+  ```yaml
+  published: 2026-09-19   # 保持原值，不要动
+  updated: 2026-12-22     # 只在更新旧文时加/改这一行
+  ```
+
+- **各出口取哪个日期**（「最后更新日期」统一走 `src/utils/date-utils.ts#getLastModifiedDate(published, updated)` = `updated ?? published`）：
+  - 文章页顶部 `#outdated-info`「最后更新于 X」与过时提示基准：`updated ?? published`（`data-date` 用 UTC 日期格式化，避免构建机时区导致日期偏移）；阈值 `siteConfig.outdatedThreshold`（默认 30 天）、开关 `siteConfig.showLastModified` 保持原样。
+  - 文章信息栏 `span.post-accordion__stat` 的「YYYY年M月D日星期X」：**只用 `published`**。
+  - JSON-LD（BlogPosting）：`datePublished` = `published`、`dateModified` = `updated ?? published`。
+  - RSS `/rss.xml` 的 `pubDate`（以及 RSS 预览页 `/rss/`）：**只用 `published`**，更新旧文不会导致重新推送。
+  - 文章排序、置顶、归档、统计、热力图、日历、文章卡与列表页、搜索索引、`allPostMeta.json` / `calendar.json` / `profile-posts.json` 等一律按 `published`。
+  - 文章右侧目录面板的「站点最近更新」统计句取 `updated ?? published`（`ArticleTocPanel.astro`）；旧卡片 `PostMeta.astro` 在 `updated` 与 `published` 不同时额外显示更新日期。
+  - sitemap 目前不输出 `lastmod`（只有页面开关与已弃用过滤，见 `astro.config.mjs`）。
+- 不要新增字段名变体（如 `updatedAt` / `lastmod`）；posts 只认 `updated`，改 schema 或 `.pages.yml` 时两边保持对齐。
+
 ### 5.18 归档页（2026-10-20 整页照参考站重做）
 
 - **结构**：`src/pages/archive.astro` = PageTitle（stacked，eyebrow `Archive` + 座右铭 `archiveMotto`）→ `ArchiveStats.svelte`（四格：全部文章 / 创作跨度天数 / 本月文章 / 年进度 + 一句节奏评语）→ `ArchivePanel.astro`。
@@ -1096,6 +1118,7 @@ dispatchDomEvent(documentRef, LOADER_HIDDEN_EVENT, { timestamp: Date.now() });
 | 把 API Key / Token / 密码硬编码进任何被 git 跟踪的文件（scripts/、注释、markdown 都算），或轻信注释里"会被 .gitignore 保护"的声明而不实测 | 公开仓库全历史可读，GitGuardian 告警、密钥被扫描器批量收割滥用（2026-08-30 GitGuardian 事故：DashScope Key 硬编码在 `scripts/生成摘要/index.ts` 长期公开，声明受 .gitignore 保护但实际从未生效） | 密钥一律放 `.env`（已 gitignore）+ `process.env.XXX` 读取，脚本调用带 `--env-file=.env`，`.env.example` 只留空模板；新增任何疑似含密钥的文件，提交前必须实测 `git check-ignore <path>` 与 `git ls-files <path>` 确认未被跟踪；一旦泄露：**先去对应控制台吊销重发（唯一根治）**，再从代码清除，git 历史清理通常不必要且代价大 |
 | 用文件 mtime 做集合排序/展示的兜底依据 | CI（EdgeOne/GitHub Actions）每次全新 clone，所有文件 mtime 都等于构建时刻、比任何业务日期都新——缺字段的旧条目会永远霸占"最新"区块（2026-09 友链页"新朋友"事故） | 排序只认 frontmatter 业务字段（如 friends 的 `added`）；字段缺失时构建期 `console.warn` 并让条目落到最后 |
 | 在新页面/组件里直接 `getCollection("posts")` 或手写 `draft` / 目录判断 | 漏掉「已弃用只在归档与详情页可见」或草稿在生产/dev 的可见性与统计口径，已弃用/草稿出现在不该出现的出口（2026-12-22 统一收口） | 一律走 `src/utils/content-utils.ts` 的 `getPostsInScope(scope)` / `getSortedPosts(scope)` / `getSortedPostsList(scope)` / `getPostDetailEntries()`，详见 §5.13.1 |
+| 更新旧文章时改 `published`（或忘了加/改 `updated`） | 旧文重新排序、RSS 重新推送、归档/统计/热力图日期偏移，读者看到发布日期被改 | 更新旧文只加/改 `updated`，绝不动 `published`，详见 §5.24.5 |
 | 用 `import.meta.glob("../../**")` 扫封面/头像 | 会把 `src/content` 下任意文件（如私有 `.py` 脚本）当模块解析，生产构建报 `PARSE_ERROR`（2026-11-21 公众号脚本踩到） | glob 必须限定图片扩展名 `**/*.{png,jpg,jpeg,webp,avif,gif,svg}` |
 | 拿 Astro content 集合的 `item.id` 拼磁盘路径 / 匹配 public 静态文件 | id 是 github-slugger 规则（小写 + 移除标点、空格转连字符），与磁盘文件名不一致（`39-胡超，作品集.md` → id `39-胡超作品集`、`33-RAGNote.md` → `33-ragnote`），Linux CI 大小写敏感必失配 | 文件名 ↔ id 换算必须走同一 slug 规则（截图脚本 `scripts/友链截图/index.mjs` 已内置 github-slugger）；新增含大写/标点文件名的友链后核对 `public/assets/friends-shots/` 截图命名 |
 | dev server 开着同时跑 `pnpm build` | 两者抢 `node_modules/.astro/data-store.json` 锁，报 `EPERM ... data-store.json.tmp -> data-store.json`，易被误判为代码错误 | 先关 dev（或杀掉残留 node/astro 进程）再构建，见 §18.1 |

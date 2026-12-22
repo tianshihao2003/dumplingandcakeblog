@@ -130,10 +130,10 @@ export const siteConfig: SiteConfig = {
 		theme: "github",
 	},
 
-	// 文章页底部的"上次编辑时间"卡片开关
+	// 文章页顶部「最后更新于」（#outdated-info）提示开关
 	showLastModified: true,
 
-	// 文章过期阈值（天数），超过此天数才显示"上次编辑"卡片
+	// 文章过期阈值（天数）：最后更新日期（updated ?? published）超过此天数才显示「部分内容可能已过时」
 	outdatedThreshold: 30,
 
 	// 是否开启分享海报生成功能

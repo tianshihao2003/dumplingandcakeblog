@@ -4,6 +4,15 @@ export function formatDateToYYYYMMDD(date: Date): string {
 	return date.toISOString().substring(0, 10);
 }
 
+/**
+ * 文章最后更新日期：有 `updated` 用 `updated`，没写退回 `published`。
+ * 更新旧文章只改 `updated`、不动 `published`；发布日期相关出口（信息栏、RSS pubDate、
+ * 排序/归档/统计）仍取 `published`（见 CLAUDE.md §5.24.5）。
+ */
+export function getLastModifiedDate(published: Date, updated?: Date): Date {
+	return updated ?? published;
+}
+
 // 国际化日期格式化函数
 export function formatDateI18n(
 	dateInput: Date | string,
