@@ -4,9 +4,13 @@ import * as path from "node:path";
 import type { GetStaticPaths, ImageMetadata } from "astro";
 import PageTitle from "@/components/common/PageTitle.astro";
 import ArticleVirtualList from "@/components/pages/ArticleVirtualList.svelte";
+import ArticlePagination from "@/components/pages/article-list/ArticlePagination.astro";
 import { siteConfig } from "@/config";
 import { coverImageConfig } from "@/config/coverImageConfig";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { clampArticleListPage } from "@/utils/article-list-pagination";
 import { getCategoryFromId } from "@/utils/category-tree";
 import {
 	excludeHiddenNotes,
@@ -23,12 +27,46 @@ import {
 } from "@/utils/url-utils";
 
 export const getStaticPaths = (async () => {
-	return [{ params: { page: undefined } }];
+	const posts = excludeHiddenNotes(await getSortedPosts());
+	// 置顶文章全部进入置顶轮播，不参与分页计数（沿用本站原有置顶语义）
+	const regularPostCount = posts.filter((entry) => !entry.data.pinned).length;
+	const postsPerPage = Math.max(
+		1,
+		Math.floor(siteConfig.pagination.postsPerPage),
+	);
+	const totalPages = Math.max(1, Math.ceil(regularPostCount / postsPerPage));
+
+	return [
+		{ params: { page: undefined } },
+		...Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => ({
+			params: { page: String(index + 2) },
+		})),
+	];
 }) satisfies GetStaticPaths;
 
-const title = "文章列表";
-const description = "按整页滚动浏览所有文章。";
-const posts = excludeHiddenNotes(await getSortedPosts());
+const allPosts = excludeHiddenNotes(await getSortedPosts());
+const pinnedEntries = allPosts.filter((entry) => entry.data.pinned);
+const regularEntries = allPosts.filter((entry) => !entry.data.pinned);
+const postsPerPage = Math.max(
+	1,
+	Math.floor(siteConfig.pagination.postsPerPage),
+);
+const totalPages = Math.max(1, Math.ceil(regularEntries.length / postsPerPage));
+const currentPage = clampArticleListPage(
+	Number.parseInt(Astro.params.page || "", 10),
+	totalPages,
+);
+const startIndex = (currentPage - 1) * postsPerPage;
+const pageEntries = regularEntries.slice(startIndex, startIndex + postsPerPage);
+
+const baseTitle = "文章列表";
+const baseDescription = "按整页滚动浏览所有文章。";
+const pageStatus = i18n(I18nKey.paginationStatus)
+	.replace("{current}", String(currentPage))
+	.replace("{total}", String(totalPages));
+const title = currentPage === 1 ? baseTitle : `${baseTitle} - ${pageStatus}`;
+const description =
+	currentPage === 1 ? baseDescription : `${baseDescription} ${pageStatus}`;
 const articleImageFiles = import.meta.glob<ImageMetadata>(
 	"../../content/**/*.{png,jpg,jpeg,webp,avif}",
 	{
@@ -45,7 +83,7 @@ const dateFormatter = new Intl.DateTimeFormat(
 	},
 );
 
-async function resolveArticleImage(entry: (typeof posts)[number]) {
+async function resolveArticleImage(entry: (typeof allPosts)[number]) {
 	const processedImage = processCoverImageSync(
 		entry.data.image || "api",
 		entry.id,
@@ -110,51 +148,54 @@ const fallbackImageUrl = coverImageConfig.randomCoverImage.fallback
 	? `${`/${coverImageConfig.randomCoverImage.fallback.replace(/^\/+/, "")}`}`
 	: "";
 
-const articleListPosts = await Promise.all(
-	posts.map(async (entry) => {
-		const { remarkPluginFrontmatter } = await render(entry);
-		const articleImage = await resolveArticleImage(entry);
-		const rawCategory = getCategoryFromId(entry.id);
-		const category = rawCategory || "未分类";
-		const tags = (entry.data.tags || [])
-			.map((tag) => tag.trim())
-			.filter(Boolean)
-			.map((tag) => ({
-				name: tag,
-				url: getTagUrl(tag),
-			}));
+const createArticleListPost = async (entry: (typeof allPosts)[number]) => {
+	const { remarkPluginFrontmatter } = await render(entry);
+	const articleImage = await resolveArticleImage(entry);
+	const rawCategory = getCategoryFromId(entry.id);
+	const category = rawCategory || "未分类";
+	const tags = (entry.data.tags || [])
+		.map((tag) => tag.trim())
+		.filter(Boolean)
+		.map((tag) => ({
+			name: tag,
+			url: getTagUrl(tag),
+		}));
 
-		const wordCount = Number(remarkPluginFrontmatter.words) || 0;
-		const categoryHue = getCategoryHue(category);
+	const wordCount = Number(remarkPluginFrontmatter.words) || 0;
+	const categoryHue = getCategoryHue(category);
 
-		// 判断是否有真实封面（不是随机API）
-		const hasRealCover = !!entry.data.image;
+	// 判断是否有真实封面（不是随机API）
+	const hasRealCover = !!entry.data.image;
 
-		return {
-			id: entry.id,
-			title: entry.data.title,
-			url: getPostUrlBySlug(entry.id),
-			publishedIso: entry.data.published.toISOString(),
-			publishedText: dateFormatter.format(entry.data.published),
-			category,
-			categoryUrl: getCategoryUrl(rawCategory || null),
-			tags,
-			description:
-				entry.data.description ||
-				remarkPluginFrontmatter.excerpt ||
-				"暂无文章简介，点击卡片查看完整内容。",
-			imageUrl: articleImage.imageUrl,
-			imageApiUrls: articleImage.imageApiUrls,
-			apiUrls: articleImage.imageApiUrls,
-			fallbackImageUrl,
-			categoryHue,
-			wordCount,
-			pinned: !!entry.data.pinned,
-			draft: isDraftPost(entry),
-			hasRealCover,
-		};
-	}),
-);
+	return {
+		id: entry.id,
+		title: entry.data.title,
+		url: getPostUrlBySlug(entry.id),
+		publishedIso: entry.data.published.toISOString(),
+		publishedText: dateFormatter.format(entry.data.published),
+		category,
+		categoryUrl: getCategoryUrl(rawCategory || null),
+		tags,
+		description:
+			entry.data.description ||
+			remarkPluginFrontmatter.excerpt ||
+			"暂无文章简介，点击卡片查看完整内容。",
+		imageUrl: articleImage.imageUrl,
+		imageApiUrls: articleImage.imageApiUrls,
+		apiUrls: articleImage.imageApiUrls,
+		fallbackImageUrl,
+		categoryHue,
+		wordCount,
+		pinned: !!entry.data.pinned,
+		draft: isDraftPost(entry),
+		hasRealCover,
+	};
+};
+
+const [pinnedPosts, pagePosts] = await Promise.all([
+	Promise.all(pinnedEntries.map((entry) => createArticleListPost(entry))),
+	Promise.all(pageEntries.map((entry) => createArticleListPost(entry))),
+]);
 
 const defaultLayout = siteConfig.postListLayout.defaultMode || "list";
 const allowLayoutSwitch = siteConfig.postListLayout.allowSwitch;
@@ -165,7 +206,7 @@ const allowLayoutSwitch = siteConfig.postListLayout.allowSwitch;
 			<header class="article-list-page__header">
 				<!-- 页面标题（PageTitle：英文小字 + 签写动画 + 描述），与参考站列表页一致 -->
 				<PageTitle
-					title={title}
+					title={baseTitle}
 					eyebrow="Posts"
 					description="写下来，是为了让想过的那些事不至于随风散去。"
 					variant="stacked"
@@ -174,10 +215,12 @@ const allowLayoutSwitch = siteConfig.postListLayout.allowSwitch;
 
 		<ArticleVirtualList
 			client:load
-			posts={articleListPosts}
+			posts={pagePosts}
+			pinnedPosts={pinnedPosts}
+			totalPosts={regularEntries.length}
 			defaultView={defaultLayout === "grid" ? "grid" : "list"}
-			postsPerPage={6}
 			allowLayoutSwitch={allowLayoutSwitch}
 		/>
+		<ArticlePagination currentPage={currentPage} totalPages={totalPages} />
 	</section>
 </MainGridLayout>

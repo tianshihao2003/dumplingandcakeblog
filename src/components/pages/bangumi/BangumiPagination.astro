@@ -1,0 +1,63 @@
+---
+import Icon from "@/components/common/Icon.astro";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+
+interface Props {
+	totalItems: number;
+	itemsPerPage: number;
+	itemsPerPageMobile?: number;
+	sectionId: string;
+}
+
+const {
+	totalItems,
+	itemsPerPage,
+	itemsPerPageMobile = 6,
+	sectionId,
+} = Astro.props;
+---
+
+{totalItems > 0 && (
+	<nav
+		class="article-list-pagination"
+		data-bangumi-pagination
+		data-pagination-section={sectionId}
+		data-items-per-page={itemsPerPage}
+		data-items-per-page-mobile={itemsPerPageMobile}
+		data-label-page={i18n(I18nKey.paginationPage)}
+		data-label-unit={i18n(I18nKey.bangumiPage)}
+		aria-label={i18n(I18nKey.paginationNav)}
+		hidden
+	>
+		<div class="article-list-pagination__inner">
+			<button
+				type="button"
+				class="article-list-pagination__btn"
+				data-page-prev
+				aria-label={i18n(I18nKey.paginationPrev)}
+			>
+				<Icon name="material-symbols:chevron-left-rounded" width="1.25em" height="1.25em" />
+				<span class="article-list-pagination__label">{i18n(I18nKey.paginationPrev)}</span>
+			</button>
+
+			<div class="article-list-pagination__pages" data-page-list></div>
+
+			<button
+				type="button"
+				class="article-list-pagination__btn"
+				data-page-next
+				aria-label={i18n(I18nKey.paginationNext)}
+			>
+				<span class="article-list-pagination__label">{i18n(I18nKey.paginationNext)}</span>
+				<Icon name="material-symbols:chevron-right-rounded" width="1.25em" height="1.25em" />
+			</button>
+		</div>
+	</nav>
+)}
+
+<script>
+	import { startBangumiPagination } from "@/utils/bangumi-pagination";
+
+	startBangumiPagination();
+</script>

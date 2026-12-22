@@ -285,6 +285,8 @@ export const zh_CN: Translation = {
 	[Key.paginationOf]: "页，共",
 	[Key.paginationTotal]: "页，总计",
 	[Key.paginationRecords]: "条记录",
+	[Key.paginationStatus]: "第 {current} 页，共 {total} 页",
+	[Key.paginationNav]: "文章分页",
 
 	// 404页面
 	[Key.notFound]: "404",

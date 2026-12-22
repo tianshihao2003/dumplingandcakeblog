@@ -235,6 +235,7 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 
 - **两种视图的 meta 都必须保持 `flex-direction: column` + 两个 `__meta-row`**（样式在 `src/styles/pages/article-list.css`：`.article-list-card__meta`、`.article-list-pinned-item__meta`）。不要改回单行 `flex-wrap`——分类名长度随机，单行会随机折行，同屏卡片高度就会参差（2026-09-21 站长反馈的问题）。
 - **浏览量**走 Waline 轻量入口 `@waline/client/pageview`（不加载完整评论客户端）：卡片里每个 `.article-views > .waline-pageview-count` 带 `data-path="/posts/<entry.id>"`（格式必须与 `src/pages/posts/[...slug].astro` 的 `data-path` 一致，否则命不中同一份计数）；`pageviewCount()` 自动收集页面上所有该选择器元素**一次性批量查询**。`update: false` 是关键——列表页只读浏览量，不能把列表页访问记成文章浏览。脚本挂在组件 `onMount` 与 `swup:content:replaced`（视图切换/分页后重建 DOM 需重跑）。无评论服务、无 `PUBLIC_WALINE_SERVER` 或请求失败时，`.article-views:has(.waline-pageview-count:empty)` 让整块隐藏不占位。
+- **分页（2026-12-22 复刻参考站 my-blog）**：文章列表改为静态分页 `/posts/`、`/posts/2/`…（`src/pages/posts/[...page].astro` 的 `getStaticPaths` 按 `siteConfig.pagination.postsPerPage` 生成，每页条数由配置驱动；置顶文章全部进轮播、不计入分页）。分页组件 `src/components/pages/article-list/ArticlePagination.astro` + 算法 `src/utils/article-list-pagination.ts`（上一页/下一页 + 最多 5 个页码与省略号），样式 `src/styles/components/pagination.css` 的 `.article-list-pagination*`；`ArticleVirtualList.svelte` 只渲染当前页常规文章，不再内置分页。书影音游的客户端分页改用同套样式的 `BangumiPagination.astro` + `src/utils/bangumi-pagination.ts`。旧 `ClientPagination.astro` 与 `.site-pagination*` 已删除，勿恢复。
 
 ### 3.8 侧栏小组件按页面类型显示（2026-09-22 新增）
 

@@ -41,19 +41,20 @@ export type ArticleListPost = {
 
 interface Props {
 	posts: ArticleListPost[];
+	pinnedPosts?: ArticleListPost[];
+	totalPosts?: number;
 	defaultView?: ArticleListView;
-	postsPerPage?: number;
 	allowLayoutSwitch?: boolean;
 }
 
 let {
 	posts,
+	pinnedPosts = [],
+	totalPosts,
 	defaultView = "list",
-	postsPerPage = 9,
 	allowLayoutSwitch = true,
 }: Props = $props();
 
-let containerRef = $state<HTMLElement | null>(null);
 let view = $state<ArticleListView>(getInitialViewFromDOM());
 let viewInitialized = false;
 
@@ -69,12 +70,6 @@ function getInitialViewFromDOM(): ArticleListView {
 	return defaultView;
 }
 let gridColumnCount = $state(3);
-let currentPage = $state(1);
-// 页码输入框：唯一数据源是 pageInput，DOM 值由 value={pageInput} 驱动，
-// 输入时在 handlePageInput 里回写。
-// 不要写成 bind:value + oninput 并存——两者会互相覆盖，导致读不到用户清空后的空值。
-let pageInput = $state("1");
-let isMobile = $state(false);
 
 const categoryColorPalette = [
 	"#fbbf24",
@@ -121,17 +116,6 @@ function getCategoryColor(name: string): string {
 	return `--article-category-hue: ${getCategoryHue(name)}`;
 }
 
-const pinnedPosts = $derived(posts.filter((post) => post.pinned));
-const regularPosts = $derived(posts.filter((post) => !post.pinned));
-const paginatedPosts = $derived(
-	regularPosts.slice(
-		(currentPage - 1) * postsPerPage,
-		currentPage * postsPerPage,
-	),
-);
-const totalPages = $derived(
-	Math.max(1, Math.ceil(regularPosts.length / postsPerPage)),
-);
 let pinnedActiveIndex = $state(0);
 let pinnedCarouselTimer: ReturnType<typeof setTimeout> | null = null;
 let pinnedPaused = $state(false);
@@ -149,11 +133,11 @@ const columns = $derived(
 			{ length: gridColumnCount },
 			() => [] as { post: ArticleListPost; index: number }[],
 		);
-		paginatedPosts.forEach((post, idx) => {
+		posts.forEach((post, idx) => {
 			const colIdx = idx % gridColumnCount;
 			cols[colIdx].push({
 				post,
-				index: (currentPage - 1) * postsPerPage + idx,
+				index: idx,
 			});
 		});
 		return cols;
@@ -362,68 +346,6 @@ function handleImageError(event: Event, apiUrls: string[]) {
 		?.classList.add("is-hidden");
 }
 
-function goToPage(page: number) {
-	const nextPage = Math.max(1, Math.min(totalPages, page));
-	if (nextPage === currentPage) {
-		// 页码没变也要把输入框恢复成当前页（例如输入了超出范围的值）
-		pageInput = String(currentPage);
-		return;
-	}
-	pageInput = String(nextPage);
-	if (containerRef) {
-		window.scrollTo(
-			0,
-			Math.max(0, window.scrollY + containerRef.getBoundingClientRect().top),
-		);
-	}
-	requestAnimationFrame(() => {
-		currentPage = nextPage;
-		requestAnimationFrame(() => initCoverLifecycles());
-	});
-}
-
-// 注意：不要把 currentPage 回写成 pageInput 的 $effect——那会在用户清空输入框时
-// 把状态又改回当前页，导致「留空回车跳末页」失效。
-// 输入框显示由模板的 value={pageInput} 单向驱动，翻页时在 goToPage 里同步。
-
-function handlePageFocus(event: FocusEvent) {
-	// 聚焦即全选，直接键入即可替换当前页码
-	const el = event.currentTarget as HTMLInputElement;
-	requestAnimationFrame(() => {
-		if (document.activeElement === el) el.select();
-	});
-}
-
-function handlePageInput(event: Event) {
-	// 只保留数字，避免粘贴或输入法带进非数字字符；空字符串要保留（供「留空跳末页」用）
-	const el = event.currentTarget as HTMLInputElement;
-	const digits = el.value.replace(/\D/g, "");
-	if (digits !== el.value) el.value = digits;
-	pageInput = digits;
-}
-
-function handlePageKeyDown(event: KeyboardEvent) {
-	if (event.key === "Enter") {
-		event.preventDefault();
-		const raw = pageInput.trim();
-		// 留空回车 → 跳到最后一页
-		const parsed = raw === "" ? totalPages : Number.parseInt(raw, 10);
-		const target = Number.isNaN(parsed) ? currentPage : parsed;
-		pageInput = String(target);
-		goToPage(target);
-		return;
-	}
-	if (event.key === "Escape") {
-		event.preventDefault();
-		(event.currentTarget as HTMLInputElement).blur();
-	}
-}
-
-function handlePageBlur() {
-	// 未提交就离开：恢复显示当前页，避免输入框留着无效值
-	pageInput = String(currentPage);
-}
-
 onMount(() => {
 	syncViewFromStorage();
 	if (!viewInitialized) view = defaultView;
@@ -432,19 +354,12 @@ onMount(() => {
 	requestAnimationFrame(() => initCoverLifecycles());
 	initViews();
 
-	// 检测移动端
-	const checkMobile = () => {
-		isMobile = window.innerWidth < 768;
-	};
-	checkMobile();
-
 	let resizeTicking = false;
 	const onResize = () => {
 		if (resizeTicking) return;
 		resizeTicking = true;
 		requestAnimationFrame(() => {
 			updateGridColumns();
-			checkMobile();
 			resizeTicking = false;
 		});
 	};
@@ -456,7 +371,6 @@ onMount(() => {
 	const onSwupReplaced = () => {
 		syncViewFromStorage();
 		updateGridColumns();
-		checkMobile();
 		startPinnedCarousel();
 		initCoverLifecycles();
 		initViews();
@@ -501,7 +415,7 @@ $effect(() => {
 	{/if}
 {/snippet}
 
-{#if posts.length === 0}
+{#if posts.length === 0 && pinnedPosts.length === 0}
 	<div class="article-list-empty">
 		<span class="article-list-empty__title">暂无文章</span>
 		<span class="article-list-empty__meta">新的内容会显示在这里。</span>
@@ -621,14 +535,13 @@ $effect(() => {
 	<div
 		class="article-list-virtual"
 		data-view={view}
-		bind:this={containerRef}
 		style={`--article-list-grid-columns: ${gridColumnCount};`}
 	>
 		{#if view === "grid"}
 		<div class="article-list-view">
 			<div class="article-list-regular__toolbar" aria-label="常规文章">
 				<h2 class="article-list-regular__title">文章</h2>
-				<span class="article-list-regular__count">共 <strong>{regularPosts.length}</strong> 篇文章</span>
+				<span class="article-list-regular__count">共 <strong>{totalPosts ?? posts.length}</strong> 篇文章</span>
 			</div>
 			<div
 				class="article-list-masonry"
@@ -704,10 +617,10 @@ $effect(() => {
 		<div class="article-list-view">
 			<div class="article-list-regular__toolbar" aria-label="常规文章">
 				<h2 class="article-list-regular__title">文章</h2>
-				<span class="article-list-regular__count">共 <strong>{regularPosts.length}</strong> 篇文章</span>
+				<span class="article-list-regular__count">共 <strong>{totalPosts ?? posts.length}</strong> 篇文章</span>
 			</div>
 			<div class="article-list-vertical article-list-vertical--pinned" aria-label="文章列表">
-				{#each paginatedPosts as post (post.id)}
+				{#each posts as post (post.id)}
 					<article class="article-list-pinned-item article-list-row-pinned" data-article-list-pinned-item>
 						<div class="article-list-pinned-item__content">
 							<h3 class="article-list-pinned-item__title">
@@ -759,48 +672,4 @@ $effect(() => {
 		</div>
 		{/if}
 	</div>
-
-	{#if totalPages > 1}
-		<div class="site-pagination">
-			<div class="site-pagination__inner">
-				<button
-					type="button"
-					class="site-pagination__btn"
-					disabled={currentPage === 1}
-					aria-label="上一页"
-					onclick={() => goToPage(currentPage - 1)}
-				>
-					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-				</button>
-
-				<div class="site-pagination__field shadow-sm">
-					<input
-						class="site-pagination__input"
-						type="text"
-						inputmode="numeric"
-						autocomplete="off"
-						aria-label="输入页码后回车跳转"
-						title="输入页码后回车跳转；留空回车跳到最后页"
-						value={pageInput}
-						oninput={handlePageInput}
-						onkeydown={handlePageKeyDown}
-						onfocus={handlePageFocus}
-						onblur={handlePageBlur}
-					/>
-					<span class="site-pagination__slash">/</span>
-					<span class="site-pagination__total">{totalPages}</span>
-				</div>
-
-				<button
-					type="button"
-					class="site-pagination__btn"
-					disabled={currentPage === totalPages}
-					aria-label="下一页"
-					onclick={() => goToPage(currentPage + 1)}
-				>
-					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-				</button>
-			</div>
-		</div>
-	{/if}
 {/if}

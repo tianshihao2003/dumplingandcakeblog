@@ -294,6 +294,8 @@ enum I18nKey {
 	paginationOf = "paginationOf",
 	paginationTotal = "paginationTotal",
 	paginationRecords = "paginationRecords",
+	paginationStatus = "paginationStatus",
+	paginationNav = "paginationNav",
 
 	// 404页面
 	notFound = "notFound",
