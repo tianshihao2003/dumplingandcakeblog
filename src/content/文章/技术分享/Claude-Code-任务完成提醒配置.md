@@ -8,7 +8,6 @@ tags:
   - Hook
   - 自动化
   - 教程
-image: https://img.tsh520.cn/file/blog/article/jyB7jNlW.png
 description: 用 Stop hook 和 BurntToast 让 Claude Code 每次任务结束时弹一条带项目名和任务内容的 Windows 通知，还能自定义头像和提示音。附完整脚本与踩坑记录。
 ---
 
