@@ -4,6 +4,7 @@ import { Icon } from "astro-icon/components";
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
+import { getPostsInScope, isDraftPost } from "@/utils/content-utils";
 import { processCoverImageSync } from "@/utils/image-utils";
 import {
 	isVideoUrl,
@@ -12,9 +13,8 @@ import {
 } from "@/utils/moment-media";
 import { getPostUrlBySlug } from "@/utils/url-utils";
 
-const posts = await getCollection("posts", ({ data }) => {
-	return import.meta.env.PROD ? data.draft !== true : true;
-});
+// 公共可见口径：排除已弃用；生产排除草稿，dev 保留草稿并带徽章
+const posts = await getPostsInScope("public");
 const moments = await getCollection("moments");
 const bangumi = await getCollection("bangumi");
 
@@ -29,6 +29,7 @@ const allItems = [
 			url: getPostUrlBySlug(p.id),
 			image: processCoverImageSync(p.data.image || "api", p.id),
 			id: p.id,
+			draft: isDraftPost(p),
 		})),
 	...moments
 		.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
@@ -50,6 +51,7 @@ const allItems = [
 				url: `/moments/#${m.id}`,
 				image,
 				id: m.id,
+				draft: false,
 			};
 		}),
 	...bangumi
@@ -80,6 +82,7 @@ const allItems = [
 				image:
 					typeof b.data.image === "string" ? b.data.image : b.data.image.src,
 				id: b.id,
+				draft: false,
 			};
 		}),
 ];
@@ -119,6 +122,7 @@ const style = Astro.props.style;
             <Icon name="material-symbols:calendar-today-outline" class="text-[10px]" />
             {item.date.toISOString().substring(0, 10)}
             <span class="recent-badge">{typeLabel[item.type]?.() || item.type}</span>
+            {item.draft && <span class="recent-badge recent-badge--draft">{i18n(I18nKey.draftBadge)}</span>}
           </span>
         </div>
       </a>
@@ -226,6 +230,20 @@ const style = Astro.props.style;
   :root.dark .recent-item:hover .recent-badge {
     background: #fff;
     color: #000;
+  }
+  .recent-badge--draft {
+    margin-left: 0;
+    border: 1px dashed var(--line-divider);
+    background: transparent;
+    color: var(--content-meta);
+  }
+  :root.dark .recent-badge--draft {
+    background: transparent;
+    color: var(--content-meta);
+  }
+  .recent-item:hover .recent-badge--draft {
+    background: transparent;
+    color: var(--primary);
   }
 </style>
 

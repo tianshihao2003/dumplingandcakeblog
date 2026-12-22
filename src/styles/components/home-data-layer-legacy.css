@@ -420,6 +420,16 @@
 	color: var(--guide-muted);
 }
 
+.guide-rotator__draft {
+	margin-left: 0.4rem;
+	padding: 0.05rem 0.35rem;
+	border: 1px dashed color-mix(in srgb, var(--guide-muted) 55%, transparent);
+	border-radius: 999px;
+	font-size: 0.64rem;
+	font-weight: 750;
+	white-space: nowrap;
+}
+
 .guide-rotator__dots {
 	display: flex;
 	gap: 0.4rem;

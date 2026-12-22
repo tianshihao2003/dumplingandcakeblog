@@ -145,7 +145,8 @@ export const navCategoryConfig: {
 	showCount: false,
 	/**
 	 * 不展示的分类（写分类文件夹路径，多级用 /，按路径段前缀匹配）：
-	 * "已弃用" → 连同其子文件夹一起隐藏，但 /categories/已弃用/ 页面本身仍可访问。
+	 * "已弃用" → 连同其子文件夹一起隐藏。已弃用文章的判定已收口到 content-utils 的
+	 * 可见性 helper（全站仅归档与详情页可见），这里保留一行作为额外保险。
 	 */
 	exclude: ["已弃用"],
 };

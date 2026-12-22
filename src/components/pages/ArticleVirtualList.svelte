@@ -35,6 +35,7 @@ export type ArticleListPost = {
 	categoryHue?: number;
 	wordCount?: number;
 	pinned: boolean;
+	draft: boolean;
 	hasRealCover: boolean;
 };
 
@@ -541,6 +542,9 @@ $effect(() => {
 						<div class="article-list-pinned-item__content">
 							<h3 class="article-list-pinned-item__title">
 								<span class="article-list-pinned-item__title-text">{pinnedPost.title}</span>
+								{#if pinnedPost.draft}
+									<span class="article-list-badge article-list-badge--draft">{i18n(I18nKey.draftBadge)}</span>
+								{/if}
 							</h3>
 							<div class="article-list-pinned-item__meta">
 								<span
@@ -668,6 +672,9 @@ $effect(() => {
 										<h3 class="article-list-card__title">
 											<span class="article-list-card__title-text" title={post.title}>{post.title}</span>
 										</h3>
+										{#if post.draft}
+											<span class="article-list-badge article-list-badge--draft">{i18n(I18nKey.draftBadge)}</span>
+										{/if}
 									</div>
 									<div class="article-list-card__meta">
 										<span class="article-list-card__taxonomy">{post.category}</span>
@@ -705,6 +712,9 @@ $effect(() => {
 						<div class="article-list-pinned-item__content">
 							<h3 class="article-list-pinned-item__title">
 								<span class="article-list-pinned-item__title-text" title={post.title}>{post.title}</span>
+								{#if post.draft}
+									<span class="article-list-badge article-list-badge--draft">{i18n(I18nKey.draftBadge)}</span>
+								{/if}
 							</h3>
 							<div class="article-list-pinned-item__meta">
 								<span class="article-list-pinned-item__taxonomy article-list-pinned-item__taxonomy--category" style={getCategoryColor(post.category)}>{post.category}</span>

@@ -11,8 +11,10 @@ import type { CoverImageSource } from "@/types/cover-image";
 import { getCategoryFromId } from "@/utils/category-tree";
 import {
 	getCategoryList,
+	getPostsInScope,
 	getSortedPosts,
 	getTagList,
+	isDraftPost,
 } from "@/utils/content-utils";
 import { buildCoverImage } from "@/utils/cover-image";
 import { formatDateI18n } from "@/utils/date-utils";
@@ -29,10 +31,13 @@ import {
 	url,
 } from "@/utils/url-utils";
 
+// 列表/牌堆用公共可见口径（排除已弃用；dev 含草稿，带「草稿」徽章）
 const posts = await getSortedPosts();
+// 站点统计用统计口径（草稿与已弃用文章都不计入）
+const countedPosts = await getPostsInScope("counted");
 const categories = await getCategoryList();
 const tags = await getTagList();
-const totalWords = posts.reduce(
+const totalWords = countedPosts.reduce(
 	(sum, post) => sum + countReadableCharacters(post.body || ""),
 	0,
 );
@@ -50,6 +55,7 @@ interface DeckItem {
 	title: string;
 	date: string;
 	isPinned: boolean;
+	isDraft: boolean;
 	cover: CoverImageSource | null;
 }
 
@@ -83,6 +89,7 @@ const deckItems: DeckItem[] = await Promise.all(
 			title: post.data.title,
 			date: formatDateI18n(post.data.published),
 			isPinned: Boolean(post.data.pinned),
+			isDraft: isDraftPost(post),
 			cover,
 		};
 	}),
@@ -269,8 +276,8 @@ const statBoxes: {
 	{
 		mod: "posts",
 		label: i18n(I18nKey.siteStatsPostCount),
-		compact: String(posts.length),
-		full: String(posts.length),
+		compact: String(countedPosts.length),
+		full: String(countedPosts.length),
 	},
 	{
 		mod: "cats",
@@ -349,6 +356,9 @@ const statBoxes: {
 											<p class="post-card__meta">
 												{item.isPinned && (
 													<span class="post-card__badge">{i18n(I18nKey.pinned)}</span>
+												)}
+												{item.isDraft && (
+													<span class="post-card__badge post-card__badge--draft">{i18n(I18nKey.draftBadge)}</span>
 												)}
 												<span class="post-card__date">{item.date}</span>
 											</p>
@@ -503,6 +513,9 @@ const statBoxes: {
 																data-post-pick={item.index}
 															>
 																<span class="acc__row-title">{item.title}</span>
+																{item.isDraft && (
+																	<span class="acc__row-draft">{i18n(I18nKey.draftBadge)}</span>
+																)}
 																<span class="acc__row-date">{item.date}</span>
 															</a>
 														</li>

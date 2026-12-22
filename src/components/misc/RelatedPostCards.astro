@@ -73,6 +73,7 @@ const { cards } = Astro.props;
 						<span class="related-card__body">
 							<span class="related-card__title">{card.title}</span>
 							<span class="related-card__meta">
+								{card.draft && <span class="related-card__badge">{i18n(I18nKey.draftBadge)}</span>}
 								{[card.category, card.dateText].filter(Boolean).join(" · ")}
 							</span>
 						</span>

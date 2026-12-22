@@ -12,8 +12,8 @@ interface Props {
 
 const { class: className, style, weeks = 20 } = Astro.props;
 
-// 获取所有文章
-const posts = await getSortedPosts();
+// 获取所有文章（统计口径：草稿与已弃用文章不计入热力图）
+const posts = await getSortedPosts("counted");
 
 // 收集所有文章发布日期（去重）
 const publishDates = new Set<string>();

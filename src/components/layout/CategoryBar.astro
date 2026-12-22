@@ -6,7 +6,8 @@ import { getCategoryList, getSortedPostsList } from "@/utils/content-utils";
 import { getCategoryPageUrl, url } from "@/utils/url-utils";
 
 const categories = await getCategoryList();
-const totalPosts = (await getSortedPostsList()).length;
+// 统计口径：总数不计草稿与已弃用文章
+const totalPosts = (await getSortedPostsList("counted")).length;
 const homeUrl = url("/");
 const archiveUrl = url("/archive/");
 const categoriesUrl = getCategoryPageUrl();

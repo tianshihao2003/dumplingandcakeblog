@@ -1,6 +1,12 @@
 ---
 import { Icon } from "astro-icon/components";
-import { compareInSameDate, getSortedPostsList } from "@/utils/content-utils";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import {
+	compareInSameDate,
+	getSortedPostsList,
+	isDraftPost,
+} from "@/utils/content-utils";
 import { getPostUrlBySlug, removeFileExtension } from "@/utils/url-utils";
 
 // 文件夹图标映射（Iconify 图标名）
@@ -38,6 +44,7 @@ type DirectoryArticle = {
 	url: string;
 	order?: number;
 	publishedAt: number;
+	draft: boolean;
 };
 
 type DirectoryFolder = {
@@ -89,6 +96,7 @@ for (const post of posts) {
 		url: getPostUrlBySlug(post.id),
 		order: post.data.order,
 		publishedAt: new Date(post.data.published).getTime(),
+		draft: isDraftPost(post),
 	});
 }
 
@@ -189,6 +197,7 @@ const { rows } = walk(root);
 						>
 							<Icon name="material-symbols:description-outline" class="pd-icon pd-icon-article" aria-hidden="true" />
 							<span class="pd-title">{row.title}</span>
+							{row.draft && <span class="pd-draft">{i18n(I18nKey.draftBadge)}</span>}
 						</a>
 					</li>
 				)
@@ -386,6 +395,18 @@ const { rows } = walk(root);
 		white-space: nowrap;
 		font-size: 0.82rem;
 	}
+
+.pd-draft {
+	flex: 0 0 auto;
+	padding: 0.05rem 0.35rem;
+	border: 1px dashed var(--line-divider);
+	border-radius: 999px;
+	color: var(--content-meta);
+	font-size: 0.62rem;
+	font-weight: 700;
+	line-height: 1.5;
+	white-space: nowrap;
+}
 
 	@media (max-width: 768px) {
 		.post-directory-scroll {

@@ -1,6 +1,7 @@
 <script lang="ts">
 import { navigateToPage } from "@utils/navigation-utils";
 import { onMount, tick } from "svelte";
+import { isDeprecatedPostUrl } from "@/config/notesConfig";
 import type { SearchResult } from "@/global";
 import { bindSearchModalController } from "@/utils/search-modal-controller";
 import { url as formatUrl, getSearchUrl } from "@/utils/url-utils";
@@ -46,9 +47,9 @@ async function doSearch(kw: string) {
 		let searchResults: SearchResult[] = [];
 		if (import.meta.env.PROD && window.pagefind) {
 			const response = await window.pagefind.search(kw);
-			searchResults = await Promise.all(
-				response.results.map((item) => item.data()),
-			);
+			searchResults = (
+				await Promise.all(response.results.map((item) => item.data()))
+			).filter((item) => !isDeprecatedPostUrl(item.url));
 		} else if (import.meta.env.DEV) {
 			searchResults = fakeResult;
 		}

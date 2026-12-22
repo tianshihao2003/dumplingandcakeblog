@@ -67,6 +67,11 @@ const recentPosts = posts.slice(0, 6);
                             <a href={`/posts/${post.id}/`} class="hover:underline">
                                 {post.data.title}
                             </a>
+                            {post.data.draft && (
+                                <span class="ml-2 inline-block align-middle rounded-full border border-dashed border-(--line-divider) px-2 text-xs font-normal text-(--content-meta)">
+                                    {i18n(I18nKey.draftBadge)}
+                                </span>
+                            )}
                         </h3>
                         {post.data.description && (
                             <p class="text-75 mb-3 line-clamp-2">

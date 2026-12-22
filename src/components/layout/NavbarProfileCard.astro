@@ -8,8 +8,8 @@ import { getCollection } from "astro:content";
  *
  * 数据来源：
  * - 身份 / 社交：`profileConfig`
- * - 热力图：构建期用 `getCollection("posts")` 统计「今年 12 个月 × 月内 4 周段」
- *   的发文量（不需要接口）；跨年后需要重新构建才会换到新年份
+ * - 热力图：构建期用 `content-utils` 的 counted 口径统计「今年 12 个月 × 月内 4 周段」
+ *   的发文量（排除已弃用与草稿；不需要接口）；跨年后需要重新构建才会换到新年份
  * - 倒计时与事件进度：事件日期（国庆节 10/1、建站日取 `siteConfig.siteStartDate`）
  *   以 JSON 传给客户端，由脚本按当天实时计算
  *
@@ -20,6 +20,7 @@ import { Icon } from "astro-icon/components";
 import { profileConfig, siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
+import { getPostsInScope } from "@/utils/content-utils";
 import { url } from "@/utils/url-utils";
 import "@/styles/components/navbar-profile-card.css";
 
@@ -75,8 +76,9 @@ async function loadProfileData(): Promise<ProfileData> {
 
 		/* 热力图：只统计今年的发文数（12 月 × 4 周段，48 个数字，服务端直接渲染）。
 		   「点格子看当月文章」的 postsByMonth 原先也在这里内联（约 51KB），
-		   站长 2026-10-05 起改为点格子时再拉 /profile-posts.json（见 pages/profile-posts.json.ts）。 */
-		const posts = await getCollection("posts");
+		   站长 2026-10-05 起改为点格子时再拉 /profile-posts.json（见 pages/profile-posts.json.ts）。
+		   统计口径：草稿与已弃用文章都不计入（与 profile-posts.json 一致）。 */
+		const posts = await getPostsInScope("counted");
 		const year = new Date().getFullYear();
 		const heat: number[][] = Array.from({ length: 12 }, () => [0, 0, 0, 0]);
 		for (const post of posts) {

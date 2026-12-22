@@ -13,7 +13,7 @@
 import type { CollectionEntry } from "astro:content";
 import type { CoverImageSource } from "@/types/cover-image";
 import { getCategoryFromId } from "@/utils/category-tree";
-import { getSortedPosts } from "@/utils/content-utils";
+import { getSortedPosts, isDraftPost } from "@/utils/content-utils";
 import { buildCoverImage } from "@/utils/cover-image";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { processCoverImageSync } from "@/utils/image-utils";
@@ -31,6 +31,8 @@ export interface RelatedPostCard {
 	dateText: string;
 	url: string;
 	cover: CoverImageSource | null;
+	/** 草稿仅 dev 可见，卡片上带「草稿」徽章 */
+	draft: boolean;
 }
 
 /* 面板卡宽 18rem（288px）；底部窄屏在主栏内（主栏 max-w-5xl，内容至多 ~60rem） */
@@ -108,6 +110,7 @@ export async function getRelatedPostCards(
 				dateText: formatDateToYYYYMMDD(p.data.published),
 				url: getPostUrlBySlug(removeFileExtension(p.id)),
 				cover,
+				draft: isDraftPost(p),
 			} satisfies RelatedPostCard;
 		}),
 	);

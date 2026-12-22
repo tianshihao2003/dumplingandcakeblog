@@ -9,6 +9,7 @@ import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import type { UserSubjectCollection } from "@/types/bangumi";
+import { getPostsInScope } from "@/utils/content-utils";
 import { formatDateI18nWithTime } from "@/utils/date-utils";
 import { removeFileExtension } from "@/utils/url-utils";
 
@@ -35,7 +36,8 @@ const categoryMap = {
 };
 
 const customBangumi = await getCollection("bangumi");
-const allPosts = await getCollection("posts");
+// 书影音游匹配文章链接时排除已弃用与草稿
+const allPosts = await getPostsInScope("counted");
 
 const mappedData = customBangumi.map((item) => {
 	const { data } = item;

@@ -8,25 +8,30 @@ import { mobileHomeConfig as homeConfig } from "@/config/mobileHomeConfig";
 import { getCategoryFromId } from "@/utils/category-tree";
 import {
 	getCategoryList,
+	getPostsInScope,
 	getSortedPosts,
 	getTagList,
+	isDraftPost,
 } from "@/utils/content-utils";
 import { formatDateI18n } from "@/utils/date-utils";
 import { countReadableCharacters } from "@/utils/home-data-layer.js";
 import { getGuidePostSets } from "@/utils/home-guide-grid.js";
 import { getPostUrlBySlug, getTagUrl, url } from "@/utils/url-utils";
 
+// 轮播列表用公共可见口径（排除已弃用；dev 含草稿，带「草稿」徽章）
 const posts = await getSortedPosts();
+// 统计口径：草稿与已弃用文章都不计入
+const countedPosts = await getPostsInScope("counted");
 const categories = await getCategoryList();
 const tags = await getTagList();
-const totalWords = posts.reduce(
+const totalWords = countedPosts.reduce(
 	(sum, post) => sum + countReadableCharacters(post.body || ""),
 	0,
 );
 const { pinned: pinnedPosts, recent: recentPosts } = getGuidePostSets(posts, 4);
 const rotationPosts = pinnedPosts;
 const articlePills = [
-	{ label: "文章", value: posts.length, tone: "light" as const },
+	{ label: "文章", value: countedPosts.length, tone: "light" as const },
 	{ label: "分类", value: categories.length, tone: "solid" as const },
 	{ label: "标签", value: tags.length, tone: "solid" as const },
 	{ label: "字数", value: totalWords.toLocaleString(), tone: "light" as const },
@@ -81,7 +86,7 @@ const fallbackStatsApiUrl = url("/api/home-stats.json");
 
 		<div class="home-data-layer__top-grid">
 			<DataMetricCard title="站点访问" eyebrow="VISITS" detail="访客与浏览统计载入中" icon="material-symbols:visibility-outline-rounded" hoverTitle="访问轨迹" hoverCode="01" variant="square" pills={visitPills} statKind="visits" visualImage={homeConfig.dataLayer.visitImage} />
-			<DataMetricCard title="文章档案" eyebrow="ARCHIVE" detail={`${posts.length} 篇文章 / ${categories.length} 个分类 / ${tags.length} 个标签`} icon="material-symbols:article-outline" hoverTitle="内容索引" hoverCode="02" variant="wide" pills={articlePills} statKind="articles" visualImage={homeConfig.dataLayer.archiveImage} />
+			<DataMetricCard title="文章档案" eyebrow="ARCHIVE" detail={`${countedPosts.length} 篇文章 / ${categories.length} 个分类 / ${tags.length} 个标签`} icon="material-symbols:article-outline" hoverTitle="内容索引" hoverCode="02" variant="wide" pills={articlePills} statKind="articles" visualImage={homeConfig.dataLayer.archiveImage} />
 		</div>
 
 		<div class="home-guide-grid">
@@ -92,7 +97,7 @@ const fallbackStatsApiUrl = url("/api/home-stats.json");
 				<div class="guide-rotator__slides">
 					{rotationPosts.length > 0 ? rotationPosts.map((post, index) => (
 						<article class="guide-rotator__slide" data-guide-slide data-guide-url={getPostUrlBySlug(post.id)} hidden={index !== 0} aria-hidden={index !== 0 ? "true" : undefined}>
-							<span class="guide-rotator__meta">{getCategoryFromId(post.id) || "未分类"} / {formatDateI18n(post.data.published)}</span>
+							<span class="guide-rotator__meta">{getCategoryFromId(post.id) || "未分类"} / {formatDateI18n(post.data.published)}{isDraftPost(post) && <span class="guide-rotator__draft">{i18n(I18nKey.draftBadge)}</span>}</span>
 							<div class="guide-rotator__title-row">
 								<a class="guide-rotator__article-link" href={getPostUrlBySlug(post.id)}><strong>{post.data.title}</strong></a>
 								<button class="guide-card__article-action" type="button" data-guide-next aria-label="切换下一篇置顶文章" title="切换下一篇置顶文章"><Icon name="material-symbols:arrow-forward-rounded" is:inline /></button>
@@ -115,7 +120,7 @@ const fallbackStatsApiUrl = url("/api/home-stats.json");
 				<div class="guide-rotator__slides">
 					{recentPosts.length > 0 ? recentPosts.map((post, index) => (
 						<article class="guide-rotator__slide" data-guide-slide data-guide-url={getPostUrlBySlug(post.id)} hidden={index !== 0} aria-hidden={index !== 0 ? "true" : undefined}>
-							<span class="guide-rotator__meta">{getCategoryFromId(post.id) || "未分类"} / {formatDateI18n(post.data.published)}</span>
+							<span class="guide-rotator__meta">{getCategoryFromId(post.id) || "未分类"} / {formatDateI18n(post.data.published)}{isDraftPost(post) && <span class="guide-rotator__draft">{i18n(I18nKey.draftBadge)}</span>}</span>
 							<div class="guide-rotator__title-row">
 								<a class="guide-rotator__article-link" href={getPostUrlBySlug(post.id)}><strong>{post.data.title}</strong></a>
 								<a class="guide-card__article-action" href={getPostUrlBySlug(post.id)} aria-label={`打开文章：${post.data.title}`} title="打开当前文章"><Icon name="material-symbols:arrow-forward-rounded" is:inline /></a>

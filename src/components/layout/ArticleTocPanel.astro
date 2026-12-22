@@ -39,7 +39,8 @@ const statsBackground = await buildCoverImage({
 	sizes: "18rem",
 });
 
-const posts = await getSortedPosts();
+// 面板里的站点统计按统计口径：草稿与已弃用文章不计入
+const posts = await getSortedPosts("counted");
 const totalWords = posts.reduce(
 	(sum, post) => sum + countReadableCharacters(post.body || ""),
 	0,

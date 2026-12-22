@@ -22,6 +22,7 @@ import remarkDirective from "remark-directive"; /* Handle directives */
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
 import { expressiveCodeConfig, siteConfig } from "./src/config";
+import { isDeprecatedPostUrl } from "./src/config/notesConfig";
 import I18nKey from "./src/i18n/i18nKey";
 import { i18n } from "./src/i18n/translation";
 import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.mjs";
@@ -181,6 +182,10 @@ export default defineConfig({
 					return false;
 				}
 				if (pathname === "/life/places/" && !siteConfig.pages.places) {
+					return false;
+				}
+				// 已弃用文章只在归档与详情页可见，不进 sitemap（生产草稿不生成详情页，天然不入 sitemap）
+				if (pathname.startsWith("/posts/") && isDeprecatedPostUrl(page)) {
 					return false;
 				}
 

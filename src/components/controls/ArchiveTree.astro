@@ -54,6 +54,20 @@ function formatTags(tags: string[], limit: number): string {
 					<span class="archive-panel__post-copy">
 						<span class="archive-panel__title">{node.title}</span>
 						<span class="archive-panel__meta">
+							{(node.deprecated || node.draft) && (
+								<span class="archive-panel__badges">
+									{node.deprecated && (
+										<span class="archive-panel__badge archive-panel__badge--deprecated">
+											{i18n(I18nKey.deprecatedBadge)}
+										</span>
+									)}
+									{node.draft && (
+										<span class="archive-panel__badge archive-panel__badge--draft">
+											{i18n(I18nKey.draftBadge)}
+										</span>
+									)}
+								</span>
+							)}
 							<span class="archive-panel__category">{node.category || i18n(I18nKey.uncategorized)}</span>
 							{node.tags.length > 0 && <span class="archive-panel__tags archive-panel__tags--wide">{formatTags(node.tags, 3)}</span>}
 						{node.tags.length > 0 && <span class="archive-panel__tags archive-panel__tags--narrow">{formatTags(node.tags, 2)}</span>}

@@ -3,6 +3,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { onMount } from "svelte";
 import Icon from "@/components/common/Icon.svelte";
+import { isDeprecatedPostUrl } from "@/config/notesConfig";
 import type { SearchResult } from "@/global";
 import { url as formatUrl } from "@/utils/url-utils";
 
@@ -53,7 +54,8 @@ const search = async () => {
 			const rawResults = await Promise.all(
 				response.results.map((item) => item.data()),
 			);
-			results = rawResults;
+			// 兜底过滤：已弃用文章不进搜索索引（pagefind 构建期已跳过），这里再排除一次
+			results = rawResults.filter((item) => !isDeprecatedPostUrl(item.url));
 		} else if (import.meta.env.DEV) {
 			// 开发模式下的模拟结果
 			results = fakeResult.filter(

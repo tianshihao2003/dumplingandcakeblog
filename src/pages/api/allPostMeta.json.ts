@@ -2,7 +2,8 @@ import { getCategoryFromId } from "@/utils/category-tree";
 import { getSortedPosts } from "@/utils/content-utils";
 
 export async function GET(): Promise<Response> {
-	const posts = await getSortedPosts();
+	// 统计口径：草稿与已弃用文章都不出现在接口数据里
+	const posts = await getSortedPosts("counted");
 
 	const allPostsData = posts
 		.map((post) => ({

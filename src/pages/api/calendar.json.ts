@@ -1,7 +1,8 @@
 import { getSortedPosts } from "@/utils/content-utils";
 
 export async function GET() {
-	const posts = await getSortedPosts();
+	// 统计口径：草稿与已弃用文章都不出现在日历数据里
+	const posts = await getSortedPosts("counted");
 
 	const allPostsData = posts
 		.map((post) => ({

@@ -8,7 +8,11 @@ import { siteConfig } from "@/config";
 import { coverImageConfig } from "@/config/coverImageConfig";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { getCategoryFromId } from "@/utils/category-tree";
-import { excludeHiddenNotes, getSortedPosts } from "@/utils/content-utils";
+import {
+	excludeHiddenNotes,
+	getSortedPosts,
+	isDraftPost,
+} from "@/utils/content-utils";
 import { getApiUrlList, processCoverImageSync } from "@/utils/image-utils";
 import {
 	getCategoryUrl,
@@ -146,6 +150,7 @@ const articleListPosts = await Promise.all(
 			categoryHue,
 			wordCount,
 			pinned: !!entry.data.pinned,
+			draft: isDraftPost(entry),
 			hasRealCover,
 		};
 	}),

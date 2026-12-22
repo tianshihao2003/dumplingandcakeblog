@@ -14,6 +14,9 @@ import { stripMomentMedia } from "@utils/moment-media";
 import { getCategoryUrl, getPostUrlBySlug, getTagUrl } from "@utils/url-utils";
 import type { MarkdownHeading } from "astro";
 import { siteConfig } from "@/config";
+import { isDeprecatedPost, isHiddenFromLists } from "@/config/notesConfig";
+
+export { isDeprecatedPost };
 
 type SortableEntry = {
 	id: string;
@@ -33,7 +36,84 @@ function resolveOrder(order?: number): number {
  * 组间不能用「组内最大 order」比较——那样不满足传递性，排序结果会依赖比较顺序。
  * 供按目录聚合的列表（左侧全站文章目录）复用相同的组内规则。
  */
-import { isHiddenFromLists } from "@/config/notesConfig";
+/**
+ * 文章可见性口径（唯一真相源，2026-12-22 统一收口）。
+ *
+ * - public（公共可见）：首页 / `/posts/` 列表 / 分类与标签计数 / 知识图谱 / RSS / 搜索 /
+ *   相关文章 / 书影音游 / 热力图 / 站点统计等所有非归档、非详情出口。
+ *   排除「已弃用」文章；生产构建排除草稿，dev 保留草稿（列表中带「草稿」徽章）。
+ * - archive（归档与详情页可见）：`/archive/` 归档列表与文章详情页生成。
+ *   保留「已弃用」文章；生产构建排除草稿，dev 保留草稿（归档里带「草稿」徽章，不计入统计）。
+ * - counted（统计/计数口径）：任何环境都不计入「已弃用」与草稿。
+ *
+ * 新增页面/组件需要取 posts 时，一律走 getPostsInScope / getSortedPosts(scope) /
+ * getSortedPostsList(scope) 或 getPostDetailEntries()，不要在调用处直接 getCollection("posts")
+ * 或手写 draft/目录判断。
+ */
+export type PostScope = "public" | "archive" | "counted";
+
+type PostVisibilityLike = {
+	id: string;
+	data: { draft?: boolean | undefined };
+};
+
+/** 是否为草稿（frontmatter `draft: true`） */
+export function isDraftPost(post: PostVisibilityLike): boolean {
+	return post.data.draft === true;
+}
+
+/** 公共可见：非已弃用；生产构建还要求非草稿（dev 保留草稿用于预览） */
+export function isPublicVisiblePost(post: PostVisibilityLike): boolean {
+	if (isDeprecatedPost(post.id)) return false;
+	return !import.meta.env.PROD || !isDraftPost(post);
+}
+
+/** 归档/详情页可见：已弃用照常保留；生产构建排除草稿，dev 保留草稿预览 */
+export function isArchiveVisiblePost(post: PostVisibilityLike): boolean {
+	return !import.meta.env.PROD || !isDraftPost(post);
+}
+
+/** 统计/计数口径：草稿与已弃用文章在任何环境都不计入 */
+export function isCountedPost(post: PostVisibilityLike): boolean {
+	return !isDeprecatedPost(post.id) && !isDraftPost(post);
+}
+
+/**
+ * 归档统计口径（ArchiveStats 卡片 / postSummaries）：已弃用文章仍计入归档，
+ * 草稿在任何环境都不计入统计。归档面板的列表本身用 archive 口径（dev 可见草稿并带徽章）。
+ */
+export function isCountedArchivePost(post: PostVisibilityLike): boolean {
+	return !isDraftPost(post);
+}
+
+export function matchesPostScope(
+	post: PostVisibilityLike,
+	scope: PostScope,
+): boolean {
+	switch (scope) {
+		case "archive":
+			return isArchiveVisiblePost(post);
+		case "counted":
+			return isCountedPost(post);
+		default:
+			return isPublicVisiblePost(post);
+	}
+}
+
+/** 纯过滤版（用于已经拿到数组的场景，如归档统计口径） */
+export function filterPostsByScope<T extends PostVisibilityLike>(
+	posts: T[],
+	scope: PostScope,
+): T[] {
+	return posts.filter((post) => matchesPostScope(post, scope));
+}
+
+/** 统一取数入口：所有页面/组件取 posts 集合都走这里或其封装函数 */
+export async function getPostsInScope(
+	scope: PostScope = "public",
+): Promise<CollectionEntry<"posts">[]> {
+	return getCollection("posts", (post) => matchesPostScope(post, scope));
+}
 
 export function compareInSameDate(a: SortableEntry, b: SortableEntry): number {
 	const folderA = getCategoryFromId(a.id);
@@ -72,10 +152,8 @@ export function comparePostsByOrderAndDate(
 }
 
 // // Retrieve posts and sort them by publication date
-async function getRawSortedPosts() {
-	const allBlogPosts = await getCollection("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+async function getRawSortedPosts(scope: PostScope = "public") {
+	const allBlogPosts = await getPostsInScope(scope);
 
 	const sorted = allBlogPosts.sort(comparePostsByOrderAndDate);
 	return sorted;
@@ -83,15 +161,25 @@ async function getRawSortedPosts() {
 
 /**
  * 过滤掉「不进列表」的自用系列笔记（配置在 src/config/notesConfig.ts）。
- * 只在文章列表页与 RSS 调用；分类详情页、首页、归档、搜索、统计都不调用。
+ * 只在文章列表页与 RSS 调用；分类图谱、首页、归档、搜索、统计都不调用。
+ * 注意：「已弃用」不在这个名单里，它由上面的统一可见性 helper 全站排除。
  */
 export function excludeHiddenNotes<T extends { id: string }>(posts: T[]): T[] {
 	return posts.filter((post) => !isHiddenFromLists(post.id));
 }
 
-export async function getSortedPosts() {
-	const sorted = await getRawSortedPosts();
+type PrevNextEntry = {
+	id: string;
+	data: {
+		title: string;
+		prevSlug?: string;
+		prevTitle?: string;
+		nextSlug?: string;
+		nextTitle?: string;
+	};
+};
 
+function attachPrevNext<T extends PrevNextEntry>(sorted: T[]): void {
 	for (let i = 1; i < sorted.length; i++) {
 		sorted[i].data.nextSlug = sorted[i - 1].id;
 		sorted[i].data.nextTitle = sorted[i - 1].data.title;
@@ -100,15 +188,40 @@ export async function getSortedPosts() {
 		sorted[i].data.prevSlug = sorted[i + 1].id;
 		sorted[i].data.prevTitle = sorted[i + 1].data.title;
 	}
+}
 
+export async function getSortedPosts(scope: PostScope = "public") {
+	const sorted = await getRawSortedPosts(scope);
+	attachPrevNext(sorted);
+	return sorted;
+}
+
+/**
+ * 文章详情页要生成的条目：含「已弃用」（归档能点开详情），生产排除草稿、dev 含草稿预览。
+ * 上下篇分两组计算：正常文章只在非已弃用之间相邻，已弃用文章只在已弃用组内相邻，
+ * 避免已弃用文章插进正常文章的相邻导航（「只剩归档入口」原则）。
+ */
+export async function getPostDetailEntries(): Promise<
+	CollectionEntry<"posts">[]
+> {
+	const sorted = await getRawSortedPosts("archive");
+	const normal: CollectionEntry<"posts">[] = [];
+	const deprecated: CollectionEntry<"posts">[] = [];
+	for (const post of sorted) {
+		(isDeprecatedPost(post.id) ? deprecated : normal).push(post);
+	}
+	attachPrevNext(normal);
+	attachPrevNext(deprecated);
 	return sorted;
 }
 export type PostForList = {
 	id: string;
 	data: CollectionEntry<"posts">["data"];
 };
-export async function getSortedPostsList(): Promise<PostForList[]> {
-	const sortedFullPosts = await getRawSortedPosts();
+export async function getSortedPostsList(
+	scope: PostScope = "public",
+): Promise<PostForList[]> {
+	const sortedFullPosts = await getRawSortedPosts(scope);
 
 	// delete post.body
 	const sortedPostsList = sortedFullPosts.map((post) => ({
@@ -134,9 +247,8 @@ export type ArchiveItem = {
 };
 
 export async function getArchiveList(): Promise<ArchiveItem[]> {
-	const posts = await getCollection("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+	// 归档口径：保留已弃用；生产排除草稿（dev 含草稿预览）
+	const posts = await getPostsInScope("archive");
 	const moments = await getCollection("moments");
 	const bangumi = await getCollection("bangumi");
 	const lifeEntries = await getCollection("places");
@@ -237,9 +349,8 @@ export type Tag = {
 };
 
 export async function getTagList(): Promise<Tag[]> {
-	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+	// 统计口径：草稿与已弃用文章都不计入标签计数
+	const allBlogPosts = await getPostsInScope("counted");
 
 	const allMoments = await getCollection("moments");
 
@@ -275,9 +386,8 @@ export type Category = {
 };
 
 export async function getCategoryList(): Promise<Category[]> {
-	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+	// 统计口径：草稿与已弃用文章都不计入分类计数
+	const allBlogPosts = await getPostsInScope("counted");
 	const count: { [key: string]: number } = {};
 	const uncategorized = i18n(I18nKey.uncategorized);
 	for (const post of allBlogPosts as unknown as { id: string }[]) {
@@ -311,9 +421,8 @@ export async function getCategoryList(): Promise<Category[]> {
 }
 
 export async function getCategoryTree(): Promise<CategoryNode[]> {
-	const allBlogPosts = await getCollection("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+	// 统计口径：草稿与已弃用文章都不计入分类树
+	const allBlogPosts = await getPostsInScope("counted");
 	const postsForTree = (
 		allBlogPosts as unknown as { id: string; data: { tags: string[] } }[]
 	).map((p) => ({
@@ -334,9 +443,8 @@ export type CategoryTagGroup = Category & {
 };
 
 export async function getCategoryTagGroups(): Promise<CategoryTagGroup[]> {
-	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+	// 统计口径：草稿与已弃用文章都不计入分类/标签分组
+	const allBlogPosts = await getPostsInScope("counted");
 	const groupMap = new Map<
 		string,
 		{ count: number; tagCounts: Map<string, number> }
@@ -406,7 +514,8 @@ export async function getAllPostHeadings(): Promise<
 > {
 	if (cachedHeadings) return cachedHeadings;
 
-	const posts = await getRawSortedPosts();
+	// 知识图谱按统计口径：不计入草稿与已弃用
+	const posts = await getRawSortedPosts("counted");
 	const startedAt = performance.now();
 	const headingMap = new Map<string, MarkdownHeading[]>();
 
@@ -434,7 +543,8 @@ export async function getAllPostHeadings(): Promise<
  * 标签没有独立归档页，链接统一走 getTagUrl 的 /archive/?tag= 形式。
  */
 export async function getKnowledgeGraphData(): Promise<KGData> {
-	const posts = await getRawSortedPosts();
+	// 知识图谱按统计口径：不计入草稿与已弃用
+	const posts = await getRawSortedPosts("counted");
 	const headingMap = await getAllPostHeadings();
 
 	return buildKnowledgeGraphData(
