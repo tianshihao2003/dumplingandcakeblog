@@ -9,7 +9,7 @@
 | 命令 | 说明 |
 |------|------|
 | `pnpm dev` / `pnpm start` | 本地开发（astro dev） |
-| `pnpm build` | 生产构建：生成图标 → astro build → pagefind 索引（**推送线上 / 大改动前必跑，日常小改不必**，见第 18 节验证分级） |
+| `pnpm build` | 生产构建：生成图标 → astro build → pagefind 索引（**推送 main 前统一必跑**；每个任务/小修收尾不跑，见第 18 节验证分级） |
 | `pnpm preview` | 预览构建产物 |
 | `pnpm check` | astro check（类型 + 诊断）；比重跑 build 快，大改动时先用它兜底 |
 | `pnpm type-check` | tsc --noEmit 类型检查 |
@@ -26,7 +26,7 @@
 | `node scripts/友链状态检测/index.mjs` | 友链延迟检测（产物 public/friends-status.json；Action 每天自动跑） |
 | `bash "scripts/TTS服务/自测.sh"` | 服务器上自测朗读服务（见 `docs/deploy-edge-tts.md`） |
 
-> 包管理器仅限 pnpm（preinstall 强制 `only-allow`）。本项目无测试框架，验证手段 = `pnpm dev` 浏览器实测 +（推送线上 / 大改动时）`pnpm build` + `pnpm check`。**日常小改不必每次构建**，分级规则见第 18 节。
+> 包管理器仅限 pnpm（preinstall 强制 `only-allow`）。本项目无测试框架，验证手段 = `pnpm dev` 浏览器实测 + `pnpm check` +（**推送 main 前统一跑一次**）`pnpm build`。**每个任务/小修收尾不跑 build**，多个本地任务可攒着等推送前统一验证，分级规则见第 18 节。
 
 ---
 
@@ -395,7 +395,7 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 **样式**：
 - 不用到的 CSS 选择器及时删除（`<style>` 内未引用选择器会警告）
 
-**验证**：修改 Svelte 组件后跑 `pnpm build` 或 dev，确认无 `vite-plugin-svelte` 警告输出。
+**验证**：修改 Svelte 组件后跑 `pnpm dev`（必要时 `pnpm check`），确认无 `vite-plugin-svelte` 警告输出；`pnpm build` 留到推送 main 前统一跑（见 §18.1）。
 
 ### 5.5 页面大标题（PageTitle，"签写"入场动效）
 
@@ -548,7 +548,7 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 1. **先内容后形式**：先用清楚的结构（标题、段落、列表、表格、代码块）把信息讲明白；只有确实能提升理解或阅读体验时才用组件，**不要为了用组件而堆砌**。
 2. **适度点睛**：一篇普通文章点缀 1–3 处即可（提示框、Tabs、时间线等），避免通篇每段都是 Alert/Tabs/艺术字；EmojiTail、ArtText、Title 这类装饰性组件更要克制，一篇文章最多一两处。
 3. **只用真实内容**：把示例里的占位文案换成自己的实际内容，不保留「示例图片」「Lorem」之类占位；不确定参数先查指南文章。
-4. **质量门槛**：新文章/改稿用到的组件必须同时检查**亮色与暗色**（背景、边框、文字、行内代码、表格、代码块）、**移动端**不溢出、**Swup 切页后**交互正常（组件脚本已接 `swup:content:replaced`）；发布前按 §18 跑 `pnpm check` + `pnpm build`。
+4. **质量门槛**：新文章/改稿用到的组件必须同时检查**亮色与暗色**（背景、边框、文字、行内代码、表格、代码块）、**移动端**不溢出、**Swup 切页后**交互正常（组件脚本已接 `swup:content:replaced`）；发布前按 §18 跑 `pnpm check`（`pnpm build` 推送 main 前统一跑，见 §18.1）。
 5. **同步维护**：改组件 API/参数、增删组件时，同步更新指南文章、`docs/markdown-reading-style.md`（若涉及通用样式）与本文件 §5.23 / §5.24。
 
 #### 5.24.2 场景 → 推荐组件速查
@@ -1122,7 +1122,7 @@ dispatchDomEvent(documentRef, LOADER_HIDDEN_EVENT, { timestamp: Date.now() });
 | 更新旧文章时改 `published`（或忘了加/改 `updated`） | 旧文重新排序、RSS 重新推送、归档/统计/热力图日期偏移，读者看到发布日期被改 | 更新旧文只加/改 `updated`，绝不动 `published`，详见 §5.24.5 |
 | 用 `import.meta.glob("../../**")` 扫封面/头像 | 会把 `src/content` 下任意文件（如私有 `.py` 脚本）当模块解析，生产构建报 `PARSE_ERROR`（2026-11-21 公众号脚本踩到） | glob 必须限定图片扩展名 `**/*.{png,jpg,jpeg,webp,avif,gif,svg}` |
 | 拿 Astro content 集合的 `item.id` 拼磁盘路径 / 匹配 public 静态文件 | id 是 github-slugger 规则（小写 + 移除标点、空格转连字符），与磁盘文件名不一致（`39-胡超，作品集.md` → id `39-胡超作品集`、`33-RAGNote.md` → `33-ragnote`），Linux CI 大小写敏感必失配 | 文件名 ↔ id 换算必须走同一 slug 规则（截图脚本 `scripts/友链截图/index.mjs` 已内置 github-slugger）；新增含大写/标点文件名的友链后核对 `public/assets/friends-shots/` 截图命名 |
-| dev server 开着同时跑 `pnpm build` | 两者抢 `node_modules/.astro/data-store.json` 锁，报 `EPERM ... data-store.json.tmp -> data-store.json`，易被误判为代码错误 | 先关 dev（或杀掉残留 node/astro 进程）再构建，见 §18.1 |
+| dev server 开着同时跑 `pnpm build` | 两者抢 `node_modules/.astro/data-store.json` 锁，报 `EPERM ... data-store.json.tmp -> data-store.json`，易被误判为代码错误 | 不要在正在给站长预览的 dev 上直接 build：放独立 worktree/临时目录或等推送前统一做；确需停/重启 dev 先说明，见 §18.1 |
 
 ---
 
@@ -1175,25 +1175,25 @@ type: feat | fix | refactor | style | docs | chore | perf
 scope: layout | config | i18n | styles | utils | components | content
 ```
 
-### 18.1 验证分级（2026-10-20 修订：不再「改一点就构建一次」）
+### 18.1 验证分级（2026-12-22 修订：每个任务收尾不 build，推送 main 前统一 build）
 
-`pnpm build` 是**全量生产构建**（生成图标 → astro build → pagefind 索引），耗时远高于日常改动的需要。**日常小改不必构建**，按下面三档执行：
+`pnpm build` 是**全量生产构建**（生成图标 → astro build → pagefind 索引），耗时远高于日常改动的需要。**每个任务/小修收尾不跑 `pnpm build`**；多个本地任务可以攒着，**推送 main 前统一跑一次 build 全绿**。按下面三档执行：
 
 | 档位 | 适用场景 | 必跑 |
 |---|---|---|
 | **A. 日常小改** | 少量 content md、文案、单个组件/样式微调、配置项改值、注释 | `pnpm dev` 浏览器看一眼即可，**不 build** |
-| **B. 较大改动** | 跨 ≥3 个文件或多模块、改 `src/config/`｜`src/content.config.ts`｜`src/utils/`｜`src/styles/main.css`、动 Astro/Svelte 结构、新增/删除组件·页面·i18n 键、依赖升级、重构 | `pnpm check`（astro check，抓类型/诊断）+ 涉及 `src/` 代码时 `pnpm exec biome ci ./src --reporter=github` |
-| **C. 推送线上前 / 模块完成** | 准备 `git push` 到 main（EdgeOne 自动构建部署），或完成一个功能模块 | `pnpm build` + `pnpm check` + `pnpm exec biome ci ./src --reporter=github` **全绿**（`--reporter=github` 与 CI 完全一致，2026-02 CI 曾因 `useTemplate` 与 `.superpowers` 误跟踪红过） |
+| **B. 较大改动** | 跨 ≥3 个文件或多模块、改 `src/config/`｜`src/content.config.ts`｜`src/utils/`｜`src/styles/main.css`、动 Astro/Svelte 结构、新增/删除组件·页面·i18n 键、依赖升级、重构 | `pnpm check`（astro check，抓类型/诊断）+ 涉及 `src/` 代码时 `pnpm exec biome ci ./src --reporter=github` + dev 实测；**任务收尾仍不 build** |
+| **C. 推送线上前 / 整个功能模块** | 准备 `git push` 到 main（EdgeOne 自动构建部署），或完成整个功能模块，或改到只有 build 才暴露的区域 | `pnpm build` + `pnpm check` + `pnpm exec biome ci ./src --reporter=github` **全绿**（`--reporter=github` 与 CI 完全一致，2026-02 CI 曾因 `useTemplate` 与 `.superpowers` 误跟踪红过） |
 
-**C 档是唯一硬门槛**：只要要 push main，就必须全绿；A/B 档的改动可以攒到推送时一次性验证。
+**C 档是唯一硬门槛**：只要要 push main，就必须全绿；A/B 档的改动可以攒到推送时一次性验证。**每个任务/小修收尾不跑 `pnpm build`**（除非属于 C 档：准备推送/完成整个功能模块，或改到下面 build-only 区域）。
 
-**哪些问题只有 build 才暴露（dev 下看不见，别指望 dev 兜住）**：
+**哪些问题只有 build 才暴露（dev 下看不见，别指望 dev 兜住，改到这些区域要提前 build）**：
 - pagefind 搜索索引、构建期 CSS 按页拆包等产物；
 - KaTeX / lightningcss / glob-loader 告警（空集合 warn、Shiki 语言别名缺失如 `mysql`→`sql` 导致代码块降级成纯文本）；
 - `getCollection()` 键名写错、集合目录与 zod schema 不匹配（dev 可能只 warn，build 直接失败）；
 - `.pages.yml` 字段与 zod 对齐问题（靠构建验证）。
 
-→ 所以：**只要改到上述相关区域（集合/配置/collection schema/内容目录/样式构建），即便自认为「小改」也按 C 档跑 build**，别为省几分钟把构建期故障带上线。
+→ 所以：**只要改到上述 build-only 区域（集合/配置/content.config.ts/schema/内容目录/样式构建），即便自认为「小改」也按 C 档跑 build**，别为省几分钟把构建期故障带上线；其余日常任务收尾只做 A/B 档验证即可。
 
 **不受分级限制的例外 / 补充**：
 - **Obsidian 插件改动**（`plug-in/Obsidian/*`）：`pnpm build` 同时负责把插件拷贝进本地 Obsidian 库，**改插件必须跑**，否则库里还是旧版；
@@ -1201,6 +1201,7 @@ scope: layout | config | i18n | styles | utils | components | content
   - 拷贝只覆盖 `main.js` / `manifest.json` / `styles.css` / wasm，**不动 `data.json`**（里面是插件设置与图床管理员密码）；
 - **`biome ci` 很便宜**（几秒）：改了 `src/` 下代码随手跑一次即可，不必等推送；
 - **build 前先关 dev server**：两者抢 `node_modules/.astro/data-store.json` 锁，同时开会报 `EPERM ... data-store.json.tmp -> data-store.json`（不是代码问题，杀掉残留 node 进程再跑）。
+- ⚠️ **build 验证不要停止/重启正在给站长预览的 dev（如 4321）**：团长看页面时重启 dev 会中断体验。需要 build 时放到**独立 worktree/临时目录**（独立 `pnpm install` 后构建，互不抢锁），或等推送 main 前统一做；确需停/重启当前 dev 必须先向站长说明并征得同意。
 
 > 本仓库 `biome ci` 仅覆盖 `./src`（package.json 固定 `2.5.7`），但 **C 档必须跑**；新增目录（非 `src`）需提前加入 `.gitignore`。
 
@@ -1258,7 +1259,7 @@ EdgeOne Pages（GitHub 集成自动构建：pnpm build → dist/，需配 13 个
    - **image-manager 已独立开源**：`tianshihao2003/obsidian-image-manager`（该目录自己就是独立 git 仓库，与本站 git 无关）。发版 = `pnpm build` + `gh release create vX.Y.Z main.js manifest.json styles.css`（manifest 与 package 的 version 一起升，BRAT 靠它判断更新）；**绝不提交 `data.json`**（图床管理员密码明文）。
    - **自定义 skill 变更 → 必须三处同步更新**：生效 skill（如 `C:\Users\dumplingandcake\.config\opencode\skills\博客站同步\SKILL.md`）、Obsidian 库留存副本 `B:\Obsidian Vault Collection\Obsidian Vault content\AI\skill\<skill名>\SKILL.md`、使用说明 `B:\Obsidian Vault Collection\Obsidian Vault content\AI\skill\自定义skill使用说明\<skill名>.md`。只改一处视为文档不同步；新增 skill 也要在库内 `AI\skill\` 与 `AI\skill\自定义skill使用说明\` 各留一份（`博客站同步` 为第一个按此规则维护的 skill，负责 `git pull` → `pnpm sync:clean` → `pnpm images` → 只提交内容 → push 的内容发布链路）。
 3. **新增规范**（本次添加）：文档不准确时（数字过时、功能删除等），及时修正，禁止"文档写的和实际不一致还照着做"
-4. **验证**：按第 18 节分级——日常小改不必 build，**推送线上前**跑 `pnpm build`；文档修改与代码修改在同一提交或相邻提交
+4. **验证**：按第 18 节分级——**每个任务/小修收尾不跑 `pnpm build`**（A 档 dev 看一眼；B 档 `pnpm check` + 涉及 `src/` 时 `biome ci` + dev 实测）；多个本地任务可攒着，**推送 main 前统一跑一次 `pnpm build` 全绿**。只有准备推送/完成整个功能模块，或改到 build-only 才暴露的区域（集合/`content.config.ts`/schema、`.pages.yml`、构建期 CSS/KaTeX/Shiki 等）才提前 build；**build 验证不得停止/重启正在给站长预览的 dev（如 4321）**，放独立 worktree/临时目录或等推送前统一做。文档修改与代码修改在同一提交或相邻提交
 
 ---
 
@@ -1296,7 +1297,7 @@ description: 一句话概括（显示在列表页）
 2. **该保留的保留**：保留可复用工具（如 `src/utils/category-tree.ts`）、保留 `docs/superpowers/plans/*.md` 计划文档、保留 `plug-in/` 插件的独立 git 历史
 3. **该问的就问**：删/留边界模糊时（如 `plug-in/Obsidian` 是否彻底废弃还是保留 no-op）、是否需要数据迁移二次校验、是否需要提醒用户 `Obsidian Ctrl+P 重载` / `FlClash 代理` 等，**不知道就问，不要猜**
 4. **文档同步**：同步 `CLAUDE.md` 第 2/16/18/21 节、`.pages.yml` 与 `src/content.config.ts` 对齐校验、`README` 涉及变动的
-5. **验证**：模块/功能完成属第 18 节 C 档，`pnpm build` + `pnpm check` + `pnpm exec biome ci ./src --reporter=github` 全绿（与 CI 完全一致，勿仅跑本地默认 reporter），浏览器实测关键路径（分类页展开/叶子跳转、文章页面包屑、归档过滤）
+5. **验证**：按第 18 节分级——每个任务收尾不跑 `pnpm build`，`pnpm check` +（涉及 `src/`）`pnpm exec biome ci ./src --reporter=github` + 浏览器实测关键路径（分类页展开/叶子跳转、文章页面包屑、归档过滤）；**推送 main 前统一跑一次 `pnpm build`** 全绿（与 CI 完全一致，勿仅跑本地默认 reporter）；build 验证不打断正在预览的 dev（如 4321），放独立 worktree/临时目录或等推送前统一做
 
 **禁止**：做完功能不写 changelog、不清临时文件、静默推断用户意图。
 
