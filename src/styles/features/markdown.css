@@ -29,6 +29,22 @@ html:has(#content-wrapper[data-no-sidebar="post"]) {
   --article-title-marker: #23786f;
 }
 
+/* 文章/笔记详情正文阅读字号（2026-12-22 站长反馈正文偏小）：
+   移动端 14px → 16px，桌面端 16px → 17px，行高统一 1.8。
+   用 px 而非 rem，避免移动端 html 14px 根字号把基准缩小；
+   prose 的标题/行内代码/表格等多用 em，会随基准等比放大。
+   仅作用于详情正文容器，不影响侧栏、目录面板与其他页面。 */
+#post-container .custom-md {
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+@media (min-width: 768px) {
+  #post-container .custom-md {
+    font-size: 17px;
+  }
+}
+
 :root.dark #post-container .custom-md {
   --link-color: #7fcfc4;
   --article-title-marker: #7fcfc4;

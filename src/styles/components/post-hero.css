@@ -10,14 +10,15 @@
   /* 返回行靠左贴正文左缘，标题单独占行并居中 */
   align-items: flex-start;
   text-align: start;
-  /* 导航栏与返回行之间留出一段明显空白，避免标题区顶在导航条下沿 */
-  padding: 2.5rem var(--post-hero-inline-pad) 0.5rem;
+  /* 导航栏/视口顶与返回行之间只留少量空白；2026-12-22 按站长反馈由 2.5rem 收紧，
+     避免文章页顶部一整块空白（桌面端同步由 4rem 收紧，见下方媒体查询） */
+  padding: 1.25rem var(--post-hero-inline-pad) 0.5rem;
 }
 
 @media (min-width: 768px) {
   .post-hero__content {
     --post-hero-inline-pad: 2rem;
-    padding: 4rem var(--post-hero-inline-pad) 0.75rem;
+    padding: 1.5rem var(--post-hero-inline-pad) 0.75rem;
   }
 }
 
