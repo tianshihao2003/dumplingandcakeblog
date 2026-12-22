@@ -27,3 +27,4 @@ description: 统一文章可见性口径：已弃用文章只在归档与详情�
 - `src/utils/content-utils.ts` 新增统一 helper：`isPublicVisiblePost` / `isArchiveVisiblePost` / `isCountedPost` / `isCountedArchivePost`，以及按口径取数的 `getPostsInScope(scope)`、`getSortedPosts(scope)`、`getSortedPostsList(scope)`、`getPostDetailEntries()`
 - 三套口径：`public`（公共可见，排除已弃用、生产排除草稿）、`archive`（归档与详情页，保留已弃用、生产排除草稿）、`counted`（统计/计数，任何环境都不计草稿与已弃用）
 - 之前直接 `getCollection("posts")` 的组件/页面（首页跑马灯、最近更新、资料面板热力图、书影音游、debug-urls、og、profile-posts.json、导航分类等）全部改走 helper；后续新增页面按此规范取 posts
+- 新增站长备忘文章《博客功能备忘》（`src/content/文章/博客指南/博客功能备忘.mdx`），用统一模板记录草稿与已弃用文章的标记、生效与发布/恢复方式，并附以后新增功能的模板
