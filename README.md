@@ -1,5 +1,3 @@
-<img src="./docs/images/1131.png" width = "350" height = "500" alt="Firefly" align=right />
-
 <div align="center">
 
 # 团子和蛋糕的博客
@@ -30,8 +28,8 @@
 
 🔧 高度可配置: 大部分功能模块均可通过配置文件自定义
 
-<img alt="firefly" src="./docs/images/1.webp" />
-<!-- <img alt="Lighthouse" src="./docs/images/Lighthouse.png" /> -->
+<img alt="DangoCake 首页截图" src="./docs/images/1.webp" />
+<img alt="Lighthouse 评分" src="./docs/images/Lighthouse.png" />
 
 >[!TIP]
 >

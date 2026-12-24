@@ -1,5 +1,3 @@
-<img src="./docs/images/1131.png" width = "350" height = "500" alt="Firefly" align=right />
-
 <div align="center">
 
 # 团子和蛋糕的博客
@@ -29,8 +27,8 @@
 
 🔧 Highly Configurable: Most features can be customized through configuration files
 
-<img alt="firefly" src="./docs/images/1.webp" />
-<img alt="Lighthouse" src="./docs/images/Lighthouse.png" />
+<img alt="DangoCake homepage screenshot" src="./docs/images/1.webp" />
+<img alt="Lighthouse scores" src="./docs/images/Lighthouse.png" />
 
 >[!TIP]
 >This is a personal blog website based on the Firefly theme template, which is built on the Astro framework. It features a modern design, rich functionality, and excellent performance, making it an ideal platform for sharing thoughts, knowledge, and life experiences.
