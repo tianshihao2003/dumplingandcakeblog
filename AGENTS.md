@@ -74,5 +74,6 @@
 
 - 每完成一个功能/修复**立即**写 `src/content/changelog/YYYY-MM-DD-kebab.md`，别攒批：`type` ∈ `feature|improvement|fix|removal`；版本号 feature→minor、fix/improvement→patch、removal→minor。
 - **博客功能/结构一变，文档站 `docs-site/` 必须同步改**；新增文档页记得加 `.vitepress/config.mts` 侧栏，改完跑 `pnpm docs:build`。
+- **README 同步（强制）**：功能、界面、依赖版本、命令、目录结构等有变动，同一批改动里必须同步更新 `README.md` 与 `README.en.md`，并逐张核对 README 引用的截图是否过时；需要换截图的在汇报里列出给团长（图片路径 + 章节 + 原因 + 建议截取的页面 URL/状态），不得用旧图冒充。
 - 提交信息 `<type>(<scope>): <描述>`（feat|fix|refactor|style|docs|chore|perf）。
 - 推送前 C 档全绿：`pnpm build` + `pnpm check` + `pnpm exec biome ci ./src --reporter=github`，并浏览器实测关键路径。

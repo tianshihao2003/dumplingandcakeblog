@@ -1260,6 +1260,7 @@ EdgeOne Pages（GitHub 集成自动构建：pnpm build → dist/，需配 13 个
    - 完成模块/功能 → 按第 21 节更新 `changelog`，按第 22 节做收尾
    - **Obsidian 插件 `plug-in/Obsidian/obsidian-image-manager/` 功能变更 → 必须同步更新博客文章 `src/content/文章/技术分享/Obsidian插件系列-ImageManager图床上传管理指南.md`（功能说明/设置项/操作步骤），并在文末"版本历史"加一行；同时升插件 manifest.json 版本号并重新 `pnpm build`**
    - **博客的功能/结构发生变化 → 必须同步更新文档站 `docs-site/`**（新增/删除页面时同时改 `docs-site/.vitepress/config.mts` 的侧栏），改完跑一次 `pnpm docs:build`；配置字段、命令、目录结构、页面路由、首页/导航行为都算"文档站内容"，不允许博客改了文档还停在旧版本
+   - **README 同步（强制，与代码同一批改动提交）**：功能、界面、依赖版本、命令、目录结构、默认配置/字段等任何变动，必须同步更新 `README.md` 和 `README.en.md`，保持两份内容一致；逐张核对 README 引用的截图/图片，过时的同一批更新说明或替换截图——不得用旧图冒充，需要站长重截的必须在汇报里列出清单（图片路径、所在章节、过时原因、建议截取的页面 URL 与状态）
    - **image-manager 已独立开源**：`tianshihao2003/obsidian-image-manager`（该目录自己就是独立 git 仓库，与本站 git 无关）。发版 = `pnpm build` + `gh release create vX.Y.Z main.js manifest.json styles.css`（manifest 与 package 的 version 一起升，BRAT 靠它判断更新）；**绝不提交 `data.json`**（图床管理员密码明文）。
    - **自定义 skill 变更 → 必须三处同步更新**：生效 skill（如 `C:\Users\dumplingandcake\.config\opencode\skills\博客站同步\SKILL.md`）、Obsidian 库留存副本 `B:\Obsidian Vault Collection\Obsidian Vault content\AI\skill\<skill名>\SKILL.md`、使用说明 `B:\Obsidian Vault Collection\Obsidian Vault content\AI\skill\自定义skill使用说明\<skill名>.md`。只改一处视为文档不同步；新增 skill 也要在库内 `AI\skill\` 与 `AI\skill\自定义skill使用说明\` 各留一份（`博客站同步` 为第一个按此规则维护的 skill，负责 `git pull` → `pnpm sync:clean` → `pnpm images` → 只提交内容 → push 的内容发布链路）。
 3. **新增规范**（本次添加）：文档不准确时（数字过时、功能删除等），及时修正，禁止"文档写的和实际不一致还照着做"
@@ -1300,7 +1301,7 @@ description: 一句话概括（显示在列表页）
 1. **该清的清理**：删一次性脚本/临时文件（如 `scripts/migrate/*.mjs`、`write_places.cjs` 残留）、`node_modules/.vite` 缓存验证、未用到的 `*.test.mjs`、废弃的 `category` frontmatter 残留 `grep -rn "category:" src/content/posts` 验证 0 命中；新增的本地目录（`.superpowers/` 等）不在 `src` 则应进 `.gitignore`（2026-02 bills/schedules 教训）；**涉密检查**：新增/改动的密钥、Token、密码一律放 `.env`（已 gitignore），提交前用 `grep -rnE "sk-[a-zA-Z0-9]{20,}|AKID[a-zA-Z0-9]+" <改动文件>` 与 `git ls-files` 复核零硬编码、零误跟踪（2026-08-30 GitGuardian 密钥泄露教训，见 §15 反模式清单）
 2. **该保留的保留**：保留可复用工具（如 `src/utils/category-tree.ts`）、保留 `docs/superpowers/plans/*.md` 计划文档、保留 `plug-in/` 插件的独立 git 历史
 3. **该问的就问**：删/留边界模糊时（如 `plug-in/Obsidian` 是否彻底废弃还是保留 no-op）、是否需要数据迁移二次校验、是否需要提醒用户 `Obsidian Ctrl+P 重载` / `FlClash 代理` 等，**不知道就问，不要猜**
-4. **文档同步**：同步 `CLAUDE.md` 第 2/16/18/21 节、`.pages.yml` 与 `src/content.config.ts` 对齐校验、`README` 涉及变动的
+4. **文档同步**：同步 `CLAUDE.md` 第 2/16/18/21 节、`.pages.yml` 与 `src/content.config.ts` 对齐校验；**README 同步检查**：本次功能/界面/依赖版本/命令/目录结构等变动是否已同步到 `README.md` 与 `README.en.md`（同一批改动内更新），并逐张核对 README 引用的截图/图片是否过时；需要团长重新截图的，在汇报里列出「图片路径 + 所在章节 + 过时原因 + 建议截取的页面 URL/状态」清单
 5. **验证**：按第 18 节分级——每个任务收尾不跑 `pnpm build`，`pnpm check` +（涉及 `src/`）`pnpm exec biome ci ./src --reporter=github` + 浏览器实测关键路径（分类页展开/叶子跳转、文章页面包屑、归档过滤）；**推送 main 前统一跑一次 `pnpm build`** 全绿（与 CI 完全一致，勿仅跑本地默认 reporter）；build 验证不打断正在预览的 dev（如 4321），放独立 worktree/临时目录或等推送前统一做
 
 **禁止**：做完功能不写 changelog、不清临时文件、静默推断用户意图。
