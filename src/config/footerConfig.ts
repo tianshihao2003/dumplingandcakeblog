@@ -52,6 +52,11 @@ export const footerConfig: FooterConfig = {
 				{ label: "留言板", href: "/guestbook/" },
 				{ label: "搜索", href: "/search/" },
 				{ label: "RSS", href: "/rss.xml", noSwup: true },
+				{
+					label: "站点统计",
+					href: "https://umami.tsh520.cn/share/axPq9bMWEDi1N6am",
+					external: true,
+				},
 			],
 		},
 	],
