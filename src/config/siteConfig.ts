@@ -230,9 +230,16 @@ export const siteConfig: SiteConfig = {
 		// Umami Analytics
 		umamiAnalytics: {
 			websiteId: import.meta.env.PUBLIC_UMAMI_WEBSITE_ID || "",
-			scriptUrl: import.meta.env.PUBLIC_UMAMI_BASE
-				? `${import.meta.env.PUBLIC_UMAMI_BASE}/script.js`
-				: "",
+			// 追踪脚本地址：自托管到本站 public/umami.js（同源加载，不阻塞 DOMContentLoaded）
+			// ⚠️ Umami 升级后需重新下载覆盖 public/umami.js（来源：${hostUrl}/script.js）
+			scriptUrl: "/umami.js",
+			// Umami 实例地址：同时作为追踪脚本的 data-host-url 与分享统计接口的 API base
+			// 取 PUBLIC_UMAMI_BASE（如 https://umami.tsh520.cn），留空时回退到实例默认域名
+			hostUrl: (
+				import.meta.env.PUBLIC_UMAMI_BASE || "https://umami.tsh520.cn"
+			).replace(/\/+$/, ""),
+			// data-domains：允许统计的域名（逗号分隔，便于以后加域名），留空不限制
+			domains: "blog.tsh520.cn",
 			shareId: import.meta.env.PUBLIC_UMAMI_SHARE_ID || "axPq9bMWEDi1N6am",
 			pageviews: {
 				enabled: true,

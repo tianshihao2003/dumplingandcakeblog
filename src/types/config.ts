@@ -152,7 +152,9 @@ export type SiteConfig = {
 		umamiAnalytics?: {
 			websiteId: string; // Umami Website ID
 			pageviews?: { enabled?: boolean };
-			scriptUrl?: string; // Umami 脚本地址，默认 https://cloud.umami.is/script.js
+			scriptUrl?: string; // 追踪脚本地址，默认本站自托管 /umami.js
+			hostUrl?: string; // Umami 实例地址（data-host-url 与分享统计 API base），如 https://umami.tsh520.cn
+			domains?: string; // data-domains，允许统计的域名（逗号分隔），留空不限制
 			shareId?: string; // Umami 分享链接ID，用于前端实时拉取统计，无需暴露账号密码
 		};
 	};

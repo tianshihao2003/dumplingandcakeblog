@@ -1,31 +1,41 @@
 ---
+/**
+ * Umami 统计：自托管追踪脚本 + 官方标准 defer 写法
+ * （https://docs.umami.is/docs/tracker-configuration 、 https://docs.umami.is/docs/bypass-ad-blockers）
+ *
+ * - 追踪脚本自托管在 public/umami.js（从 ${hostUrl}/script.js 下载，原样保存、顶部不加注释），
+ *   从本站同源加载，不阻塞 DOMContentLoaded，首页 PageLoader 不会再被慢速 Umami 拖到 0%。
+ *   ⚠️ Umami 升级后需重新下载覆盖 public/umami.js。
+ * - data-host-url 指向 Umami 实例（数据上报 /api/send 的 base），不再由脚本所在 origin 推导。
+ * - data-domains 限定允许统计的域名，data-exclude-hash / data-exclude-search 去掉 hash 与查询串。
+ * - 不再用 load / requestIdleCallback 动态注入，也不再需要 window.__umamiInjected。
+ */
 interface Props {
 	websiteId: string;
+	/** 追踪脚本地址，默认本站自托管 /umami.js */
 	scriptUrl?: string;
+	/** Umami 实例地址（数据上报 base），如 https://umami.tsh520.cn */
+	hostUrl?: string;
+	/** 允许统计的域名，逗号分隔；留空不限制 */
+	domains?: string;
 }
 
-const { websiteId, scriptUrl = "https://cloud.umami.is/script.js" } =
-	Astro.props;
+const {
+	websiteId,
+	scriptUrl = "/umami.js",
+	hostUrl = "",
+	domains = "",
+} = Astro.props;
 ---
 
-<script is:inline data-swup-ignore-script define:vars={{ websiteId, scriptUrl }}>
-	// 统计服务偶尔几十秒才响应：用 defer 放 head 会一直拖住 DOMContentLoaded，
-	// 首页加载器就会卡在 0%。改成 load 之后空闲时再注入，统计晚几秒无所谓。
-	(function () {
-		if (window.__umamiInjected) return;
-		window.__umamiInjected = true;
-		var inject = function () {
-			var s = document.createElement('script');
-			s.src = scriptUrl;
-			s.setAttribute('data-website-id', websiteId);
-			document.head.appendChild(s);
-		};
-		window.addEventListener('load', function () {
-			if ('requestIdleCallback' in window) {
-				requestIdleCallback(inject, { timeout: 2000 });
-			} else {
-				setTimeout(inject, 0);
-			}
-		}, { once: true });
-	})();
-</script>
+<script
+	is:inline
+	defer
+	src={scriptUrl}
+	data-website-id={websiteId}
+	data-host-url={hostUrl}
+	data-domains={domains}
+	data-exclude-hash="true"
+	data-exclude-search="true"
+	data-swup-ignore-script
+></script>

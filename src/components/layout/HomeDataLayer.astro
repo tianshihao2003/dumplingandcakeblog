@@ -232,8 +232,9 @@ const primaryContact =
 	) ?? contactLinks[0];
 
 const umamiConfig = siteConfig.analytics?.umamiAnalytics;
-const statsBaseUrl = umamiConfig?.scriptUrl
-	? new URL(umamiConfig.scriptUrl).origin
+// API base 取 Umami 实例地址 hostUrl（追踪脚本已自托管在 /umami.js，不能再从 scriptUrl 推导）
+const statsBaseUrl = umamiConfig?.hostUrl
+	? umamiConfig.hostUrl.replace(/\/+$/, "")
 	: "";
 const statsShareId = umamiConfig?.shareId ?? "";
 

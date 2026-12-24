@@ -130,6 +130,8 @@ docs/                     # 部署文档（deploy-pagescms-vercel.md 等）+ ssh
 
 **`public/gallery/`**：原站点相册目录，2026-12-12 相册页与图片一起删除（相册迁到 gallery.tsh520.cn），目录已移除，不要再往里放图。
 
+**`public/umami.js`**：自托管的 Umami 追踪脚本（从 `${PUBLIC_UMAMI_BASE}/script.js` 原样保存，顶部不加注释；Umami 升级后需重新下载覆盖，见 §3.10）。
+
 **硬性规则**：
 - 目录英文小写 kebab-case 按功能分组；**禁止拼音/中文目录、顶层散放文件**
 - 文件名英文小写+连字符，**禁止空格、括号、拼音**
@@ -260,6 +262,15 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 ### 3.9 文章朗读（TTS，2026-09-15 新增）
 
 文章页提取正文（自动跳过代码块/表格/公式）→ `POST PUBLIC_TTS_SERVER/tts` 流式合成 mp3 → `<audio>` 播放（倍速 0.8x~2x + 7 种音色，选择记忆），服务不可用时降级浏览器 Web Speech 系统语音。服务端代码与部署见 `docs/deploy-edge-tts.md`（`scripts/TTS服务/`，CORS 白名单含 blog.tsh520.cn 与本地 4321）；开关在 `src/config/ttsConfig.ts`。
+
+### 3.10 Umami 统计（自托管追踪脚本 + 官方 defer 写法，2026-12-24 修订）
+
+- **追踪脚本自托管**：`public/umami.js` 是从 `${PUBLIC_UMAMI_BASE}/script.js` 原样保存的副本（4595 字节，sha256 `be444c289ac019af8486b50fe2bbf2fdb2890812fb945dc78940b6781a68ac52`，**顶部不加注释、保持原样**）。**Umami 升级后需手动重新下载覆盖 `public/umami.js`**。不再直连 `umami.tsh520.cn` 加载追踪脚本（该域名实测 5–12 秒甚至超时，defer 直连会拖住 DOMContentLoaded 让首页 PageLoader 卡在 0%）。
+- **组件写法**：`src/components/analytics/UmamiAnalytics.astro` 输出 `<script is:inline defer src="/umami.js" data-website-id data-host-url data-domains data-exclude-hash="true" data-exclude-search="true" data-swup-ignore-script>`（官方标准：`data-host-url` 指定数据上报 base `/api/send`，`data-domains` 限定统计域名）。**不再用 load/requestIdleCallback 动态注入，也没有 `window.__umamiInjected`**。
+- **配置**（`src/config/siteConfig.ts` 的 `analytics.umamiAnalytics`）：`scriptUrl` 固定 `/umami.js`（追踪脚本地址）；`hostUrl` = `PUBLIC_UMAMI_BASE` 归一化（默认 `https://umami.tsh520.cn`），同时作为 `data-host-url` 与**分享统计 API base**；`domains` 默认 `"blog.tsh520.cn"`（逗号分隔，便于以后加域名）；`websiteId` / `shareId` / `pageviews` 不变。`src/types/config.ts` 的 `umamiAnalytics` 类型已同步（`hostUrl?`、`domains?`）。
+- **消费方**：`VisitorCount.astro`（文章浏览量）、`HomeDataLayer.astro`（桌面首页 UV/PV 分享接口）、`HomeDataLayerLegacy.astro`（移动端首页 UV/PV）一律用 `hostUrl` 作为 API base，**禁止再从 `scriptUrl` 用 `new URL(...).origin` 推导**（`/umami.js` 是站内路径，推导出来会是本站 origin）。`Layout.astro` 把 `scriptUrl` / `hostUrl` / `domains` 传给 `UmamiAnalytics`。
+- **本地/预览验证**：`localhost` 不在 `data-domains` 内，脚本初始化 `window.umami` 但**不会发 `/api/send`**（符合预期）；线上 `blog.tsh520.cn` 正常上报。
+- **文档**：`docs/deploy-edgeone-pages.md` 环境变量表 + `docs-site/guide/{configs,deploy,features}.md` 已同步；`PUBLIC_UMAMI_BASE` 同时是 `data-host-url` 与 API base。
 
 ---
 
@@ -1125,6 +1136,7 @@ dispatchDomEvent(documentRef, LOADER_HIDDEN_EVENT, { timestamp: Date.now() });
 | 用 `import.meta.glob("../../**")` 扫封面/头像 | 会把 `src/content` 下任意文件（如私有 `.py` 脚本）当模块解析，生产构建报 `PARSE_ERROR`（2026-11-21 公众号脚本踩到） | glob 必须限定图片扩展名 `**/*.{png,jpg,jpeg,webp,avif,gif,svg}` |
 | 拿 Astro content 集合的 `item.id` 拼磁盘路径 / 匹配 public 静态文件 | id 是 github-slugger 规则（小写 + 移除标点、空格转连字符），与磁盘文件名不一致（`39-胡超，作品集.md` → id `39-胡超作品集`、`33-RAGNote.md` → `33-ragnote`），Linux CI 大小写敏感必失配 | 文件名 ↔ id 换算必须走同一 slug 规则（截图脚本 `scripts/友链截图/index.mjs` 已内置 github-slugger）；新增含大写/标点文件名的友链后核对 `public/assets/friends-shots/` 截图命名 |
 | dev server 开着同时跑 `pnpm build` | 两者抢 `node_modules/.astro/data-store.json` 锁，报 `EPERM ... data-store.json.tmp -> data-store.json`，易被误判为代码错误 | 不要在正在给站长预览的 dev 上直接 build：放独立 worktree/临时目录或等推送前统一做；确需停/重启 dev 先说明，见 §18.1 |
+| 从 `umamiAnalytics.scriptUrl` 推导 Umami API base（`new URL(scriptUrl).origin` / `scriptUrl.replace(/\/script\.js$/)`）或把 `/umami.js` 当 Umami 实例地址 | 追踪脚本已自托管在站内 `/umami.js`，推导结果变成博客自己的 origin，分享统计接口与文章浏览量全部 404 | API base 一律取 `siteConfig.analytics.umamiAnalytics.hostUrl`（= `PUBLIC_UMAMI_BASE`），见 §3.10 |
 
 ---
 

@@ -55,11 +55,8 @@ const primaryContactItems = contactItems.filter((link) =>
 	primaryContactNames.has(link.name.toLowerCase()),
 );
 const umamiBase =
+	siteConfig.analytics?.umamiAnalytics?.hostUrl ||
 	(import.meta.env.PUBLIC_UMAMI_BASE as string) ||
-	siteConfig.analytics?.umamiAnalytics?.scriptUrl?.replace(
-		/\/script\.js$/,
-		"",
-	) ||
 	"https://umami.tsh520.cn";
 const umamiWebsiteId = siteConfig.analytics?.umamiAnalytics?.websiteId || "";
 const umamiShareId =

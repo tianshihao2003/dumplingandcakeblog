@@ -56,6 +56,13 @@ type: "none" | "waline" | "twikoo" | "giscus" | "disqus" | "artalk";
 - 正文 Typography 使用 `prose-base`（16px / 行高 28px），Markdown 标题、引用、表格、代码块样式见 `styles/features/markdown.css` 与 `styles/vendor/expressive-code.css`。
 - 旧版面包屑、信息面板卡、文章朗读播放条与分享海报已移除；文章分享改为标题区/目录面板/许可卡共用的分享弹窗。
 
+## 统计（Umami）
+
+- 追踪脚本自托管在 `public/umami.js`（从 Umami 实例 `/script.js` 原样保存），`Layout.astro` 在 `<head>` 用官方 `defer` 写法同源加载，不阻塞 `DOMContentLoaded`。
+- 脚本标签属性：`data-website-id`（`PUBLIC_UMAMI_WEBSITE_ID`）、`data-host-url`（`PUBLIC_UMAMI_BASE`，默认 `https://umami.tsh520.cn`）、`data-domains`（`siteConfig.analytics.umamiAnalytics.domains`，默认 `blog.tsh520.cn`）、`data-exclude-hash="true"`、`data-exclude-search="true"`。
+- 首页 UV / PV（`HomeDataLayer.astro` / `HomeDataLayerLegacy.astro`）与文章浏览量（`VisitorCount.astro`）的分享统计 API base 统一取 `analytics.umamiAnalytics.hostUrl`（= `PUBLIC_UMAMI_BASE`），不再从追踪脚本地址推导。
+- Umami 升级后需手动重新下载覆盖 `public/umami.js`。
+
 ## 音乐
 
 - `src/config/musicConfig.ts`：Meting API、歌单 id、播放器样式。

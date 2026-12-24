@@ -38,7 +38,7 @@
 
 | 变量 | 用途 |
 | --- | --- |
-| `PUBLIC_UMAMI_*` | Umami 统计与分享 ID |
+| `PUBLIC_UMAMI_*` | Umami 统计与分享 ID；其中 `PUBLIC_UMAMI_BASE` 是 Umami 实例地址，同时作为追踪脚本 `data-host-url` 与分享统计 API base |
 | `PUBLIC_WALINE_SERVER` | Waline 评论服务 |
 | `PUBLIC_IMAGEBED_*` | 图床上传 |
 | `PUBLIC_AMAP_KEY*` | 原站内足迹页的高德地图（页面已关闭） |
@@ -46,3 +46,5 @@
 | `DASHSCOPE_API_KEY` | 生成摘要脚本（服务端） |
 
 没配也能跑，相关功能会静默降级。
+
+- **Umami 追踪脚本自托管**：`public/umami.js` 是从 `${PUBLIC_UMAMI_BASE}/script.js` 原样保存的副本，页面 `<head>` 用官方 `defer` 写法同源加载（带 `data-host-url`、`data-domains`、`data-exclude-hash`、`data-exclude-search`）。`data-domains` 在 `siteConfig.ts` 的 `analytics.umamiAnalytics.domains` 配置，默认 `blog.tsh520.cn`；Umami 升级后需手动重新下载覆盖 `public/umami.js`。

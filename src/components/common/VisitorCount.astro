@@ -20,9 +20,10 @@ const umamiConfig = siteConfig.analytics?.umamiAnalytics;
 const umamiPageviewsEnabled =
 	!!umamiConfig?.pageviews?.enabled &&
 	!!umamiConfig.shareId &&
-	!!umamiConfig.scriptUrl;
-const umamiApiBase = umamiConfig?.scriptUrl
-	? new URL(umamiConfig.scriptUrl).origin
+	!!umamiConfig.hostUrl;
+// API base 取 Umami 实例地址 hostUrl（追踪脚本已自托管在 /umami.js，不能再从 scriptUrl 推导）
+const umamiApiBase = umamiConfig?.hostUrl
+	? umamiConfig.hostUrl.replace(/\/+$/, "")
 	: "";
 const umamiPageviewPath = path || (id ? getPostUrlBySlug(id) : "");
 

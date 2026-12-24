@@ -38,6 +38,8 @@ EdgeOne Pages 项目里按 `.env.example` 配：
 
 漏配不会构建失败，但对应功能会静默降级。
 
+> Umami 追踪脚本已自托管在 `public/umami.js`（同源 `defer` 加载，`PUBLIC_UMAMI_BASE` 同时作为 `data-host-url` 与分享统计 API base）；Umami 升级后需手动重新下载覆盖 `public/umami.js`。
+
 ## 文档站部署
 
 `docs-site/` 是独立的 VitePress 项目：

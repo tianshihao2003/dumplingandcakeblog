@@ -44,7 +44,7 @@ EdgeOne Pages 托管（blog.tsh520.cn 直接绑定 Pages 项目）
 |---|---|
 | `PUBLIC_AMAP_KEY` | 高德地图 |
 | `PUBLIC_AMAP_KEY_PLACES` | 高德地点 |
-| `PUBLIC_UMAMI_BASE` | Umami 统计地址 |
+| `PUBLIC_UMAMI_BASE` | Umami 实例地址（如 `https://umami.tsh520.cn`）：同时作为追踪脚本的 `data-host-url` 与分享统计接口的 API base |
 | `PUBLIC_UMAMI_USERNAME` | Umami 服务端代理账号 |
 | `PUBLIC_UMAMI_PASSWORD` | Umami 服务端代理密码 |
 | `PUBLIC_UMAMI_WEBSITE_ID` | Umami 站点 ID |
@@ -57,6 +57,8 @@ EdgeOne Pages 托管（blog.tsh520.cn 直接绑定 Pages 项目）
 | `PUBLIC_TTS_SERVER` | 文章朗读 TTS 服务地址，留空降级浏览器系统语音 |
 
 > 缺失任何变量构建仍会成功，但对应功能静默降级（评论无后端、统计空白），务必逐项核对。
+
+> **Umami 追踪脚本已自托管（2026-12-24）**：`public/umami.js` 是从 `${PUBLIC_UMAMI_BASE}/script.js` 原样下载的副本（当前 4595 字节，sha256 `be444c289ac019af8486b50fe2bbf2fdb2890812fb945dc78940b6781a68ac52`，顶部不加注释）。页面 `<head>` 用官方 `defer` 写法同源加载 `/umami.js`，带 `data-host-url`（= `PUBLIC_UMAMI_BASE`）、`data-domains`（`siteConfig.analytics.umamiAnalytics.domains`，默认 `blog.tsh520.cn`）、`data-exclude-hash="true"`、`data-exclude-search="true"`；不再直连 Umami 实例加载追踪脚本。**Umami 升级后需手动重新下载覆盖 `public/umami.js`**，再核对统计上报正常。
 
 ### 4. 首次构建与预览验证
 
