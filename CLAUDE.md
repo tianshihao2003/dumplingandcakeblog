@@ -1138,6 +1138,7 @@ dispatchDomEvent(documentRef, LOADER_HIDDEN_EVENT, { timestamp: Date.now() });
 | 拿 Astro content 集合的 `item.id` 拼磁盘路径 / 匹配 public 静态文件 | id 是 github-slugger 规则（小写 + 移除标点、空格转连字符），与磁盘文件名不一致（`39-胡超，作品集.md` → id `39-胡超作品集`、`33-RAGNote.md` → `33-ragnote`），Linux CI 大小写敏感必失配 | 文件名 ↔ id 换算必须走同一 slug 规则（截图脚本 `scripts/友链截图/index.mjs` 已内置 github-slugger）；新增含大写/标点文件名的友链后核对 `public/assets/friends-shots/` 截图命名 |
 | dev server 开着同时跑 `pnpm build` | 两者抢 `node_modules/.astro/data-store.json` 锁，报 `EPERM ... data-store.json.tmp -> data-store.json`，易被误判为代码错误 | 不要在正在给站长预览的 dev 上直接 build：放独立 worktree/临时目录或等推送前统一做；确需停/重启 dev 先说明，见 §18.1 |
 | 从 `umamiAnalytics.scriptUrl` 推导 Umami API base（`new URL(scriptUrl).origin` / `scriptUrl.replace(/\/script\.js$/)`）或把 `/umami.js` 当 Umami 实例地址 | 追踪脚本已自托管在站内 `/umami.js`，推导结果变成博客自己的 origin，分享统计接口与文章浏览量全部 404 | API base 一律取 `siteConfig.analytics.umamiAnalytics.hostUrl`（= `PUBLIC_UMAMI_BASE`），见 §3.10 |
+| 项目直接依赖 `sharp` 版本与 Astro 7.5.3 自带的 optionalDependency 不一致（曾为 `^0.34.5` vs Astro 的 `0.35.6`） | pnpm 下两个 sharp 版本各自带 `@img/sharp-win32-x64` 原生包，Windows 上同进程先加载 0.34.5 后再加载 0.35.6 会 `ERR_DLOPEN_FAILED`（DLL 冲突），`pnpm build` 报 `MissingSharp` 失败（Linux CI 不受影响） | `package.json` 的 `sharp` 与 Astro 对齐为 `^0.35.6`（2026-12-25 修复，lockfile 中只保留 sharp 0.35.6）；升级 Astro 时顺手核对两边的 sharp 版本 |
 
 ---
 

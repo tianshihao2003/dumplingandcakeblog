@@ -89,7 +89,7 @@
     "sanitize-html": "^2.17.0",
     "satori": "^0.19.2",
     "satteri": "^0.8.1",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "svelte": "^5.50.3",
     "three": "^0.184.0",
     "typescript": "^5.9.2",
