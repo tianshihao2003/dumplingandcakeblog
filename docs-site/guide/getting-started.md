@@ -4,7 +4,7 @@
 
 ## 环境要求
 
-- Node.js **22+**
+- Node.js **24+**（根目录 `.nvmrc` 固定 `24.11.0`；Astro 7.5.3 要求 >= 22.23.4）
 - pnpm **9.14**（仓库用 `preinstall` 强制 only-allow pnpm）
 - Git
 

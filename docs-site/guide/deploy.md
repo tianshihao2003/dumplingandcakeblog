@@ -10,6 +10,8 @@ pnpm build
 
 构建前先关掉 `pnpm dev`，两者会抢 `node_modules/.astro/data-store.json` 的锁。
 
+> **Node 版本**：根目录 `.nvmrc` 固定 `24.11.0`，`package.json` 的 `engines.node` 要求 `>=24`。EdgeOne Pages 会识别 `.nvmrc` 自动切换 Node 版本；Astro 7.5.3 要求 Node >= 22.23.4，平台原先预装的 22.21.1 不够，会导致构建失败。
+
 ## 部署方式
 
 当前站点推送到 `main` 后由 **EdgeOne Pages** 自动执行 `pnpm build` 并发布到 `blog.tsh520.cn`。

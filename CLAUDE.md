@@ -37,7 +37,7 @@
 | 名称 | Firefly v6.6.13 — "团子和蛋糕的博客" |
 | 框架 | Astro 7.5.3 + Svelte 5 + Tailwind CSS v4 |
 | 包管理 | pnpm 9.14.4 (ESM, `preinstall` 强制) |
-| 运行时 | Node.js >= 22 |
+| 运行时 | Node.js >= 24（`.nvmrc` 固定 24.11.0；Astro 7.5.3 要求 >=22.23.4，EdgeOne 预装 22.21.1 不够） |
 | 部署 | **EdgeOne Pages**（GitHub 集成自动构建并托管 blog.tsh520.cn，2026-09-04 从 GitHub Pages 迁移，见 `docs/deploy-edgeone-pages.md`；GitHub Pages 的遗留配置 `pages.yml` 与 `public/CNAME` 已于 2026-09-21 删除，GitHub Pages 站点内容保留但不再更新） |
 | 线上 | https://blog.tsh520.cn/ |
 | 后台 | PagesCMS 自托管（Vercel + EdgeOne 加速）：https://cms.tsh520.cn/（配置见第 19 节） |
@@ -100,6 +100,7 @@ src/
 
 # 根目录其他重要文件
 .pages.yml                # PagesCMS 后台配置（8 集合声明，见第 19 节；相册已移出）
+.nvmrc                    # Node 版本固定 24.11.0（EdgeOne Pages 自动识别；见 docs/deploy-edgeone-pages.md 第二节）
 .claude/settings.json     # 命令白名单（分类器不可用时不卡 Bash）
 pagefind.yml              # Pagefind 索引排除配置（katex、搜索面板等）
 scripts/                  # 开发脚本：12 个中文命名脚本目录（生成图标/新建文章/生成摘要/生成封面/转WebP/添加导航/下载影视/下载音乐/回填友链字段/友链截图/友链状态检测/TTS服务）+ cli.js、vision.mjs（图片识别）、compress-images.mjs、rename-images.mjs、import-wallpapers.mjs、check-svelte-warnings.mjs（脚本清单见第 0 节；生成封面 见第 2 节「文章封面生成」；TTS服务 为 edge-tts 朗读服务，部署产物，教程见 docs/deploy-edge-tts.md）
@@ -1152,7 +1153,7 @@ dispatchDomEvent(documentRef, LOADER_HIDDEN_EVENT, { timestamp: Date.now() });
 | Swup | @swup/astro | 不迁移到 View Transitions |
 | Biome | 2.5.7 | 唯一 linter/formatter，版本需与 package.json 一致（见第 15 节） |
 | pnpm | 9.14.x | 唯一包管理器 |
-| Node.js | >= 22 | 运行时要求 |
+| Node.js | >= 24（`.nvmrc` 固定 24.11.0） | 运行时要求；Astro 7.5.3 要求 >=22.23.4，EdgeOne 预装 22.21.1 不够 |
 | Playwright | devDep（2026-08） | 友链截图脚本用（scripts/友链截图，chromium） |
 | github-slugger | devDep（2026-09） | 友链截图脚本生成与 Astro 一致的 entry id（scripts/友链截图） |
 | edge-tts | Python ≥3.12（服务端 Docker） | 博客朗读服务（scripts/TTS服务/），非 Node 依赖 |

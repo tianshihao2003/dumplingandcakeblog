@@ -33,7 +33,7 @@ EdgeOne Pages 托管（blog.tsh520.cn 直接绑定 Pages 项目）
 |---|---|
 | 构建命令 | `pnpm build`（内部 = `node scripts/生成图标/index.js` → `astro build` → `pagefind --site dist`） |
 | 输出目录 | `dist` |
-| Node.js | 22.x |
+| Node.js | 24.x（固定 24.11.0，见根目录 `.nvmrc`；Astro 7.5.3 要求 >=22.23.4，平台预装的 22.21.1 不够） |
 | 包管理器 | pnpm（仓库 `.npmrc` 强制；`packageManager` 固定 `pnpm@9.14.4`） |
 
 ### 3. 环境变量（13 个，必填）
@@ -99,7 +99,7 @@ EdgeOne Pages 托管（blog.tsh520.cn 直接绑定 Pages 项目）
 
 | 问题 | 排查 |
 |---|---|
-| 构建失败 | 先看 Node 版本是否 ≥ 22、pnpm 是否 9.14.x、构建命令是否为 `pnpm build`；与 `build.yml` 的 CI 行为对照 |
+| 构建失败 | 先看 Node 版本是否 ≥ 24.11.0（根目录 `.nvmrc` 固定 `24.11.0`，EdgeOne Pages 会自动识别；Astro 7.5.3 要求 >=22.23.4，平台预装的 22.21.1 不够）、pnpm 是否 9.14.x、构建命令是否为 `pnpm build`；与 `build.yml` 的 CI 行为对照 |
 | 功能静默缺失（评论/统计空白） | 检查 13 个环境变量是否逐项填齐（见第二节表） |
 | 需要换域名 | 改 `src/config/siteConfig.ts:16` 的 `site_url`（sitemap/robots/RSS/canonical 自动跟随）+ 控制台重新绑定域名；注意 `src/config/musicConfig.ts` 等硬编码的 `*.tsh520.cn` 子域不受影响 |
 | 线上全站 404，但 `/xxx` 与 `/xxx/index.html` 都 200 | 平台不再把带尾斜杠的目录请求解析到 `index.html`（2026-11-18 起出现，产物本身完好）。检查仓库根 `edgeone.json` 是否存在且已随最新部署生效，见第六节 |

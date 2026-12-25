@@ -3,7 +3,7 @@
 # 团子和蛋糕的博客
 > A Fresh and Beautiful Astro Static Blog Theme Template
 >
-> ![Node.js >= 22](https://img.shields.io/badge/node.js-%3E%3D22-brightgreen) 
+> ![Node.js >= 24](https://img.shields.io/badge/node.js-%3E%3D24-brightgreen) 
 ![pnpm >= 9](https://img.shields.io/badge/pnpm-%3E%3D9-blue)
 ![Astro](https://img.shields.io/badge/Astro-7.5.3-orange)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9.2-blue)
@@ -91,7 +91,7 @@
 
 ### Requirements
 
-- Node.js >= 22
+- Node.js >= 24 (pinned to `24.11.0` in `.nvmrc`; Astro 7.5.3 requires >= 22.23.4)
 - pnpm 9.14 (`packageManager` pinned, `preinstall` enforces only-allow pnpm)
 
 ### Local Development
