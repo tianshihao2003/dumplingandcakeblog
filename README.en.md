@@ -222,7 +222,7 @@ In addition to the default [GitHub Flavored Markdown](https://github.github.com/
 - Enhanced Code Blocks based on Expressive Code
 - MDX directive components - Use `::name{...}` / `:::name{...}` / `:name[text]{...}` in `.mdx` to invoke 27 components (Accordion, Tabs, Timeline, Alert, Quiz, StepChecklist, Mermaid, etc.); import the component at the top of the MDX file
 - Universal Markdown reading style - In-site article typography shares its source with `docs/markdown-reading-style.md` / `docs/markdown-reading-style.css`, reusable on other sites
-- See the guide article `src/content/文章/博客总结/网页版通用Markdown阅读样式与MDX组件指南.mdx` for the full component reference and copyable examples
+- See the guide article `src/content/文章/博客总结/MDX组件指南.mdx` and `src/content/文章/博客总结/网页版通用Markdown阅读样式.md` for the full component reference and copyable examples
 
 ## 🧞 Commands
 

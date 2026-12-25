@@ -552,12 +552,12 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 - **使用约定**：组件要在 MDX 顶部 `import`；非字符串参数用 `$变量` 并在顶层 `import` / `export const` 定义（如 ProfileCard 的 `avatar="$ownerAvatar"`）；Accordion/Timeline/Quiz 的行式 DSL 必须放在代码围栏内（`{}` 会被 MDX 当表达式）。
 - **移植适配**（与参考站 my-blog 不同处）：① Mermaid 改为复用本站浏览器端 mermaid@11 渲染（`src/plugins/mermaid-render-script.js` 增加 `swup:content:replaced` 重画），不引入 `@mermanjs/web`；② Chat 用 `profileConfig.avatar` 作站长头像，助手是本站的「捣蛋团」——头像取 `src/assets/images/chat-tandangui.webp`（与友链页 FriendChat 左侧头像同源），图片缺失/加载失败时退回文字头像「捣」，气泡文案可用捣蛋团的调皮语气；③ Quote 默认图标改为 `material-symbols:chat-bubble-outline`（本站 astro-icon include 未含 mingcute）；④ Tabs 用 AbortController 清理并监听 `swup:content:replaced`，StepChecklist 监听 `swup:content:replaced` 恢复进度，ArtText 复用 Swup 事件扫描；⑤ 组件内 `!important` 已按 §4.2 去除。
 - **通用阅读样式**：`docs/markdown-reading-style.css`（`--md-*` 令牌、不依赖站点变量、`.markdown-reading` 容器 + `.dark` / `data-theme="dark"`）+ 说明 `docs/markdown-reading-style.md`；内容与本站 `styles/features/markdown.css` 同源，方便复刻到其他站点。
-- **指南文章**：`src/content/文章/博客总结/网页版通用Markdown阅读样式与MDX组件指南.mdx`（组件总表、每个组件用途/参数/可复制示例 + 阅读样式说明）。改组件 API/参数时同步改这篇文章。
+- **指南文章**：`src/content/文章/博客总结/MDX组件指南.mdx`（组件总表、每个组件用途/参数/可复制示例）与 `src/content/文章/博客总结/网页版通用Markdown阅读样式.md`（通用阅读样式说明）。改组件 API/参数时同步改这篇文章。
 - **正文样式与参考站对齐（2026-12-22）**：`styles/features/markdown.css` 与 my-blog 的 `markdown.css` 同源，但本站 `tokens/breakpoints.css` 为保持方角把 Tailwind `--radius-sm/md/lg/xl/2xl/3xl` 归零，所以 `.custom-md` 内恢复 Tailwind 默认圆角（行内代码才有 8px 胶囊圆角）；文章内宽表格由 `src/utils/scrollbar-utils.ts#initCustomScrollbar()` 给 `<table>` 外包 `.horizontal-scroll-container`（对齐 my-blog `content-overflow.ts` 方案，DOMContentLoaded + 每次 Swup 换页都会跑）——**不要再给 `table` 写 `display: block` / `white-space: nowrap`**，会压掉 `markdown.css` 的表格列宽与圆角外框。Tabs 的内联脚本要等 `DOMContentLoaded`（`document.readyState === "loading"` 时挂起）再初始化：ArtText 面板里的多个 `<script>` 会让浏览器在 Tabs 面板还没解析完时就产生渲染时机，提前标记 `data-ready` 会让后面的面板全部可见并重叠。
 
 ### 5.24 文章写作与 MDX 表达规范（2026-12-22，AI 写稿/改稿指南）
 
-> 写或改文章前先读本节，并参考完整示例：`src/content/文章/博客总结/网页版通用Markdown阅读样式与MDX组件指南.mdx`（每个组件的演示、参数、可复制语法）与通用阅读样式参考 `docs/markdown-reading-style.md` / `docs/markdown-reading-style.css`。组件清单以 `src/components/mdx/` 实际移植的 27 个为准。
+> 写或改文章前先读本节，并参考完整示例：`src/content/文章/博客总结/MDX组件指南.mdx`（每个组件的演示、参数、可复制语法）与 `src/content/文章/博客总结/网页版通用Markdown阅读样式.md` 与通用阅读样式参考 `docs/markdown-reading-style.md` / `docs/markdown-reading-style.css`。组件清单以 `src/components/mdx/` 实际移植的 27 个为准。
 
 #### 5.24.1 使用原则（内容优先、适度而为）
 
@@ -606,7 +606,7 @@ home-data-layer,post-hero,guestbook-chat}.css`、`pages/changelog-logs.css`
 
 #### 5.24.3 文件类型与写法约定
 
-- **只能用在 `.mdx` 文章**：`remark-mdx-directive-components` 只处理 `.mdx`；普通 `.md` 里写 `::alert` 不会生效。需要组件时把文章改扩展名为 `.mdx`，并在**顶部 import** 对应组件（如 `import Alert from "@components/mdx/Alert.astro";`）。
+- **文章默认一律 `.md`；`.mdx` 需团长同意**：`remark-mdx-directive-components` 只处理 `.mdx`，普通 `.md` 里写 `::alert` 不会生效。只有确实需要「MDX 组件指南」里的渲染样式（`:::` 指令组件）才用 `.mdx`；而且**使用 MDX 之前必须先向团长提建议，团长同意了才能用 `.mdx` 写文章**。用 `.mdx` 时在**顶部 import** 对应组件（如 `import Alert from "@components/mdx/Alert.astro";`）。
 - 非字符串参数用 `$变量`，变量在顶层 `import` / `export const` 定义（如 `avatar="$ownerAvatar"`）。
 - `{}` 会被 MDX 当表达式，`Accordion` / `Timeline` / `Quiz` 的行式 DSL 必须放在代码围栏内（如 ```` ```accordion ```` / ```` ```timeline ````）；正文里的反引号代码块、表格照常写。
 - 语法规范与坑（代码块由 expressive-code 渲染、行内代码/表格样式、Tabs 初始化时机）见 §5.23；不确定时直接看指南文章对应示例复制改写。

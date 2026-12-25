@@ -225,7 +225,7 @@ order: 1              # 可选：同一天发布时目录内的排序（数字�
 - 基于 Expressive Code 的增强代码块
 - MDX 指令组件 - 在 `.mdx` 中用 `::name{...}` / `:::name{...}` / `:name[文字]{...}` 调用 27 个组件（Accordion、Tabs、Timeline、Alert、Quiz、StepChecklist、Mermaid 等），需在 MDX 顶部 import 对应组件
 - 通用 Markdown 阅读样式 - 站内正文样式与 `docs/markdown-reading-style.md` / `docs/markdown-reading-style.css` 同源，可复用到其他站点
-- 完整组件说明与可复制示例见指南文章 `src/content/文章/博客总结/网页版通用Markdown阅读样式与MDX组件指南.mdx`
+- 完整组件说明与可复制示例见指南文章 `src/content/文章/博客总结/MDX组件指南.mdx` 与 `src/content/文章/博客总结/网页版通用Markdown阅读样式.md`
 
 ## 🧞 指令
 

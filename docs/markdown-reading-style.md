@@ -4,7 +4,7 @@
 
 配套的纯 CSS 文件：[`docs/markdown-reading-style.css`](./markdown-reading-style.css)（可直接复制进任意静态站点、文档站、Astro / VitePress / Next.js 项目）。
 
-> 本站文章里的同款介绍见 `src/content/文章/博客总结/网页版通用Markdown阅读样式与MDX组件指南.mdx`。
+> 本站文章里的同款介绍见 `src/content/文章/博客总结/网页版通用Markdown阅读样式.md`。
 
 ---
 
