@@ -84,6 +84,8 @@ function initWeatherWidget(root: HTMLElement): void {
     const slides: Array<{ text: string; cls: string }> = [];
     slides.push({ text: rightTop, cls: "" });
     if (rightBottom) slides.push({ text: rightBottom, cls: " weather-slide--aqi" });
+
+    const alerts: Array<{ text: string; cls: string }> = [];
     if (data.alerts && data.alerts.length > 0) {
       for (let i = 0; i < data.alerts.length; i++) {
         const alert = data.alerts[i];
@@ -94,7 +96,7 @@ function initWeatherWidget(root: HTMLElement): void {
         else if (level.indexOf("橙") !== -1) alertCls += " weather-slide--orange";
         else if (level.indexOf("黄") !== -1) alertCls += " weather-slide--yellow";
         else if (level.indexOf("蓝") !== -1) alertCls += " weather-slide--blue";
-        slides.push({ text: title, cls: alertCls });
+        alerts.push({ text: title, cls: alertCls });
       }
     }
 
@@ -120,17 +122,39 @@ function initWeatherWidget(root: HTMLElement): void {
     }
     html += "  </div>";
     html += "</div>";
+    if (alerts.length > 0) {
+      html += '<div class="weather-alerts" data-weather-alerts>';
+      for (let a = 0; a < alerts.length; a++) {
+        html +=
+          '  <span class="weather-alert' +
+          alerts[a].cls +
+          (a === 0 ? " is-active" : "") +
+          '">' +
+          esc(alerts[a].text) +
+          "</span>";
+      }
+      html += "</div>";
+    }
 
     main.innerHTML = html;
 
-    if (slides.length > 1) {
+    if (slideTimer) clearInterval(slideTimer);
+    const slideEls = main.querySelectorAll(".weather-slide");
+    const alertEls = main.querySelectorAll(".weather-alert");
+    if (slideEls.length > 1 || alertEls.length > 1) {
       let idx = 0;
-      const slideEls = main.querySelectorAll(".weather-slide");
-      if (slideTimer) clearInterval(slideTimer);
+      let alertIdx = 0;
       slideTimer = window.setInterval(() => {
-        slideEls[idx]?.classList.remove("is-active");
-        idx = (idx + 1) % slides.length;
-        slideEls[idx]?.classList.add("is-active");
+        if (slideEls.length > 1) {
+          slideEls[idx]?.classList.remove("is-active");
+          idx = (idx + 1) % slideEls.length;
+          slideEls[idx]?.classList.add("is-active");
+        }
+        if (alertEls.length > 1) {
+          alertEls[alertIdx]?.classList.remove("is-active");
+          alertIdx = (alertIdx + 1) % alertEls.length;
+          alertEls[alertIdx]?.classList.add("is-active");
+        }
       }, 3000);
     }
   }
