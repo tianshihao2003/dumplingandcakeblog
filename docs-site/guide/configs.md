@@ -48,4 +48,4 @@
 没配也能跑，相关功能会静默降级。
 
 - **Umami 追踪脚本自托管**：`public/umami.js` 是从 `${PUBLIC_UMAMI_BASE}/script.js` 原样保存的副本，页面 `<head>` 用官方 `defer` 写法同源加载（带 `data-host-url`、`data-domains`、`data-exclude-hash`、`data-exclude-search`）。`data-domains` 在 `siteConfig.ts` 的 `analytics.umamiAnalytics.domains` 配置，默认 `blog.tsh520.cn`；Umami 升级后需手动重新下载覆盖 `public/umami.js`。
-- **朋友圈数据自托管（2026-12-25 起）**：`/circle/` 读取站内同源 `public/circle-data.json`（`circleConfig.ts` 的 `dataUrl` 默认为 `/circle-data.json`），由本仓库 `.github/workflows/friend-circle.yml` 每 6 小时用上游 v6.0.6 的 `fcircle_core` 抓取 FriendCard 的 `data-title` / `data-siteurl` / `data-src` 后自动更新；配置在 `scripts/朋友圈/fc_settings.yaml` 与 `scripts/朋友圈/css_rules.yaml`（firefly 主题选择器）。
+- **朋友圈数据自托管（2026-12-25 起）**：`/circle/` 读取站内同源 `public/circle-data.json`（`circleConfig.ts` 的 `dataUrl` 默认为 `/circle-data.json`），由本仓库 `.github/workflows/friend-circle.yml` 每天一次（`23 6 * * *`，UTC 06:23）用上游 v6.0.6 的 `fcircle_core` 抓取 FriendCard 的 `data-title` / `data-siteurl` / `data-src` 后自动更新；配置在 `scripts/朋友圈/fc_settings.yaml` 与 `scripts/朋友圈/css_rules.yaml`（firefly 主题选择器）。

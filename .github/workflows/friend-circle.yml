@@ -1,7 +1,7 @@
 name: 友链朋友圈数据抓取
 on:
   schedule:
-    - cron: "23 */6 * * *"   # 每 6 小时一次（避开整点）
+    - cron: "23 6 * * *"   # 每天一次（UTC 06:23 = 北京时间 14:23，避开整点）
   workflow_dispatch:
 
 permissions:

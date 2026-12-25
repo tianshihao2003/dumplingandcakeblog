@@ -87,14 +87,14 @@ EdgeOne Pages 托管（blog.tsh520.cn 直接绑定 Pages 项目）
 
 - 删除 `.github/workflows/pages.yml`（GitHub Pages 部署）与 `public/CNAME`
   - 注：这两项在 2026-09-04 迁移时**漏删了**，`pages.yml` 仍随每次 push 触发部署（部署的是没绑自定义域名的 github.io 站点，属无效构建）；已于 **2026-09-21** 补删
-- `build.yml` / `biome.yml` / `friend-status.yml` / `friend-circle.yml` 保留不动
+- `build.yml` / `biome.yml` / `friend-circle.yml` 保留不动
   - 注：`friend-screenshots.yml` 已于 **2026-12-25** 删除（友链页不再需要截图，`public/assets/friends-shots/` 与 `scripts/友链截图/index.mjs` 一并移除）
-  - 注：`friend-circle.yml` 于 **2026-12-25** 新增：每 6 小时用上游 v6.0.6 `fcircle_core` 抓取友链页文章，自动 commit `public/circle-data.json` 与 `scripts/朋友圈/data.db`（`/circle/` 数据源由外部 `cir.tsh520.cn` 改为站内同源）
+  - 注：`friend-status.yml` 已于 **2026-12-25** 删除（友链页不再消费 `public/friends-status.json`，`public/friends-status.json` 与 `scripts/友链状态检测/index.mjs` 一并移除，不再每日自动 commit 消耗构建额度）
+  - 注：`friend-circle.yml` 于 **2026-12-25** 新增：每天一次（`23 6 * * *`，UTC 06:23 = 北京时间 14:23）用上游 v6.0.6 `fcircle_core` 抓取友链页文章，自动 commit `public/circle-data.json` 与 `scripts/朋友圈/data.db`（`/circle/` 数据源由外部 `cir.tsh520.cn` 改为站内同源）
 
 注意事项：
 
-- 友链状态检测每日 5:17 自动 commit `public/friends-status.json`，会触发 EdgeOne 构建（约每日 1 次），留意 EdgeOne Pages 构建配额
-- 友链朋友圈抓取每 6 小时（`23 */6 * * *`）自动 commit `public/circle-data.json` 与 `scripts/朋友圈/data.db`（有变化时），同样会触发 EdgeOne 构建（约每日 4 次），与上面一条一起留意构建配额；不需要时调 `friend-circle.yml` 的 cron 或关闭 workflow
+- 友链朋友圈抓取每天一次（`23 6 * * *`，UTC 06:23）自动 commit `public/circle-data.json` 与 `scripts/朋友圈/data.db`（有变化时），会触发 EdgeOne 构建（约每日 1 次），留意构建配额；不需要时调 `friend-circle.yml` 的 cron 或关闭 workflow
 - PagesCMS 后台在后台编辑保存同样 push main → 触发构建，属正常
 - 回滚：DNS 指回旧配置可秒级回滚；`pages.yml`/`CNAME` 在 git 历史中可随时恢复
 

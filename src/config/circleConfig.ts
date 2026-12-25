@@ -2,7 +2,7 @@
  * 朋友圈（Friends Circle）配置
  * 数据来源：hexo-circle-of-friends Simple Mode 生成的 data.json。
  * 2026-12-25 起不再依赖外部 cir.tsh520.cn，改由本仓库 GitHub Actions
- * （.github/workflows/friend-circle.yml，每 6 小时）用上游 v6.0.6 的 fcircle_core
+ * （.github/workflows/friend-circle.yml，每天一次 23 6 * * *）用上游 v6.0.6 的 fcircle_core
  * 抓取友链页文章，产物写到站内同源 public/circle-data.json（data.db 存 scripts/朋友圈/data.db）。
  */
 
