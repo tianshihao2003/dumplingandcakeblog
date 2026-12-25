@@ -13,6 +13,7 @@
 - 技术栈：Astro 7.5.3 + Svelte 5（runes）+ Tailwind v4，**无 `tailwind.config.js`**，勿照 Astro 6 / Tailwind 3 文档操作。
 - pnpm 9.14 是唯一包管理器（`preinstall` only-allow 强制），Node ≥ 24（`.nvmrc` 固定 24.11.0；Astro 7.5.3 要求 >=22.23.4）。
 - 部署：push main → EdgeOne Pages 自动 `pnpm build` → blog.tsh520.cn。`.github/workflows/build.yml` 只是质量门（astro check + build），不是发布器。
+- ⚠️ **推送节流**：EdgeOne 每月构建额度有限，每次 push main 都消耗一次；**日常小改攒批推送，不要每完成一个小任务就 push**（紧急修复可单独推但事后说明），详见 CLAUDE §18.2。
 
 ## 数据结构
 
@@ -77,3 +78,4 @@
 - **README 同步（强制）**：功能、界面、依赖版本、命令、目录结构等有变动，同一批改动里必须同步更新 `README.md` 与 `README.en.md`，并逐张核对 README 引用的截图是否过时；需要换截图的在汇报里列出给团长（图片路径 + 章节 + 原因 + 建议截取的页面 URL/状态），不得用旧图冒充。
 - 提交信息 `<type>(<scope>): <描述>`（feat|fix|refactor|style|docs|chore|perf）。
 - 推送前 C 档全绿：`pnpm build` + `pnpm check` + `pnpm exec biome ci ./src --reporter=github`，并浏览器实测关键路径。
+- **推送节流**：push main 会触发 EdgeOne Pages 自动构建并消耗每月额度，日常改动攒批再推（详见 CLAUDE §18.2）；推送前先 `git fetch`，`origin/main` 前进则先 rebase。
