@@ -32,20 +32,17 @@ export const navBarConfig: NavBarConfig = {
 
 ## 其他站点
 
-灵动岛里的「其他站点」只显示导航集合 `src/content/导航/我的网站/` 中指定的 6 项，顺序写在 `DynamicIsland.astro` 的 `PERSONAL_SITE_ORDER`：
+灵动岛里的「其他站点」固定显示 7 项，顺序、展示名（英文名）、兜底链接与团子图标写在 `DynamicIsland.astro` 的 `PERSONAL_SITES`：
 
 ```ts
-const PERSONAL_SITE_ORDER = [
-  "团子的面试题库",
-  "团子和蛋糕的笔记",
-  "ZeppLife刷步数",
-  "COC阵型库",
-  "图床",
-  "团子的邮箱",
+const PERSONAL_SITES = [
+  { host: "notes.tsh520.cn", name: "DangoCake's Notes", url: "https://notes.tsh520.cn/?pageNum=2", icon: "/assets/ziyuan/sites/notes.webp" },
+  { host: "gallery.tsh520.cn", name: "DangoCake's Gallery", url: "https://gallery.tsh520.cn/", icon: "/assets/ziyuan/sites/album.webp" },
+  // … QBank / Image / Email / Zepp / COC
 ];
 ```
 
-要增删，改这个数组即可；名称和链接读导航条目，图标统一使用博客自己的 `/favicon/favicon-light-192.png`。
+匹配方式：**按 URL 的 hostname** 去导航集合 `src/content/导航/我的网站/` 里找对应条目（`notes.tsh520.cn` 带 `?pageNum=2`、`qb.tsh520.cn` 带 `#/`、`email.0824.uk` 带 `/inbox` 也能匹配）；找到就用导航条目上的 `url`，找不到（例如 gallery 已不在书签里）就用内置兜底 URL。**不要按 `entry.data.name` 精确匹配**——Chrome 书签同步会改中文名/删条目，曾导致整块「其他站点」不渲染。图标用 `public/assets/ziyuan/sites/` 下的团子图标。
 
 ## 个人名片
 

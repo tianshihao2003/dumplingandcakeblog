@@ -131,40 +131,90 @@ const socials = profileConfig.links.map((link) => ({
 	href: link.url,
 	icon: link.icon,
 }));
-// 「其他站点」只取导航集合「我的网站」里指定的 7 项，顺序固定；
-// 其余条目（博客、知识导图、评论后台）不再放进灵动岛。
-const PERSONAL_SITE_ORDER = [
-	"DangoCake's Notes",
-	"DangoCake's Gallery",
-	"DangoCake's QBank",
-	"DangoCake's Image",
-	"DangoCake's Email",
-	"DangoCake's Zepp",
-	"DangoCake's COC",
+// 「其他站点」固定 7 项，顺序与展示名沿用 2026-12-12 的英文名 + 各自团子图标设计；
+// 其余条目（博客、知识导图、评论后台）不放进灵动岛。
+// 匹配方式：按 URL 的 hostname 去导航集合「我的网站」里找对应条目（Chrome 书签同步
+// 会改条目名/增删条目，按 entry.data.name 精确匹配曾让整块「其他站点」消失）。
+// 导航里找不到（例如 gallery.tsh520.cn 已不在书签里）就用这里的兜底 URL，保证 7 项始终显示。
+interface PersonalSiteConfig {
+	/** 用于匹配导航条目 URL 的 hostname */
+	host: string;
+	/** 面板里的展示名 */
+	name: string;
+	/** 导航条目缺失时的兜底链接 */
+	url: string;
+	/** 团子图标（public/assets/ziyuan/sites/） */
+	icon: string;
+}
+const PERSONAL_SITES: PersonalSiteConfig[] = [
+	{
+		host: "notes.tsh520.cn",
+		name: "DangoCake's Notes",
+		url: "https://notes.tsh520.cn/?pageNum=2",
+		icon: "/assets/ziyuan/sites/notes.webp",
+	},
+	{
+		host: "gallery.tsh520.cn",
+		name: "DangoCake's Gallery",
+		url: "https://gallery.tsh520.cn/",
+		icon: "/assets/ziyuan/sites/album.webp",
+	},
+	{
+		host: "qb.tsh520.cn",
+		name: "DangoCake's QBank",
+		url: "https://qb.tsh520.cn/#/",
+		icon: "/assets/ziyuan/sites/quiz.webp",
+	},
+	{
+		host: "img.tsh520.cn",
+		name: "DangoCake's Image",
+		url: "https://img.tsh520.cn/",
+		icon: "/assets/ziyuan/sites/imgbed.webp",
+	},
+	{
+		host: "email.0824.uk",
+		name: "DangoCake's Email",
+		url: "https://email.0824.uk/inbox",
+		icon: "/assets/ziyuan/sites/email.webp",
+	},
+	{
+		host: "ze.0824.uk",
+		name: "DangoCake's Zepp",
+		url: "https://ze.0824.uk/",
+		icon: "/assets/ziyuan/sites/ze.webp",
+	},
+	{
+		host: "coc.tsh520.cn",
+		name: "DangoCake's COC",
+		url: "https://coc.tsh520.cn/",
+		icon: "/assets/ziyuan/sites/game.webp",
+	},
 ];
-const BLOG_FAVICON = "/favicon/favicon-dango-192.png";
-// 各站点的团子图标；没配的回落到博客图标
-const SITE_ICONS: Record<string, string> = {
-	"DangoCake's Notes": "/assets/ziyuan/sites/notes.webp",
-	"DangoCake's Gallery": "/assets/ziyuan/sites/album.webp",
-	"DangoCake's QBank": "/assets/ziyuan/sites/quiz.webp",
-	"DangoCake's Image": "/assets/ziyuan/sites/imgbed.webp",
-	"DangoCake's Email": "/assets/ziyuan/sites/email.webp",
-	"DangoCake's Zepp": "/assets/ziyuan/sites/ze.webp",
-	"DangoCake's COC": "/assets/ziyuan/sites/game.webp",
-};
+/** 取 URL 的 hostname（兼容带查询串 / hash / 子路径的地址）；解析失败返回空串 */
+function urlHost(raw: string): string {
+	try {
+		return new URL(raw).hostname.toLowerCase();
+	} catch {
+		return "";
+	}
+}
 const daohangEntries = await getCollection("daohang");
-const sites = PERSONAL_SITE_ORDER.flatMap((name) => {
-	const entry = daohangEntries.find((item) => item.data.name === name);
-	return entry
-		? [
-				{
-					name: entry.data.name,
-					url: entry.data.url,
-					icon: SITE_ICONS[name] || BLOG_FAVICON,
-				},
-			]
-		: [];
+// 只认导航集合里「我的网站」文件夹下的条目（文件夹判定与 /projects/ 的 getFolderCategory 一致）
+const personalSiteEntries = daohangEntries.filter((entry) => {
+	const normalized = entry.id.replace(/\\/g, "/").replace(/\.(md|mdx)$/i, "");
+	const slash = normalized.lastIndexOf("/");
+	return slash >= 0 && normalized.slice(0, slash) === "我的网站";
+});
+const sites = PERSONAL_SITES.map((site) => {
+	const entry = personalSiteEntries.find(
+		(item) => urlHost(item.data.url) === site.host,
+	);
+	return {
+		name: site.name,
+		// 导航里改了链接（如 notes 的 ?pageNum=2、qb 的 #/）时优先用导航条目上的 url
+		url: entry ? entry.data.url : site.url,
+		icon: site.icon,
+	};
 });
 
 // 收起态要显示「当前页面 → 眼睛 → 时间」，页面名与图标直接取自导航配置

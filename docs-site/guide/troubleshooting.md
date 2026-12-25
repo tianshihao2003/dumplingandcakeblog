@@ -61,4 +61,4 @@ pnpm dev
 
 ## 其他站点少了某个网站
 
-灵动岛只显示 `PERSONAL_SITE_ORDER` 里列出的 6 个名字；新增网站要先改这个数组，并确认条目在 `src/content/导航/我的网站/`。
+灵动岛固定显示 `DynamicIsland.astro` 的 `PERSONAL_SITES` 里的 7 项，按 URL hostname 匹配 `src/content/导航/我的网站/` 条目（找不到用内置兜底 URL）；新增/修改站点改 `PERSONAL_SITES` 的 `host` / `name` / `url` / `icon`，不要依赖导航条目的中文名。
