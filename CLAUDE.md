@@ -22,7 +22,6 @@
 | `pnpm cli` | 仓库工具 CLI（scripts/cli.js） |
 | `pnpm cli cover [--dry-run] [--limit=N] [--force] [--only=分类] [--provider=dashscope\|gemini\|mock]` | AI 批量生成文章封面（scripts/生成封面，黑板粉笔手绘风，详见第 2 节「文章封面生成」） |
 | `pnpm cli desc` | AI 批量补全文章摘要（scripts/生成摘要，需 `DASHSCOPE_API_KEY`） |
-| `node scripts/友链截图/index.mjs [友链id] [--force]` | 站点截图（Playwright，伪装真实浏览器/字体+网络空闲等待/3 次尝试；产物 public/assets/friends-shots/{id小写}.webp；Action 每周日全量 + push friends 变化自动跑） |
 | `node scripts/友链状态检测/index.mjs` | 友链延迟检测（产物 public/friends-status.json；Action 每天自动跑） |
 | `bash "scripts/TTS服务/自测.sh"` | 服务器上自测朗读服务（见 `docs/deploy-edge-tts.md`） |
 
@@ -103,7 +102,7 @@ src/
 .nvmrc                    # Node 版本固定 24.11.0（EdgeOne Pages 自动识别；见 docs/deploy-edgeone-pages.md 第二节）
 .claude/settings.json     # 命令白名单（分类器不可用时不卡 Bash）
 pagefind.yml              # Pagefind 索引排除配置（katex、搜索面板等）
-scripts/                  # 开发脚本：12 个中文命名脚本目录（生成图标/新建文章/生成摘要/生成封面/转WebP/添加导航/下载影视/下载音乐/回填友链字段/友链截图/友链状态检测/TTS服务）+ cli.js、vision.mjs（图片识别）、compress-images.mjs、rename-images.mjs、import-wallpapers.mjs、check-svelte-warnings.mjs（脚本清单见第 0 节；生成封面 见第 2 节「文章封面生成」；TTS服务 为 edge-tts 朗读服务，部署产物，教程见 docs/deploy-edge-tts.md）
+scripts/                  # 开发脚本：11 个中文命名脚本目录（生成图标/新建文章/生成摘要/生成封面/转WebP/添加导航/下载影视/下载音乐/回填友链字段/友链状态检测/TTS服务）+ cli.js、vision.mjs（图片识别）、compress-images.mjs、rename-images.mjs、import-wallpapers.mjs、check-svelte-warnings.mjs（脚本清单见第 0 节；生成封面 见第 2 节「文章封面生成」；TTS服务 为 edge-tts 朗读服务，部署产物，教程见 docs/deploy-edge-tts.md；友链截图脚本已于 2026-12-25 移除）
 docs/                     # 部署文档（deploy-pagescms-vercel.md 等）+ ssh-hardening.md（服务器 SSH 加固操作手册，2026-10-20）+ markdown-reading-style.md / .css（通用 Markdown 阅读样式参考，2026-12-22）+ superpowers/{specs,plans}（改版设计稿与实现计划，2026-09-30 起）
 ```
 
@@ -208,9 +207,9 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 
 > **相册已整体下线（2026-12-12）**：原先的 `public/gallery/` 本地图片模型、`albumConfig.ts`、`/album/` 路由与组件全部删除，相册迁到独立站点 gallery.tsh520.cn；页脚「相册」是外链。
 
-> 友链页支撑系统（2026-08）：`.github/workflows/friend-status.yml`（每天 5:17 检测友链延迟 → public/friends-status.json，四档 fast/ok/slow/down）与 `friend-screenshots.yml`（每周日 3:23 全量补漏 + push main 变更 `src/content/friends/**` 时自动触发，Playwright 截图 → public/assets/friends-shots/{contentId}.webp，伪装真实浏览器 + load 后等字体就绪、网络空闲（6s 超时兜底）与 2s 缓冲，失败 3 次尝试）。前端 fetch 状态 JSON 注入徽标，无 JSON/无截图时优雅降级（卡片退化为纯头像卡）。**2026-12-12 起页面已不消费这两份产物**（截图预览与状态徽标随友链页复刻一起移除），Action 仍照常运行。改 friends 集合结构时注意同步这两个脚本（正则读 frontmatter）。**截图文件名必须是全小写**（Astro glob loader 的 entry id 为全小写 slug，脚本已按 `md 文件名.toLowerCase()` 输出；含大写的 webp 在 Windows dev 误判存在导致 404，线上 Linux 则直接退化）。
+> 友链页支撑系统（2026-08）：`.github/workflows/friend-status.yml`（每天 5:17 检测友链延迟 → public/friends-status.json，四档 fast/ok/slow/down）。前端 fetch 状态 JSON 注入徽标的逻辑已随 2026-12-12 友链页复刻移除，Action 仍照常运行（产物目前无人消费，按团长要求暂保留）。改 friends 集合结构时注意同步 `scripts/友链状态检测/index.mjs`（正则读 frontmatter）。**友链截图已于 2026-12-25 整体移除**：`.github/workflows/friend-screenshots.yml`、`scripts/友链截图/index.mjs`、`public/assets/friends-shots/`（60 张 webp）全部删除，devDeps `playwright` 与 `github-slugger` 一并移除；`public/friends-status.json` 保留。
 
-> **友链页复刻（2026-12-12）**：整页换成参考站 `my-blog` 的版式：`PageTitle` stacked + 按 `tags` 折叠分组（`Favorites` 置顶，无标签归「未分类」）+ 悬停展开卡片（`FriendCard.astro`，来自参考站）+ `FriendChat.astro`（对话气泡逐字/注意事项/本站信息复制）+ 评论区。页面文案（对话、注意事项、本站信息、申请链接）在 `src/config/friendsConfig.ts`；样式在 `src/styles/pages/friends.css`（本站缺的 `--card-surface` / `--card-border` 等 token 在该文件顶部就地补）。**已删除**：新朋友/我的朋友们/更多伙伴三段、友链墓碑区块（数据仍留在 `content/友链/墓碑/`）、截图悬浮预览（`#friend-preview`）、友链申请表单（`FriendApply.astro`）。`friends-status.json` 注入脚本也不再运行，但 GitHub Action 仍会产出 `public/friends-shots/` 与状态 JSON（目前无人消费）。
+> **友链页复刻（2026-12-12）**：整页换成参考站 `my-blog` 的版式：`PageTitle` stacked + 按 `tags` 折叠分组（`Favorites` 置顶，无标签归「未分类」）+ 悬停展开卡片（`FriendCard.astro`，来自参考站）+ `FriendChat.astro`（对话气泡逐字/注意事项/本站信息复制）+ 评论区。页面文案（对话、注意事项、本站信息、申请链接）在 `src/config/friendsConfig.ts`；样式在 `src/styles/pages/friends.css`（本站缺的 `--card-surface` / `--card-border` 等 token 在该文件顶部就地补）。**已删除**：新朋友/我的朋友们/更多伙伴三段、友链墓碑区块（数据仍留在 `content/友链/墓碑/`）、截图悬浮预览（`#friend-preview`）、友链申请表单（`FriendApply.astro`）。`friends-status.json` 注入脚本也不再运行，但 `friend-status.yml` Action 仍会产出状态 JSON（目前无人消费）；截图预览对应的截图工作流、截图脚本与 `public/assets/friends-shots/` 已于 2026-12-25 全部移除。
 > - ⚠️ **朋友圈抓取点必须保留**：`.friend-card` 的 `data-title` / `data-siteurl` 与 `.friend-card-avatar__img` 的 `data-src` 已在新卡片模板里保留（`data-desc` 也一并输出），解析器（`hexo-circle-of-friends` 的 `css_rules.yaml`）就靠它们，2026-08 曾因改 class 停更 6 天。
 
 > ⚠️ **朋友圈数据链路（强制提醒义务）**：友链朋友圈页（`/circle/`）的数据来自 `cir.tsh520.cn/data.json`，由独立仓库 `E:\GithubProgect\OtherRunProject\hexo-circle-of-friends`（GitHub: tianshihao2003/hexo-circle-of-friends）每 2 小时生成并提交。该程序的 firefly 主题解析器**依赖本博客友链页卡片结构**（`css_rules.yaml`）：名字=[`.friend-card`]`data-title`、链接=[`.friend-card`]`data-siteurl`、头像=[`.friend-card-avatar__img`]`data-src`。**凡是修改友链页卡片 HTML/friends 集合字段/友链 Card 组件结构，必须同步检查并提醒站长**：一是确认 `css_rules.yaml` 的 firefly 选择器仍匹配新结构（必要时同步修改并推送到 hexo-circle-of-friends 仓库）；二是验证「data.json 的 last_updated_time 与文章数」确实更新（抓一次页面或等下一轮 Action）。2026-08 曾因友链卡 class 从 `.friend-card-name/.friend-card-link` 改为 data 属性导致朋友圈停更 6 天，务必引以为戒。
@@ -1136,7 +1135,7 @@ dispatchDomEvent(documentRef, LOADER_HIDDEN_EVENT, { timestamp: Date.now() });
 | 在新页面/组件里直接 `getCollection("posts")` 或手写 `draft` / 目录判断 | 漏掉「已弃用只在归档与详情页可见」或草稿在生产/dev 的可见性与统计口径，已弃用/草稿出现在不该出现的出口（2026-12-22 统一收口） | 一律走 `src/utils/content-utils.ts` 的 `getPostsInScope(scope)` / `getSortedPosts(scope)` / `getSortedPostsList(scope)` / `getPostDetailEntries()`，详见 §5.13.1 |
 | 更新旧文章时改 `published`（或忘了加/改 `updated`） | 旧文重新排序、RSS 重新推送、归档/统计/热力图日期偏移，读者看到发布日期被改 | 更新旧文只加/改 `updated`，绝不动 `published`，详见 §5.24.5 |
 | 用 `import.meta.glob("../../**")` 扫封面/头像 | 会把 `src/content` 下任意文件（如私有 `.py` 脚本）当模块解析，生产构建报 `PARSE_ERROR`（2026-11-21 公众号脚本踩到） | glob 必须限定图片扩展名 `**/*.{png,jpg,jpeg,webp,avif,gif,svg}` |
-| 拿 Astro content 集合的 `item.id` 拼磁盘路径 / 匹配 public 静态文件 | id 是 github-slugger 规则（小写 + 移除标点、空格转连字符），与磁盘文件名不一致（`39-胡超，作品集.md` → id `39-胡超作品集`、`33-RAGNote.md` → `33-ragnote`），Linux CI 大小写敏感必失配 | 文件名 ↔ id 换算必须走同一 slug 规则（截图脚本 `scripts/友链截图/index.mjs` 已内置 github-slugger）；新增含大写/标点文件名的友链后核对 `public/assets/friends-shots/` 截图命名 |
+| 拿 Astro content 集合的 `item.id` 拼磁盘路径 / 匹配 public 静态文件 | id 是 github-slugger 规则（小写 + 移除标点、空格转连字符），与磁盘文件名不一致（`39-胡超，作品集.md` → id `39-胡超作品集`、`33-RAGNote.md` → `33-ragnote`），Linux CI 大小写敏感必失配 | 文件名 ↔ id 换算必须走同一 slug 规则（github-slugger，Astro glob loader 内部即用它）；不要直接拿磁盘文件名拼 public 路径（友链截图脚本与 `public/assets/friends-shots/` 已于 2026-12-25 移除，不再有按 id 命名的截图） |
 | dev server 开着同时跑 `pnpm build` | 两者抢 `node_modules/.astro/data-store.json` 锁，报 `EPERM ... data-store.json.tmp -> data-store.json`，易被误判为代码错误 | 不要在正在给站长预览的 dev 上直接 build：放独立 worktree/临时目录或等推送前统一做；确需停/重启 dev 先说明，见 §18.1 |
 | 从 `umamiAnalytics.scriptUrl` 推导 Umami API base（`new URL(scriptUrl).origin` / `scriptUrl.replace(/\/script\.js$/)`）或把 `/umami.js` 当 Umami 实例地址 | 追踪脚本已自托管在站内 `/umami.js`，推导结果变成博客自己的 origin，分享统计接口与文章浏览量全部 404 | API base 一律取 `siteConfig.analytics.umamiAnalytics.hostUrl`（= `PUBLIC_UMAMI_BASE`），见 §3.10 |
 | 项目直接依赖 `sharp` 版本与 Astro 7.5.3 自带的 optionalDependency 不一致（曾为 `^0.34.5` vs Astro 的 `0.35.6`） | pnpm 下两个 sharp 版本各自带 `@img/sharp-win32-x64` 原生包，Windows 上同进程先加载 0.34.5 后再加载 0.35.6 会 `ERR_DLOPEN_FAILED`（DLL 冲突），`pnpm build` 报 `MissingSharp` 失败（Linux CI 不受影响） | `package.json` 的 `sharp` 与 Astro 对齐为 `^0.35.6`（2026-12-25 修复，lockfile 中只保留 sharp 0.35.6）；升级 Astro 时顺手核对两边的 sharp 版本 |
@@ -1156,8 +1155,6 @@ dispatchDomEvent(documentRef, LOADER_HIDDEN_EVENT, { timestamp: Date.now() });
 | Biome | 2.5.7 | 唯一 linter/formatter，版本需与 package.json 一致（见第 15 节） |
 | pnpm | 9.14.x | 唯一包管理器 |
 | Node.js | >= 24（`.nvmrc` 固定 24.11.0） | 运行时要求；Astro 7.5.3 要求 >=22.23.4，EdgeOne 预装 22.21.1 不够 |
-| Playwright | devDep（2026-08） | 友链截图脚本用（scripts/友链截图，chromium） |
-| github-slugger | devDep（2026-09） | 友链截图脚本生成与 Astro 一致的 entry id（scripts/友链截图） |
 | edge-tts | Python ≥3.12（服务端 Docker） | 博客朗读服务（scripts/TTS服务/），非 Node 依赖 |
 
 > ⚠️ `stylus` 依赖已于 2026-08 移除（实测 Astro 7 构建不依赖它）——**勿新建 Stylus 文件**，统一用纯 CSS。
