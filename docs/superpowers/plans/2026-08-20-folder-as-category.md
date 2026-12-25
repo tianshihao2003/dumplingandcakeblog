@@ -6,11 +6,11 @@
 
 **Architecture:** 数据源改为 `entry.id` 的 `dirname`（`src/utils/category-tree.ts` 新增工具统一 `getCategoryFromId` + `CategoryNode` 树构建），`content-utils` 聚合、路由、URL、样式、CMS、脚本、Obsidian 插件同步改造，一次性迁移历史 frontmatter。
 
-**Tech Stack:** Astro 7.5.3 + Svelte 5 runes + Tailwind v4 + TypeScript + pnpm 9.14 / Node >=22 + Biome 2.5.7 + Obsidian Plugin (esbuild + node:test)
+**Tech Stack:** Astro 7.5.3 + Svelte 5 runes + Tailwind v4 + TypeScript + pnpm 9.14 / Node >=24 + Biome 2.5.7 + Obsidian Plugin (esbuild + node:test)
 
 ## Global Constraints
 
-- 包管理器仅限 pnpm 9.14，Node >=22，无测试框架（博客侧用 `pnpm build + pnpm check + pnpm type-check` 验证；插件侧用 `node:test`）
+- 包管理器仅限 pnpm 9.14，Node >=24，无测试框架（博客侧用 `pnpm build + pnpm check + pnpm type-check` 验证；插件侧用 `node:test`）
 - Astro 7 / Svelte 5 runes / Tailwind v4 无 `tailwind.config.js`，样式必须经 `src/styles/main.css` 导入，禁止新建 `!important` / 硬编码 `#000/#fff` / Stylus，暗色用 `:root.dark`
 - 响应式变量含 DOM ref 必须 `$state`，非 void 标签禁止自闭合
 - Swup 容器 `#swup-container` 内避免 `client:load`，监听器用 `AbortController` 清理，跨导航单例用 `window.__xxx` guard，禁止改 `swup-lifecycle-controller.ts` 用 `swup:content:replaced` 自注册

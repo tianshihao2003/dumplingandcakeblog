@@ -6,11 +6,11 @@
 
 **Architecture:** 改造 `scripts/友链截图/index.mjs`（Playwright context 级伪装真实浏览器、load 后等字体就绪加固定缓冲、3 次尝试、命令行参数），给 `.github/workflows/friend-screenshots.yml` 增加 `push.paths` 触发器（截图产物在 public 路径，不在过滤器内，无循环触发）。设计文档：`docs/superpowers/specs/2026-08-23-friend-screenshot-optimization-design.md`。
 
-**Tech Stack:** Node 22 ESM、Playwright（chromium，devDep ^1.62.1）、sharp（devDep ^0.34.5）、GitHub Actions。
+**Tech Stack:** Node 24 ESM、Playwright（chromium，devDep ^1.62.1）、sharp（devDep ^0.34.5）、GitHub Actions。
 
 ## Global Constraints
 
-- 包管理器仅限 pnpm 9.14；Node >= 22；无测试框架——验证 = `node --check` 语法 + 实跑脚本 + 收尾 `pnpm build` / `pnpm check` / `pnpm type-check`
+- 包管理器仅限 pnpm 9.14；Node >= 24；无测试框架——验证 = `node --check` 语法 + 实跑脚本 + 收尾 `pnpm build` / `pnpm check` / `pnpm type-check`
 - 提交信息格式 `<type>(<scope>): <描述>`（本计划用 `feat(friends)` / `docs(friends)` / `chore(friends)`）
 - 截图文件名必须全小写（= md 文件名去掉 .md 后转小写，与 Astro entry id 一致），已有逻辑不得回退
 - 截图产物规格不变：640 宽 webp quality 75

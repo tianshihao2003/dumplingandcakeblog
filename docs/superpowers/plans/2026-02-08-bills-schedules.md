@@ -6,11 +6,11 @@
 
 **Architecture:** content.config.ts 增两集合 -> utils/bill-adapter & schedule-adapter 聚合与分组 -> pages/bills & schedules + 仪表盘/日历组件 -> docs/astrbot-contract.md 写入规范（Phase1 构建时全量渲染，Phase2 增量刷新）
 
-**Tech Stack:** Astro 7.5.3 + Svelte 5 + Tailwind v4 + Content Collections (glob) + Zod + pnpm 9.14 / Node >=22 / Biome 2.5.7
+**Tech Stack:** Astro 7.5.3 + Svelte 5 + Tailwind v4 + Content Collections (glob) + Zod + pnpm 9.14 / Node >=24 / Biome 2.5.7
 
 ## Global Constraints
 
-- 包管理器仅 pnpm 9.14，Node >=22，验证 pnpm build + pnpm check 必绿，Biome 为唯一 formatter
+- 包管理器仅 pnpm 9.14，Node >=24，验证 pnpm build + pnpm check 必绿，Biome 为唯一 formatter
 - Astro 7 / Svelte 5 runes / Tailwind v4（无 tailwind.config.js），样式经 src/styles/main.css 导入，禁止 !important / #000/#fff 硬编码 / Stylus，暗色仅 :root.dark
 - 响应式变量含 DOM ref 必须 $state，非 void 标签禁自闭合
 - Swup 容器内避免 client:load，如需交互用 client:visible 或页内 script is:inline 事件委托，禁止改 swup-lifecycle-controller.ts
