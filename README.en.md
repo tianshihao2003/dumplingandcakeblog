@@ -164,7 +164,7 @@ src/
 │   ├── guestbookConfig.ts           # Guestbook configuration
 │   ├── momentConfig.ts              # Moment comment configuration
 │   ├── friendsConfig.ts             # Friend links configuration
-│   ├── circleConfig.ts              # Friend circle configuration
+│   ├── circleConfig.ts              # Friend circle configuration (reads same-origin public/circle-data.json, updated by .github/workflows/friend-circle.yml)
 │   ├── relationshipConfig.ts        # Relationship/anniversary widget configuration
 │   ├── sponsorConfig.ts             # Sponsor configuration
 │   ├── licenseConfig.ts             # License configuration

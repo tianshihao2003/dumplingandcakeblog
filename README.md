@@ -167,7 +167,7 @@ src/
 │   ├── guestbookConfig.ts           # 留言板配置
 │   ├── momentConfig.ts              # 动态评论配置
 │   ├── friendsConfig.ts             # 友链配置
-│   ├── circleConfig.ts              # 朋友圈配置
+│   ├── circleConfig.ts              # 朋友圈配置（数据源为站内 public/circle-data.json，由 .github/workflows/friend-circle.yml 更新）
 │   ├── relationshipConfig.ts        # 关系/纪念日小组件配置
 │   ├── sponsorConfig.ts             # 赞助配置
 │   ├── licenseConfig.ts             # 许可证配置

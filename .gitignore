@@ -112,3 +112,8 @@ src/content/*
 
 # 内容同步基线（只在本机有意义，不入库）
 scripts/.content-sync-state.json
+
+# 朋友圈抓取（friend-circle.yml 在 $RUNNER_TEMP 跑；这些是本地手动试跑产生的临时产物，不入库）
+scripts/朋友圈/fcircle_core
+scripts/朋友圈/logs/
+scripts/朋友圈/data.json

@@ -1,0 +1,74 @@
+name: 友链朋友圈数据抓取
+on:
+  schedule:
+    - cron: "23 */6 * * *"   # 每 6 小时一次（避开整点）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: friend-circle
+  cancel-in-progress: false
+
+env:
+  # 上游 Rock-Candy-Tea/hexo-circle-of-friends 发布的静态二进制（升级版本时改 URL 并同步 sha256）
+  FCIRCLE_URL: https://github.com/Rock-Candy-Tea/hexo-circle-of-friends/releases/download/v6.0.6/linux-x86_64-unknown-linux-musl.zip
+  FCIRCLE_SHA256: bca5775c1f7df0efa012ec3022dd6525373a38b1e8bdc7f7e1db2659d3646b8d
+  TZ: Asia/Shanghai
+  SIMPLE_MODE: "true"
+  DATABASE: sqlite
+  DEPLOY_TYPE: github
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 二进制、日志、临时产物一律落在 $RUNNER_TEMP，不污染仓库也不会被误提交
+      - name: 下载 fcircle_core 静态二进制
+        run: |
+          mkdir -p "$RUNNER_TEMP/fcircle/bin" "$RUNNER_TEMP/fcircle/work"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/fcircle/fcircle.zip" "$FCIRCLE_URL"
+          echo "$FCIRCLE_SHA256  $RUNNER_TEMP/fcircle/fcircle.zip" | sha256sum -c -
+          python3 -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$RUNNER_TEMP/fcircle/fcircle.zip" "$RUNNER_TEMP/fcircle/bin"
+          chmod +x "$RUNNER_TEMP/fcircle/bin/fcircle_core"
+          cp "$RUNNER_TEMP/fcircle/bin/fcircle_core" "$RUNNER_TEMP/fcircle/work/fcircle_core"
+
+      # 配置与历史库都从仓库带过去：fc_settings.yaml 指向本站友链页（firefly 主题），
+      # css_rules.yaml 带 firefly 的 .friend-card / data-title / data-siteurl / data-src 选择器
+      - name: 准备运行目录
+        run: |
+          cp "scripts/朋友圈/fc_settings.yaml" "$RUNNER_TEMP/fcircle/work/fc_settings.yaml"
+          cp "scripts/朋友圈/css_rules.yaml" "$RUNNER_TEMP/fcircle/work/css_rules.yaml"
+          if [ -f "scripts/朋友圈/data.db" ]; then
+            cp "scripts/朋友圈/data.db" "$RUNNER_TEMP/fcircle/work/data.db"
+          fi
+          ls -la "$RUNNER_TEMP/fcircle/work"
+
+      - name: 运行 fcircle_core（Simple Mode）
+        working-directory: ${{ runner.temp }}/fcircle/work
+        run: |
+          ./fcircle_core
+          echo "--- 生成结果 ---"
+          ls -la data.json data.db
+          python3 -c 'import json; d = json.load(open("data.json", encoding="utf-8")); print("statistical_data:", d["statistical_data"]); assert d["article_data"], "article_data 为空，抓取疑似失败"'
+
+      - name: 回写 data.json 与 data.db
+        run: |
+          cp "$RUNNER_TEMP/fcircle/work/data.json" public/circle-data.json
+          python3 -c 'import sqlite3, sys; c = sqlite3.connect(sys.argv[1]); c.execute("PRAGMA wal_checkpoint(TRUNCATE)"); c.execute("PRAGMA journal_mode=DELETE"); c.close()' "$RUNNER_TEMP/fcircle/work/data.db"
+          cp "$RUNNER_TEMP/fcircle/work/data.db" "scripts/朋友圈/data.db"
+
+      - name: 提交结果
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/circle-data.json "scripts/朋友圈/data.db"
+          git diff --cached --quiet || git commit -m "chore(circle): 更新友链朋友圈数据"
+          if ! git push; then
+            # 运行期间若有其它提交进 main，先变基再推送一次
+            git pull --rebase origin "$(git rev-parse --abbrev-ref HEAD)"
+            git push
+          fi

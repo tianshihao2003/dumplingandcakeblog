@@ -18,7 +18,7 @@
 | `/life/places/` | 足迹地图（已关闭，导航/页脚外链 gallery.tsh520.cn/map） | `siteConfig.pages.places`、`content/足迹/` |
 | `/projects/` | 导航站 / 好站收藏 | `content/导航/` |
 | `/changelog/` | 更新日志 | `content/更新日志/` |
-| `/circle/` | 朋友圈动态流 | `circleConfig` |
+| `/circle/` | 朋友圈动态流（数据来自站内同源 `public/circle-data.json`，由本仓库 `.github/workflows/friend-circle.yml` 每 6 小时抓取更新，`circleConfig.dataUrl` = `/circle-data.json`） | `circleConfig` |
 | `/sponsor/` | 打赏 | `sponsorConfig` |
 | `/about/` | 关于 | `content/页面/about.mdx` |
 
