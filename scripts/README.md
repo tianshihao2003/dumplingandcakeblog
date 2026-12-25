@@ -173,3 +173,11 @@ pnpm cli bookmarks --dry-run  # 只看会新增/更新/移动/删除多少
 - 一次要删掉超过一半的导航条目时会直接中止，防止 Chrome 书签文件没同步完导致全删。
 - 图标默认 `https://favicon.im/<host>`；描述留空，可以在博客里补，之后不会被覆盖。
 - 分类的显示名/排序仍由 `src/pages/projects.astro#CATEGORY_META` 决定，新分类没登记就排在最后。
+
+#### 白名单（博客手写条目，Chrome 不覆盖）
+
+脚本顶部 `PROTECTED_CATEGORIES` / `PROTECTED_URLS` 声明的条目以博客为准，Chrome 书签**不改名、不移动、不删除**：
+
+- `PROTECTED_CATEGORIES`：受保护分类（一级文件夹名，当前为 `["我的网站"]`）。该分类下博客已有的条目全部受保护（英文展示名 + 团子图标、相册、站点统计、Waline 后台等），Chrome 里改回中文名或缺这几条书签都不会动它们；Chrome 里新出现的 URL 仍会新增进该分类（新增后同样受保护）。
+- `PROTECTED_URLS`：填完整 URL 即可单独保护（脚本按 `urlKey` 归一化：忽略 hash、末尾斜杠、大小写），跨分类生效，当前为空 `[]`；只想保护个别条目时往里加 URL 即可。
+- 增删白名单改脚本顶部这两个常量；输出里的「白名单保留 N」与 dry-run 列表就是当前受保护条目。其余分类照旧按 Chrome 镜像同步。

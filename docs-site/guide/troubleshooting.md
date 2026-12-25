@@ -62,3 +62,5 @@ pnpm dev
 ## 其他站点少了某个网站
 
 灵动岛固定显示 `DynamicIsland.astro` 的 `PERSONAL_SITES` 里的 7 项，按 URL hostname 匹配 `src/content/导航/我的网站/` 条目（找不到用内置兜底 URL）；新增/修改站点改 `PERSONAL_SITES` 的 `host` / `name` / `url` / `icon`，不要依赖导航条目的中文名。
+
+`我的网站` 整个分类已在 `scripts/同步书签/index.js` 的书签同步白名单（`PROTECTED_CATEGORIES`）里：Chrome 书签同步不会把英文名改回中文，也不会删掉相册、站点统计等条目；其他分类仍按 Chrome 镜像同步。

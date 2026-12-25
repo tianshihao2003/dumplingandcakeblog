@@ -26,6 +26,14 @@
  *     - Chrome 删除 → 博客删除（包括以前手写的条目）
  *   博客里手写的 description / icon 会保留，其余字段以 Chrome 为准
  *
+ * 白名单（PROTECTED_CATEGORIES / PROTECTED_URLS，见下方常量）：
+ *   受保护的分类 / URL 以博客为准，Chrome 不覆盖、不移动、不删除：
+ *     - 已有条目：Chrome 改名 / 换分类 / 缺这条书签都不动它，文件原样保留
+ *     - Chrome 里新出现的 URL：仍会新增到导航（新增后同样受保护）
+ *   默认把「我的网站」整个分类列为受保护：里面是手写的英文展示名 + 团子图标
+ *   （与灵动岛「其他站点」一致）以及 gallery、站点统计，Chrome 书签里还是中文名、
+ *   也没有后两项，不能被书签同步改回去或删掉。其余分类照旧按 Chrome 镜像同步。
+ *
  * 安全阀：一次要删掉超过一半的导航条目时直接中止（防止书签文件没同步完导致全删）。
  */
 
@@ -34,6 +42,24 @@ import path from "node:path";
 import os from "node:os";
 
 const DRY = process.argv.includes("--dry-run");
+
+// ═══════════════════════════════════════════════════
+// 白名单：博客手写、Chrome 不覆盖的条目
+// ═══════════════════════════════════════════════════
+
+/**
+ * 受保护分类（一级文件夹名，与书签栏顶层文件夹同名）。
+ * 整个分类里博客已有的条目都不被 Chrome 改名 / 移动 / 删除；Chrome 新 URL 仍可新增。
+ * 增删分类改这里即可；要放开某个分类回到 Chrome 镜像，就把它从这里删掉。
+ */
+const PROTECTED_CATEGORIES = ["我的网站"];
+
+/**
+ * 受保护 URL（可选，跨分类生效）：填完整 URL 即可（按 urlKey 归一化后匹配，
+ * 忽略 hash、末尾斜杠、大小写，与去重口径一致）。命中的条目同样不被 Chrome 改名 / 移动 / 删除。
+ * 例：把 "https://umami.tsh520.cn/share/axPq9bMWEDi1N6am" 填进来即可单独保护它。
+ */
+const PROTECTED_URLS = [];
 
 // 导航的唯一源是博客仓库的 src/content/导航（不再经过 Obsidian）
 const REPO_DIR =
@@ -217,14 +243,25 @@ function readEntry(full) {
 	const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
 	const meta = fm ? fm[1] : "";
 	const url = field(meta, "url").split(/\s+/)[0];
+	const rel = path.relative(NAV_DIR, full).split(path.sep).join("/");
 	return {
-		rel: path.relative(NAV_DIR, full).split(path.sep).join("/"),
+		rel,
+		// 分类 = 相对导航目录的第一段（与书签栏顶层文件夹同名）
+		category: rel.includes("/") ? rel.slice(0, rel.indexOf("/")) : "",
 		url,
 		key: urlKey(url),
 		icon: field(meta, "icon"),
 		description: field(meta, "description"),
 		text,
 	};
+}
+
+/** 白名单判定：受保护分类下的条目，或 URL 命中 PROTECTED_URLS 的条目 */
+const PROTECTED_URL_KEYS = new Set(PROTECTED_URLS.map(urlKey).filter(Boolean));
+function isProtected(entry) {
+	if (PROTECTED_CATEGORIES.includes(entry.category)) return true;
+	if (entry.key && PROTECTED_URL_KEYS.has(entry.key)) return true;
+	return false;
 }
 
 function uniqueRel(item, base) {
@@ -260,8 +297,13 @@ for (const entry of files) {
 }
 
 // 先算删除：Chrome 里没有的条目 + 同一 URL 的多余副本
-const missing = files.filter((e) => e.key && !bookmarks.has(e.key));
-const extraDupes = [...byKey.values()].flatMap((list) => list.slice(1));
+// 白名单条目（受保护分类 / 受保护 URL）不参与删除，Chrome 里没有也保留
+const protectedEntries = files.filter(isProtected);
+const protectedRels = new Set(protectedEntries.map((e) => e.rel));
+const missing = files.filter((e) => e.key && !bookmarks.has(e.key) && !protectedRels.has(e.rel));
+const extraDupes = [...byKey.values()]
+	.flatMap((list) => list.slice(1))
+	.filter((e) => !protectedRels.has(e.rel));
 const deletions = [...missing, ...extraDupes];
 if (deletions.length > files.length / 2) {
 	console.error(
@@ -276,12 +318,27 @@ const usedFiles = new Set(
 	files.filter((e) => !deletedRels.has(e.rel)).map((e) => e.rel),
 );
 
-const stat = { create: 0, update: 0, move: 0, delete: deletions.length, unchanged: 0 };
-const samples = { create: [], update: [], move: [], delete: [] };
+const stat = {
+	create: 0,
+	update: 0,
+	move: 0,
+	delete: deletions.length,
+	unchanged: 0,
+	protected: protectedEntries.length,
+};
+const samples = {
+	create: [],
+	update: [],
+	move: [],
+	delete: [],
+	protected: protectedEntries.map((e) => e.rel),
+};
 
 const moves = [];
 for (const [key, item] of bookmarks) {
 	const existing = (byKey.get(key) || []).find((e) => !deletedRels.has(e.rel));
+	// 白名单条目以博客为准：Chrome 改名 / 换分类 / 换子文件夹都不覆盖、不移动
+	if (existing && protectedRels.has(existing.rel)) continue;
 	const icon = existing?.icon || faviconOf(item.url);
 	const description = existing?.description || "";
 	const content = mdContent({ ...item, icon, description });
@@ -353,13 +410,14 @@ if (!DRY) {
 console.log(`Chrome 书签 ${bookmarks.size} 条${DRY ? "（dry-run，不写文件）" : ""}`);
 console.log(`  写入目标: ${NAV_DIR}`);
 console.log(
-	`  新增 ${stat.create}  更新 ${stat.update}  移动 ${stat.move}  删除 ${stat.delete}  未变 ${stat.unchanged}`,
+	`  新增 ${stat.create}  更新 ${stat.update}  移动 ${stat.move}  删除 ${stat.delete}  未变 ${stat.unchanged}  白名单保留 ${stat.protected}`,
 );
 for (const [kind, label] of [
 	["create", "新增"],
 	["move", "移动"],
 	["update", "更新"],
 	["delete", "删除"],
+	["protected", "白名单保留"],
 ]) {
 	const list = samples[kind];
 	if (!list.length) continue;
