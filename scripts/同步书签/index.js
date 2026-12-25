@@ -30,9 +30,11 @@
  *   受保护的分类 / URL 以博客为准，Chrome 不覆盖、不移动、不删除：
  *     - 已有条目：Chrome 改名 / 换分类 / 缺这条书签都不动它，文件原样保留
  *     - Chrome 里新出现的 URL：仍会新增到导航（新增后同样受保护）
- *   默认把「我的网站」整个分类列为受保护：里面是手写的英文展示名 + 团子图标
- *   （与灵动岛「其他站点」一致）以及 gallery、站点统计，Chrome 书签里还是中文名、
- *   也没有后两项，不能被书签同步改回去或删掉。其余分类照旧按 Chrome 镜像同步。
+ *   默认把「我的网站」整个分类列为受保护：里面 10 条手写条目全部是英文展示名 + 团子图标
+ *   （/assets/ziyuan/sites/*.webp）：7 个灵动岛「其他站点」（DangoCake's Notes / Gallery /
+ *   QBank / Image / Email / Zepp / COC）+ DangoCake's Blog（blog.webp）+ DangoCake's umami
+ *   （站点统计，umami.webp）+ DangoCake's waline（评论后台，waline.webp）。Chrome 书签里
+ *   还是中文名或没有这些条目，不能被书签同步改回去、换图标或删掉。其余分类照旧按 Chrome 镜像同步。
  *
  * 安全阀：一次要删掉超过一半的导航条目时直接中止（防止书签文件没同步完导致全删）。
  */

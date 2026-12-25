@@ -178,6 +178,6 @@ pnpm cli bookmarks --dry-run  # 只看会新增/更新/移动/删除多少
 
 脚本顶部 `PROTECTED_CATEGORIES` / `PROTECTED_URLS` 声明的条目以博客为准，Chrome 书签**不改名、不移动、不删除**：
 
-- `PROTECTED_CATEGORIES`：受保护分类（一级文件夹名，当前为 `["我的网站"]`）。该分类下博客已有的条目全部受保护（英文展示名 + 团子图标、相册、站点统计、Waline 后台等），Chrome 里改回中文名或缺这几条书签都不会动它们；Chrome 里新出现的 URL 仍会新增进该分类（新增后同样受保护）。
+- `PROTECTED_CATEGORIES`：受保护分类（一级文件夹名，当前为 `["我的网站"]`）。该分类下博客已有的 10 条全部受保护：7 个灵动岛站点（DangoCake's Notes / Gallery / QBank / Image / Email / Zepp / COC）+ DangoCake's Blog + DangoCake's umami（站点统计）+ DangoCake's waline（评论后台），都是英文展示名 + `/assets/ziyuan/sites/*.webp` 团子图标；Chrome 里改回中文名、换图标或缺这几条书签都不会动它们。Chrome 里新出现的 URL 仍会新增进该分类（新增后同样受保护）。
 - `PROTECTED_URLS`：填完整 URL 即可单独保护（脚本按 `urlKey` 归一化：忽略 hash、末尾斜杠、大小写），跨分类生效，当前为空 `[]`；只想保护个别条目时往里加 URL 即可。
 - 增删白名单改脚本顶部这两个常量；输出里的「白名单保留 N」与 dry-run 列表就是当前受保护条目。其余分类照旧按 Chrome 镜像同步。

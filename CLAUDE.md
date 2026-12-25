@@ -218,7 +218,7 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 
 > **导航站分类（2026-09-21 文件夹即分类）**：`daohang` 同样移除了 `category`（schema 与 `.pages.yml` 都已删），改为按 `src/content/daohang/<分类>/xxx.md` 的**文件夹**归类，分类名 = 文件夹名。读取逻辑在 `src/pages/projects.astro`：`getFolderCategory(entry.id)` 取目录段，`getCategoryMeta()` 查 `CATEGORY_META` 表得到显示名/排序/图标/标语。**Astro 生成 entry id 时会把大写转小写、空格转连字符**（文件夹 `AI 工具` → id `ai-工具`），所以查表统一走 `normalizeCatKey`（小写 + 空格转连字符）归一化——新增分类时在 `CATEGORY_META` 里按正常写法（`"AI 工具": {...}`）补一条即可，未登记的文件夹会原样显示并排在末尾。**导航条目字段为 `name` / `url` / `icon` / `description`，外加可选的 `tags`**（2026-09-30 为导航页标题行的子标签加回；`color`/`featured`/`order`/`image` 仍是删除状态，分类内按 `name` 拼音排序）。
 >
-> **书签同步白名单（2026-12-25）**：`scripts/同步书签/index.js`（`pnpm cli bookmarks`）默认把 Chrome 书签栏镜像到导航，但脚本顶部 `PROTECTED_CATEGORIES = ["我的网站"]` / `PROTECTED_URLS = []` 声明的白名单条目**以博客为准**：Chrome 改名 / 换分类 / 缺这条书签都不会覆盖、移动、删除它们（Chrome 里新出现的 URL 仍会新增）；其余分类照旧镜像。所以 `src/content/导航/我的网站/` 下 7 个英文名「其他站点」（与灵动岛 `PERSONAL_SITES` 一致、团子图标）、相册、站点统计、Waline 后台这些手写条目不会被下次书签同步改回中文名或删掉。要增删受保护分类 / URL 改脚本顶部两个常量，规则说明见 `scripts/README.md`「同步书签」小节。
+> **书签同步白名单（2026-12-25）**：`scripts/同步书签/index.js`（`pnpm cli bookmarks`）默认把 Chrome 书签栏镜像到导航，但脚本顶部 `PROTECTED_CATEGORIES = ["我的网站"]` / `PROTECTED_URLS = []` 声明的白名单条目**以博客为准**：Chrome 改名 / 换分类 / 缺这条书签都不会覆盖、移动、删除它们（Chrome 里新出现的 URL 仍会新增）；其余分类照旧镜像。所以 `src/content/导航/我的网站/` 下全部 10 个手写英文名条目（7 个「其他站点」与灵动岛 `PERSONAL_SITES` 一致 + 相册 + `DangoCake's Blog` + `DangoCake's umami` + `DangoCake's waline`，均为 `/assets/ziyuan/sites/*.webp` 团子图标）不会被下次书签同步改回中文名或删掉。要增删受保护分类 / URL 改脚本顶部两个常量，规则说明见 `scripts/README.md`「同步书签」小节。
 
 ### 3.6 文章排序规则（2026-09-21 统一）
 

@@ -44,7 +44,7 @@ const PERSONAL_SITES = [
 
 匹配方式：**按 URL 的 hostname** 去导航集合 `src/content/导航/我的网站/` 里找对应条目（`notes.tsh520.cn` 带 `?pageNum=2`、`qb.tsh520.cn` 带 `#/`、`email.0824.uk` 带 `/inbox` 也能匹配）；找到就用导航条目上的 `url`，找不到（例如 gallery 已不在书签里）就用内置兜底 URL。**不要按 `entry.data.name` 精确匹配**——Chrome 书签同步会改中文名/删条目，曾导致整块「其他站点」不渲染。图标用 `public/assets/ziyuan/sites/` 下的团子图标。
 
-导航页 `/projects/` 的「我的网站」分类与灵动岛「其他站点」保持一致：同样的 7 项英文展示名 + 团子图标，另有「站点统计」（Umami 公开分享页）、博客、Waline 后台，共 10 条。`scripts/同步书签/index.js` 顶部 `PROTECTED_CATEGORIES = ["我的网站"]` / `PROTECTED_URLS` 是书签同步白名单：Chrome 书签不会改名、移动或删除「我的网站」里博客手写的条目（Chrome 新增的 URL 仍会加进来）；要增删白名单改这两个常量。
+导航页 `/projects/` 的「我的网站」分类与灵动岛「其他站点」保持一致：同样的 7 项英文展示名 + 团子图标，另有 `DangoCake's Blog`（`blog.webp`）、`DangoCake's umami`（Umami 公开分享页，`umami.webp`）、`DangoCake's waline`（`waline.webp`），共 10 条，全部用 `public/assets/ziyuan/sites/` 下的团子图标。`scripts/同步书签/index.js` 顶部 `PROTECTED_CATEGORIES = ["我的网站"]` / `PROTECTED_URLS` 是书签同步白名单：Chrome 书签不会改名、移动或删除「我的网站」里博客手写的条目（Chrome 新增的 URL 仍会加进来）；要增删白名单改这两个常量。
 
 ## 个人名片
 
