@@ -1,14 +1,32 @@
 {
   "statistical_data": {
     "friends_num": 58,
-    "active_num": 40,
-    "error_num": 18,
+    "active_num": 38,
+    "error_num": 20,
     "article_num": 95,
-    "last_updated_time": "2026-12-25 22:06:53"
+    "last_updated_time": "2026-12-26 21:30:16"
   },
   "article_data": [
     {
       "floor": 1,
+      "title": "教员生日快乐！",
+      "created": "2026-12-26",
+      "updated": "2026-12-26",
+      "link": "https://x1anyu.cn/posts/%E6%95%99%E5%91%98%E7%94%9F%E6%97%A5%E5%BF%AB%E4%B9%90/",
+      "author": "临渊羡鱼",
+      "avatar": "https://imgbed.yufish.cn/file/1786706585612_avatar.png"
+    },
+    {
+      "floor": 2,
+      "title": "永久免费的gpt 6.3 astra ，但是隐私换token?",
+      "created": "2026-12-26",
+      "updated": "2026-12-26",
+      "link": "https://upxuu.com/posts/free-gpt6-3-a/",
+      "author": "UpXuu's blog",
+      "avatar": "https://upxuu.com/images/me.jpg"
+    },
+    {
+      "floor": 3,
       "title": "整理一些老文章",
       "created": "2026-12-08",
       "updated": "2026-12-23",
@@ -17,7 +35,7 @@
       "avatar": "https://090909.top/assets/images/avatar.webp"
     },
     {
-      "floor": 2,
+      "floor": 4,
       "title": "小房子和老房子",
       "created": "2026-12-08",
       "updated": "2026-12-23",
@@ -26,7 +44,7 @@
       "avatar": "https://090909.top/assets/images/avatar.webp"
     },
     {
-      "floor": 3,
+      "floor": 5,
       "title": "独立博客圈的未来",
       "created": "2026-12-08",
       "updated": "2026-12-23",
@@ -35,7 +53,7 @@
       "avatar": "https://090909.top/assets/images/avatar.webp"
     },
     {
-      "floor": 4,
+      "floor": 6,
       "title": "跑了好几趟厕所",
       "created": "2026-12-08",
       "updated": "2026-12-23",
@@ -44,7 +62,7 @@
       "avatar": "https://090909.top/assets/images/avatar.webp"
     },
     {
-      "floor": 5,
+      "floor": 7,
       "title": "我与圣诞",
       "created": "2026-12-23",
       "updated": "2026-12-23",
@@ -53,7 +71,7 @@
       "avatar": "https://upxuu.com/images/me.jpg"
     },
     {
-      "floor": 6,
+      "floor": 8,
       "title": "网页版通用 Markdown 阅读样式与 MDX 组件指南",
       "created": "2026-12-22",
       "updated": "2026-12-22",
@@ -62,7 +80,7 @@
       "avatar": "/assets/ziyuan/dango.webp"
     },
     {
-      "floor": 7,
+      "floor": 9,
       "title": "博客功能备忘",
       "created": "2026-12-22",
       "updated": "2026-12-22",
@@ -71,7 +89,7 @@
       "avatar": "/assets/ziyuan/dango.webp"
     },
     {
-      "floor": 8,
+      "floor": 10,
       "title": "MDX 组件指南",
       "created": "2026-12-22",
       "updated": "2026-12-22",
@@ -80,7 +98,7 @@
       "avatar": "/assets/ziyuan/dango.webp"
     },
     {
-      "floor": 9,
+      "floor": 11,
       "title": "网页版通用 Markdown 阅读样式",
       "created": "2026-12-22",
       "updated": "2026-12-22",
@@ -89,7 +107,7 @@
       "avatar": "/assets/ziyuan/dango.webp"
     },
     {
-      "floor": 10,
+      "floor": 12,
       "title": "博客功能备忘",
       "created": "2026-12-22",
       "updated": "2026-12-22",
@@ -98,7 +116,7 @@
       "avatar": "/assets/ziyuan/dango.webp"
     },
     {
-      "floor": 11,
+      "floor": 13,
       "title": "三个方框顶替了「静态」：我的等宽字体里，一个汉字都没有",
       "created": "2026-12-22",
       "updated": "2026-12-22",
@@ -107,7 +125,7 @@
       "avatar": "https://bk.zhaozhiqiang.pw/wp-content/uploads/2026/07/1784847314130_148x148.png"
     },
     {
-      "floor": 12,
+      "floor": 14,
       "title": "「说说」博客100k访问量留念~",
       "created": "2026-12-21",
       "updated": "2026-12-21",
@@ -116,7 +134,7 @@
       "avatar": "https://upxuu.com/images/me.jpg"
     },
     {
-      "floor": 13,
+      "floor": 15,
       "title": "192 字节、32 个密钥槽、每槽 6 字节：key.bin 是一张卡的全部钥匙",
       "created": "2026-12-21",
       "updated": "2026-12-21",
@@ -125,7 +143,7 @@
       "avatar": "https://bk.zhaozhiqiang.pw/wp-content/uploads/2026/07/1784847314130_148x148.png"
     },
     {
-      "floor": 14,
+      "floor": 16,
       "title": "A/B 双槽位手机无限回 Fastboot 救砖教程",
       "created": "2026-12-20",
       "updated": "2026-12-20",
@@ -134,31 +152,13 @@
       "avatar": "https://free.picui.cn/free/2026/07/16/6a58eb63ecbd1.png"
     },
     {
-      "floor": 15,
+      "floor": 17,
       "title": "给博客标题贴上看板娘：视觉锚点三度返工、根字号 14px 隐雷与七户胶囊流水线的完整复刻手册",
       "created": "2026-12-20",
       "updated": "2026-12-20",
       "link": "https://azuma.mstzuomu.space/posts/azuma-zuomu-blog-27/",
       "author": "左沐の手册",
       "avatar": "https://tu.mstzuomu.space/file/头像/1786942479049_azumahead.jpg"
-    },
-    {
-      "floor": 16,
-      "title": "「说说」第一次用上下行对等4000M的带宽！",
-      "created": "2026-12-19",
-      "updated": "2026-12-19",
-      "link": "https://upxuu.com/talk/cuenb/",
-      "author": "UpXuu's blog",
-      "avatar": "https://upxuu.com/images/me.jpg"
-    },
-    {
-      "floor": 17,
-      "title": "什么，支付宝也做中转站送token了？？",
-      "created": "2026-12-19",
-      "updated": "2026-12-19",
-      "link": "https://upxuu.com/posts/maas-antdigital/",
-      "author": "UpXuu's blog",
-      "avatar": "https://upxuu.com/images/me.jpg"
     },
     {
       "floor": 18,
@@ -171,6 +171,24 @@
     },
     {
       "floor": 19,
+      "title": "「说说」第一次用上下行对等4000M的带宽！",
+      "created": "2026-12-19",
+      "updated": "2026-12-19",
+      "link": "https://upxuu.com/talk/cuenb/",
+      "author": "UpXuu's blog",
+      "avatar": "https://upxuu.com/images/me.jpg"
+    },
+    {
+      "floor": 20,
+      "title": "什么，支付宝也做中转站送token了？？",
+      "created": "2026-12-19",
+      "updated": "2026-12-19",
+      "link": "https://upxuu.com/posts/maas-antdigital/",
+      "author": "UpXuu's blog",
+      "avatar": "https://upxuu.com/images/me.jpg"
+    },
+    {
+      "floor": 21,
       "title": "How to (Easily) Setup BurpSuite Proxy in a Browser (Firefox)",
       "created": "2026-12-17",
       "updated": "2026-12-17",
@@ -179,7 +197,7 @@
       "avatar": "https://i.ibb.co.com/tpYBWwXy/shangdi.avif"
     },
     {
-      "floor": 20,
+      "floor": 22,
       "title": "AI Automation with n8n and 9Router + Telegram",
       "created": "2026-12-03",
       "updated": "2026-12-17",
@@ -188,7 +206,7 @@
       "avatar": "https://i.ibb.co.com/tpYBWwXy/shangdi.avif"
     },
     {
-      "floor": 21,
+      "floor": 23,
       "title": "我的手机里有 25 个 USB 功能：一份  functions/  目录的读法",
       "created": "2026-12-17",
       "updated": "2026-12-17",
@@ -197,7 +215,16 @@
       "avatar": "https://bk.zhaozhiqiang.pw/wp-content/uploads/2026/07/1784847314130_148x148.png"
     },
     {
-      "floor": 22,
+      "floor": 24,
+      "title": "不用编内核也能跑 HID：把内核的 USB 配置翻出来看，然后发现它在骗人",
+      "created": "2026-12-15",
+      "updated": "2026-12-16",
+      "link": "https://bk.zhaozhiqiang.pw/1846.html",
+      "author": "星宇安全实验室",
+      "avatar": "https://bk.zhaozhiqiang.pw/wp-content/uploads/2026/07/1784847314130_148x148.png"
+    },
+    {
+      "floor": 25,
       "title": "全自动学习平台刷课",
       "created": "2026-12-15",
       "updated": "2026-12-15",
@@ -206,16 +233,7 @@
       "avatar": "https://mingcy.cn/image/mcy.png"
     },
     {
-      "floor": 23,
-      "title": "不用编内核也能跑 HID：把内核的 USB 配置翻出来看，然后发现它在骗人",
-      "created": "2026-12-15",
-      "updated": "2026-12-15",
-      "link": "https://bk.zhaozhiqiang.pw/1846.html",
-      "author": "星宇安全实验室",
-      "avatar": "https://bk.zhaozhiqiang.pw/wp-content/uploads/2026/07/1784847314130_148x148.png"
-    },
-    {
-      "floor": 24,
+      "floor": 26,
       "title": "一根线插进电脑，手机就成了键盘：HID 注入到底在利用什么",
       "created": "2026-12-14",
       "updated": "2026-12-14",
@@ -224,7 +242,7 @@
       "avatar": "https://bk.zhaozhiqiang.pw/wp-content/uploads/2026/07/1784847314130_148x148.png"
     },
     {
-      "floor": 25,
+      "floor": 27,
       "title": "宽带拨号一连接就断网？让 WiFi 热点永远优先的 Windows 终极修复",
       "created": "2026-12-13",
       "updated": "2026-12-13",
@@ -233,7 +251,7 @@
       "avatar": "/assets/ziyuan/dango.webp"
     },
     {
-      "floor": 26,
+      "floor": 28,
       "title": "图床项目介绍",
       "created": "2026-12-12",
       "updated": "2026-12-12",
@@ -242,7 +260,7 @@
       "avatar": "https://luvgaze.com/favicon.ico"
     },
     {
-      "floor": 27,
+      "floor": 29,
       "title": "四个月没发新版本了，其实我把 Live Photo Box 重做了一遍",
       "created": "2026-12-11",
       "updated": "2026-12-11",
@@ -251,7 +269,7 @@
       "avatar": "https://lengxiqwq.com/avatar.jpg"
     },
     {
-      "floor": 28,
+      "floor": 30,
       "title": "Playlist Out 又更新了，这次连网站都重新折腾了一遍",
       "created": "2026-12-11",
       "updated": "2026-12-11",
@@ -260,7 +278,7 @@
       "avatar": "https://lengxiqwq.com/avatar.jpg"
     },
     {
-      "floor": 29,
+      "floor": 31,
       "title": "STM32 小系统的通用骨架",
       "created": "2026-12-10",
       "updated": "2026-12-10",
@@ -269,7 +287,7 @@
       "avatar": "https://lanerc.me/avatar.png"
     },
     {
-      "floor": 30,
+      "floor": 32,
       "title": "新的图片传输脚本",
       "created": "2026-12-09",
       "updated": "2026-12-09",
@@ -278,7 +296,7 @@
       "avatar": "https://090909.top/assets/images/avatar.webp"
     },
     {
-      "floor": 31,
+      "floor": 33,
       "title": "Agent 记忆系统：分层架构设计与 Claude 最新记忆机制",
       "created": "2026-12-08",
       "updated": "2026-12-08",
@@ -287,7 +305,7 @@
       "avatar": "https://i.stardots.io/784774835/StarDots-2026052116374135506.jpg"
     },
     {
-      "floor": 32,
+      "floor": 34,
       "title": "缓存与效果的极限拉扯：从MHA、MQA、GQA到MLA",
       "created": "2026-12-07",
       "updated": "2026-12-07",
@@ -296,7 +314,7 @@
       "avatar": "https://i.stardots.io/784774835/StarDots-2026052116374135506.jpg"
     },
     {
-      "floor": 33,
+      "floor": 35,
       "title": "Transformer 拆解：从架构原理到推理系统",
       "created": "2026-12-07",
       "updated": "2026-12-07",
@@ -305,7 +323,7 @@
       "avatar": "https://i.stardots.io/784774835/StarDots-2026052116374135506.jpg"
     },
     {
-      "floor": 34,
+      "floor": 36,
       "title": "水印小法 一款适合摄影人的照片水印工具",
       "created": "2026-12-06",
       "updated": "2026-12-06",
@@ -314,7 +332,7 @@
       "avatar": "https://seasir.top/assets/avatar.avif"
     },
     {
-      "floor": 35,
+      "floor": 37,
       "title": "程序员——我们该何去何从",
       "created": "2026-12-06",
       "updated": "2026-12-06",
@@ -323,7 +341,7 @@
       "avatar": "https://qiguai.net/favicon/safari-pinned-tab.svg"
     },
     {
-      "floor": 36,
+      "floor": 38,
       "title": "A Simple Guide on Setting Up Juice Shop (with SSH tunneling)",
       "created": "2026-12-03",
       "updated": "2026-12-03",
@@ -332,7 +350,7 @@
       "avatar": "https://i.ibb.co.com/tpYBWwXy/shangdi.avif"
     },
     {
-      "floor": 37,
+      "floor": 39,
       "title": "更新公告20261130",
       "created": "2026-11-30",
       "updated": "2026-11-30",
@@ -341,7 +359,7 @@
       "avatar": "https://tu.mstzuomu.space/file/头像/1786942479049_azumahead.jpg"
     },
     {
-      "floor": 38,
+      "floor": 40,
       "title": "2026年终小记",
       "created": "2026-11-29",
       "updated": "2026-11-29",
@@ -350,7 +368,7 @@
       "avatar": "https://blog.minecraftglz.top/upload/site-icon-150x150.png?width=1600"
     },
     {
-      "floor": 39,
+      "floor": 41,
       "title": "AI-Infra：从文件系统到KVCache",
       "created": "2026-11-29",
       "updated": "2026-11-29",
@@ -359,7 +377,7 @@
       "avatar": "https://ragnote.top/Avatar.png"
     },
     {
-      "floor": 40,
+      "floor": 42,
       "title": "动态：2026-11-28",
       "created": "2026-11-28",
       "updated": "2026-11-28",
@@ -368,7 +386,7 @@
       "avatar": "https://lanerc.me/avatar.png"
     },
     {
-      "floor": 41,
+      "floor": 43,
       "title": "从平台托管到自建 VPS：用 GitHub Actions 构建并部署 Firefly",
       "created": "2026-11-27",
       "updated": "2026-11-27",
@@ -377,7 +395,7 @@
       "avatar": "https://q1.qlogo.cn/g?b=qq&nk=1323860289&s=640"
     },
     {
-      "floor": 42,
+      "floor": 44,
       "title": "Edgeone-Imgbed 完整部署教程",
       "created": "2026-11-26",
       "updated": "2026-11-26",
@@ -386,7 +404,7 @@
       "avatar": "https://seasir.top/assets/avatar.avif"
     },
     {
-      "floor": 43,
+      "floor": 45,
       "title": "一次移动端可用性排查：从点不动的底栏到 Swup 静默失败",
       "created": "2026-11-26",
       "updated": "2026-11-26",
@@ -395,7 +413,7 @@
       "avatar": "https://q1.qlogo.cn/g?b=qq&nk=1323860289&s=640"
     },
     {
-      "floor": 44,
+      "floor": 46,
       "title": "2026的年终记录",
       "created": "2026-11-26",
       "updated": "2026-11-26",
@@ -404,7 +422,7 @@
       "avatar": "https://blog.averybleu.top/avatar.jpeg"
     },
     {
-      "floor": 45,
+      "floor": 47,
       "title": "如何把《蔚蓝档案》官网的加载动画搬进博客",
       "created": "2026-11-25",
       "updated": "2026-11-25",
@@ -413,7 +431,7 @@
       "avatar": "https://free.picui.cn/free/2026/07/16/6a58eb63ecbd1.png"
     },
     {
-      "floor": 46,
+      "floor": 48,
       "title": "用 EdgeOne 加速 Cloudflare 图床",
       "created": "2026-11-24",
       "updated": "2026-11-24",
@@ -422,7 +440,7 @@
       "avatar": "https://seasir.top/assets/avatar.avif"
     },
     {
-      "floor": 47,
+      "floor": 49,
       "title": "博客近期更新内容一览",
       "created": "2026-11-24",
       "updated": "2026-11-24",
@@ -431,7 +449,7 @@
       "avatar": "https://qiguai.net/favicon/safari-pinned-tab.svg"
     },
     {
-      "floor": 48,
+      "floor": 50,
       "title": "从零写一个 DSH 插件：把 GitHub 接进 DeepSeek Harness",
       "created": "2026-11-23",
       "updated": "2026-11-23",
@@ -440,7 +458,7 @@
       "avatar": "https://sakura-hu.top/_astro/avatar.CS-ZQTIU_myA2M.webp"
     },
     {
-      "floor": 49,
+      "floor": 51,
       "title": "茶室点歌台：在博客里搭建多人同步听歌系统",
       "created": "2026-11-23",
       "updated": "2026-11-23",
@@ -449,7 +467,7 @@
       "avatar": "https://lengxiqwq.com/avatar.jpg"
     },
     {
-      "floor": 50,
+      "floor": 52,
       "title": "博客聊天室终于上线啦！聊聊折磨记录",
       "created": "2026-11-23",
       "updated": "2026-11-23",
@@ -458,7 +476,7 @@
       "avatar": "https://lengxiqwq.com/avatar.jpg"
     },
     {
-      "floor": 51,
+      "floor": 53,
       "title": "关于最近的一些展望（近期计划）2",
       "created": "2026-11-22",
       "updated": "2026-11-22",
@@ -467,7 +485,7 @@
       "avatar": "https://qiguai.net/favicon/safari-pinned-tab.svg"
     },
     {
-      "floor": 52,
+      "floor": 54,
       "title": "给博客文章加一把「隐私锁」",
       "created": "2026-11-21",
       "updated": "2026-11-21",
@@ -476,7 +494,7 @@
       "avatar": "https://qiguai.net/favicon/safari-pinned-tab.svg"
     },
     {
-      "floor": 53,
+      "floor": 55,
       "title": "近况：服务器轮流去世的一周",
       "created": "2026-11-21",
       "updated": "2026-11-21",
@@ -485,7 +503,7 @@
       "avatar": "https://lanerc.me/avatar.png"
     },
     {
-      "floor": 54,
+      "floor": 56,
       "title": "抹盘重装 macOS 全流程",
       "created": "2026-11-20",
       "updated": "2026-11-20",
@@ -494,7 +512,7 @@
       "avatar": "https://blog.averybleu.top/avatar.jpeg"
     },
     {
-      "floor": 55,
+      "floor": 57,
       "title": "超越 Vibe Coding：Grok Bot 背后的工业级多 Agent 编排与架构约束",
       "created": "2026-11-19",
       "updated": "2026-11-19",
@@ -503,7 +521,7 @@
       "avatar": "https://ragnote.top/Avatar.png"
     },
     {
-      "floor": 56,
+      "floor": 58,
       "title": "线上文章集体 404 排查记：EdgeOne 路由器的点号陷阱与 slug 去点迁移",
       "created": "2026-11-19",
       "updated": "2026-11-19",
@@ -512,7 +530,7 @@
       "avatar": "https://tu.mstzuomu.space/file/头像/1786942479049_azumahead.jpg"
     },
     {
-      "floor": 57,
+      "floor": 59,
       "title": "友圈停更 27 天排查记：GitHub fork 用量拦截与爬虫自托管迁移",
       "created": "2026-11-19",
       "updated": "2026-11-19",
@@ -521,7 +539,7 @@
       "avatar": "https://tu.mstzuomu.space/file/头像/1786942479049_azumahead.jpg"
     },
     {
-      "floor": 58,
+      "floor": 60,
       "title": "中国人为何如此迷恋于江湖",
       "created": "2026-11-16",
       "updated": "2026-11-16",
@@ -530,7 +548,7 @@
       "avatar": "https://blog.minecraftglz.top/upload/site-icon-150x150.png?width=1600"
     },
     {
-      "floor": 59,
+      "floor": 61,
       "title": "koffi 在 Alpine 上直接 abort：一次 musl 预编译排查",
       "created": "2026-11-15",
       "updated": "2026-11-15",
@@ -539,31 +557,13 @@
       "avatar": "https://q1.qlogo.cn/g?b=qq&nk=1323860289&s=640"
     },
     {
-      "floor": 60,
+      "floor": 62,
       "title": "我的一些银行卡",
       "created": "2026-11-15",
       "updated": "2026-11-15",
       "link": "https://www.vemiy.com/posts/my-bank-cards/",
       "author": "vemiyの小站",
       "avatar": "https://www.vemiy.com/assets/images/avatar.webp"
-    },
-    {
-      "floor": 61,
-      "title": "ChronoFrame 私人相册部署教程",
-      "created": "2026-11-14",
-      "updated": "2026-11-14",
-      "link": "https://seasir.top/posts/ChronoFrame/",
-      "author": "Hyde Blog",
-      "avatar": "https://seasir.top/assets/avatar.avif"
-    },
-    {
-      "floor": 62,
-      "title": "装arch，win双系统",
-      "created": "2026-11-14",
-      "updated": "2026-11-14",
-      "link": "https://ysdyblog.ccwu.cc/posts/%E8%A3%85%E4%B8%8Aarchwin%E5%8F%8C%E7%B3%BB%E7%BB%9F%E4%BA%86/",
-      "author": "ysdy",
-      "avatar": "https://i.stardots.io/366046882645/StarDots-2026061016244768517.webp"
     },
     {
       "floor": 63,
@@ -576,6 +576,24 @@
     },
     {
       "floor": 64,
+      "title": "ChronoFrame 私人相册部署教程",
+      "created": "2026-11-14",
+      "updated": "2026-11-14",
+      "link": "https://seasir.top/posts/ChronoFrame/",
+      "author": "Hyde Blog",
+      "avatar": "https://seasir.top/assets/avatar.avif"
+    },
+    {
+      "floor": 65,
+      "title": "装arch，win双系统",
+      "created": "2026-11-14",
+      "updated": "2026-11-14",
+      "link": "https://ysdyblog.ccwu.cc/posts/%E8%A3%85%E4%B8%8Aarchwin%E5%8F%8C%E7%B3%BB%E7%BB%9F%E4%BA%86/",
+      "author": "ysdy",
+      "avatar": "https://i.stardots.io/366046882645/StarDots-2026061016244768517.webp"
+    },
+    {
+      "floor": 66,
       "title": "总结了一些设计类的skills",
       "created": "2026-11-14",
       "updated": "2026-11-14",
@@ -584,7 +602,7 @@
       "avatar": "https://mingcy.cn/image/mcy.png"
     },
     {
-      "floor": 65,
+      "floor": 67,
       "title": "状态、条件与输出：FPGA 小系统的通用骨架",
       "created": "2026-11-12",
       "updated": "2026-11-12",
@@ -593,7 +611,7 @@
       "avatar": "https://lanerc.me/avatar.png"
     },
     {
-      "floor": 66,
+      "floor": 68,
       "title": "从 Keyword RAG 到 LangChain：迷你博客 RAG 学习记录",
       "created": "2026-07-08",
       "updated": "2026-11-11",
@@ -602,7 +620,7 @@
       "avatar": "https://gitlab.com/June_PJ/PicGo-PJ/raw/main/img/avatar.webp"
     },
     {
-      "floor": 67,
+      "floor": 69,
       "title": "Butterfly外链安全跳转SafeGo",
       "created": "2026-05-27",
       "updated": "2026-11-11",
@@ -611,7 +629,7 @@
       "avatar": "https://gitlab.com/June_PJ/PicGo-PJ/raw/main/img/avatar.webp"
     },
     {
-      "floor": 68,
+      "floor": 70,
       "title": "企业网络环境下 Docker、VPN 与 Git 访问冲突排查复盘",
       "created": "2026-05-08",
       "updated": "2026-11-11",
@@ -620,7 +638,7 @@
       "avatar": "https://gitlab.com/June_PJ/PicGo-PJ/raw/main/img/avatar.webp"
     },
     {
-      "floor": 69,
+      "floor": 71,
       "title": "Butterfly 404页面美化",
       "created": "2026-05-05",
       "updated": "2026-11-11",
@@ -629,7 +647,7 @@
       "avatar": "https://gitlab.com/June_PJ/PicGo-PJ/raw/main/img/avatar.webp"
     },
     {
-      "floor": 70,
+      "floor": 72,
       "title": "Butterfly首页轮播图Swiper（源码版）",
       "created": "2026-04-27",
       "updated": "2026-11-11",
@@ -638,7 +656,7 @@
       "avatar": "https://gitlab.com/June_PJ/PicGo-PJ/raw/main/img/avatar.webp"
     },
     {
-      "floor": 71,
+      "floor": 73,
       "title": "三大保险确保 iOS 虚拟定位持续可用",
       "created": "2026-11-11",
       "updated": "2026-11-11",
@@ -647,7 +665,7 @@
       "avatar": "https://blog.averybleu.top/avatar.jpeg"
     },
     {
-      "floor": 72,
+      "floor": 74,
       "title": "赛 博 露 出~我做了一个能随时视奸自己的网站",
       "created": "2026-11-10",
       "updated": "2026-11-10",
@@ -656,7 +674,7 @@
       "avatar": "https://blog.minecraftglz.top/upload/site-icon-150x150.png?width=1600"
     },
     {
-      "floor": 73,
+      "floor": 75,
       "title": "11.07.26",
       "created": "2026-11-10",
       "updated": "2026-11-10",
@@ -665,7 +683,7 @@
       "avatar": "https://blog.minecraftglz.top/upload/site-icon-150x150.png?width=1600"
     },
     {
-      "floor": 74,
+      "floor": 76,
       "title": "Hello Hexo",
       "created": "2026-11-10",
       "updated": "2026-11-10",
@@ -674,7 +692,7 @@
       "avatar": "https://bu.dusays.com/2025/09/03/68b82f0be7fb7.webp"
     },
     {
-      "floor": 75,
+      "floor": 77,
       "title": "操作系统",
       "created": "2025-09-07",
       "updated": "2026-11-10",
@@ -683,7 +701,7 @@
       "avatar": "https://bu.dusays.com/2025/09/03/68b82f0be7fb7.webp"
     },
     {
-      "floor": 76,
+      "floor": 78,
       "title": "以少年之名，赴人间之约",
       "created": "2026-11-08",
       "updated": "2026-11-08",
@@ -692,7 +710,7 @@
       "avatar": "https://blog.liushen.fun/info/avatar.ico"
     },
     {
-      "floor": 77,
+      "floor": 79,
       "title": "PHP 性能优化，以及用 FastCGI 缓存加速 PHP 页面",
       "created": "2026-11-08",
       "updated": "2026-11-08",
@@ -701,7 +719,7 @@
       "avatar": "https://blog.tsh520.cn/assets/ziyuan/tx.webp"
     },
     {
-      "floor": 78,
+      "floor": 80,
       "title": "VPS 及 Clash 节点搭建",
       "created": "2026-11-08",
       "updated": "2026-11-08",
@@ -710,7 +728,7 @@
       "avatar": "https://blog.tsh520.cn/assets/ziyuan/tx.webp"
     },
     {
-      "floor": 79,
+      "floor": 81,
       "title": "评论图片直传图床：Waline + EdgeOne 边缘函数踩坑记",
       "created": "2026-11-07",
       "updated": "2026-11-07",
@@ -719,7 +737,7 @@
       "avatar": "https://q1.qlogo.cn/g?b=qq&nk=1323860289&s=640"
     },
     {
-      "floor": 80,
+      "floor": 82,
       "title": "PROGRESS_2026-11-08 认识R酱",
       "created": "2026-11-07",
       "updated": "2026-11-07",
@@ -728,7 +746,7 @@
       "avatar": "https://ragnote.top/Avatar.png"
     },
     {
-      "floor": 81,
+      "floor": 83,
       "title": "给站点添了些功能，顺便加了个对照组",
       "created": "2026-11-07",
       "updated": "2026-11-07",
@@ -737,7 +755,7 @@
       "avatar": "https://lanerc.me/avatar.png"
     },
     {
-      "floor": 82,
+      "floor": 84,
       "title": "这一路",
       "created": "2026-11-07",
       "updated": "2026-11-07",
@@ -746,7 +764,7 @@
       "avatar": "https://luvgaze.com/favicon.ico"
     },
     {
-      "floor": 83,
+      "floor": 85,
       "title": "前端工程化 & 包管理工具",
       "created": "2026-11-07",
       "updated": "2026-11-07",
@@ -755,7 +773,7 @@
       "avatar": "https://blog.tsh520.cn/assets/ziyuan/tx.webp"
     },
     {
-      "floor": 84,
+      "floor": 86,
       "title": "好用的前端工具链",
       "created": "2026-11-07",
       "updated": "2026-11-07",
@@ -764,7 +782,7 @@
       "avatar": "https://blog.tsh520.cn/assets/ziyuan/tx.webp"
     },
     {
-      "floor": 85,
+      "floor": 87,
       "title": "Apple 居然来骗！来偷袭我们留在 iOS 26 的好同志！",
       "created": "2026-11-07",
       "updated": "2026-11-07",
@@ -773,7 +791,7 @@
       "avatar": "https://blog.averybleu.top/avatar.jpeg"
     },
     {
-      "floor": 86,
+      "floor": 88,
       "title": "用了这么多年 SSH，最近发现一款挺有意思的终端工具：Termark",
       "created": "2026-11-06",
       "updated": "2026-11-06",
@@ -782,7 +800,7 @@
       "avatar": "https://blog.tsh520.cn/assets/ziyuan/tx.webp"
     },
     {
-      "floor": 87,
+      "floor": 89,
       "title": "赵小姐",
       "created": "2026-11-03",
       "updated": "2026-11-03",
@@ -791,7 +809,7 @@
       "avatar": "https://blog.minecraftglz.top/upload/site-icon-150x150.png?width=1600"
     },
     {
-      "floor": 88,
+      "floor": 90,
       "title": "FreeRTOS临界区启动前bug",
       "created": "2026-11-03",
       "updated": "2026-11-03",
@@ -800,7 +818,7 @@
       "avatar": "https://i.stardots.io/366046882645/StarDots-2026061016244768517.webp"
     },
     {
-      "floor": 89,
+      "floor": 91,
       "title": "这套全新的博客风格：纸底、墨线、一种黄",
       "created": "2026-10-30",
       "updated": "2026-10-30",
@@ -809,7 +827,7 @@
       "avatar": "https://q1.qlogo.cn/g?b=qq&nk=1323860289&s=640"
     },
     {
-      "floor": 90,
+      "floor": 92,
       "title": "Apple Music Windows 真是拉了坨大的",
       "created": "2026-10-30",
       "updated": "2026-10-30",
@@ -818,7 +836,7 @@
       "avatar": "https://lengxiqwq.com/avatar.jpg"
     },
     {
-      "floor": 91,
+      "floor": 93,
       "title": "复杂的智能体记忆真的必需吗？聊聊我如何用朴素 RAG 重构会话检索",
       "created": "2026-10-29",
       "updated": "2026-10-29",
@@ -827,7 +845,7 @@
       "avatar": "https://ragnote.top/Avatar.png"
     },
     {
-      "floor": 92,
+      "floor": 94,
       "title": "分享一篇 Agent 面经，兼谈 RAGnote 里的工程选择",
       "created": "2026-10-27",
       "updated": "2026-10-27",
@@ -836,31 +854,13 @@
       "avatar": "https://ragnote.top/Avatar.png"
     },
     {
-      "floor": 93,
+      "floor": 95,
       "title": "移植freertos到stm32f407vet6的HAL库",
       "created": "2026-10-27",
       "updated": "2026-10-27",
       "link": "https://ysdyblog.ccwu.cc/posts/%E7%A7%BB%E6%A4%8Dfreertos%E5%88%B0stm32f407vet6/",
       "author": "ysdy",
       "avatar": "https://i.stardots.io/366046882645/StarDots-2026061016244768517.webp"
-    },
-    {
-      "floor": 94,
-      "title": "BatteryHub：Windows 任务栏一站式无线外设电量监控，告别各家臃肿驱动",
-      "created": "2026-10-26",
-      "updated": "2026-10-26",
-      "link": "https://lty04.dpdns.org/2026/10/26/2026-10-26-batteryhub-windows-wireless-peripheral-battery-monitor/",
-      "author": "LTY",
-      "avatar": "https://avatars.githubusercontent.com/u/118283078?v=4"
-    },
-    {
-      "floor": 95,
-      "title": "WSL2 极客指南：从零搭建 Ubuntu + XFCE 远程桌面与中文输入法（避坑全记录）",
-      "created": "2026-10-26",
-      "updated": "2026-10-26",
-      "link": "https://lty04.dpdns.org/2026/10/26/2026-10-26%20WSL2%E6%90%AD%E5%BB%BAUbuntu%E5%9B%BE%E5%BD%A2%E6%A1%8C%E9%9D%A2/",
-      "author": "LTY",
-      "avatar": "https://avatars.githubusercontent.com/u/118283078?v=4"
     }
   ]
 }
