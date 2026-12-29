@@ -2,13 +2,16 @@
 import { onMount } from "svelte";
 import AnimatedTabs from "@/components/controls/AnimatedTabs.svelte";
 import { siteConfig } from "@/config/siteConfig";
-import { getUmamiPageviewLookup, normalizeUmamiPageviewPath } from "@/utils/umami-pageviews";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import {
 	createArticleCoverLifecycle,
 	parseArticleCoverApiUrls,
 } from "@/utils/article-cover-lifecycle";
+import {
+	getUmamiPageviewLookup,
+	normalizeUmamiPageviewPath,
+} from "@/utils/umami-pageviews";
 import { removeFileExtension } from "@/utils/url-utils";
 import "../../styles/pages/article-list.css";
 
