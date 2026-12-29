@@ -463,7 +463,7 @@ html:not([data-article-view="grid"]) .article-list-view--grid {
 	white-space: nowrap;
 }
 
-.article-views:has(.waline-pageview-count:empty) {
+.article-views:has(.umami-pageview-count:empty) {
 	display: none;
 }
 

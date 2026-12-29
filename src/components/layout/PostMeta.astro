@@ -1,6 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
-import { commentConfig } from "@/config";
+import { commentConfig, siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
@@ -186,20 +186,19 @@ const path = customPath || (id ? `/posts/${id}` : "");
         </div>
       )
   }
-  <!-- Waline访问量统计（首页不显示、仅type为waline时显示） -->
+  <!-- Umami访问量统计（与文章页、列表页统一数据源） -->
   {
     !isHome &&
-      commentConfig.type === 'waline' &&
-      commentConfig.waline?.visitorCount &&
+      siteConfig.analytics?.umamiAnalytics?.pageviews?.enabled &&
       id && (
-        <div class="flex items-center">
+        <div class="flex items-center" data-umami-pageview data-umami-api-base={siteConfig.analytics?.umamiAnalytics?.hostUrl} data-umami-share-id={siteConfig.analytics?.umamiAnalytics?.shareId} data-umami-pageview-path={path}>
           <div class="meta-icon">
             <Icon name="material-symbols:visibility-outline-rounded" class="text-xl" />
           </div>
           <span class="text-50 text-sm font-medium mr-1">
             {i18n(I18nKey.pageViews)}
           </span>
-          <span class="text-50 text-sm font-medium waline-pageview-count" data-path={path}>{i18n(I18nKey.pageViewsLoading)}</span>
+          <span class="text-50 text-sm font-medium" data-umami-pageview-value>{i18n(I18nKey.pageViewsLoading)}</span>
         </div>
       )
   }

@@ -1,7 +1,8 @@
 <script lang="ts">
 import { onMount } from "svelte";
 import AnimatedTabs from "@/components/controls/AnimatedTabs.svelte";
-import { commentConfig } from "@/config/commentConfig";
+import { siteConfig } from "@/config/siteConfig";
+import { getUmamiPageviewLookup, normalizeUmamiPageviewPath } from "@/utils/umami-pageviews";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import {
@@ -255,33 +256,26 @@ function initViews() {
 	viewCountAbort?.();
 	viewCountAbort = null;
 	if (typeof document === "undefined") return;
-	const serverURL = commentConfig.waline?.serverURL;
-	if (
-		commentConfig.type !== "waline" ||
-		!commentConfig.waline?.visitorCount ||
-		!serverURL
-	)
-		return;
-	if (
-		document.querySelectorAll(".article-views .waline-pageview-count")
-			.length === 0
-	)
-		return;
+	const umami = siteConfig.analytics?.umamiAnalytics;
+	if (!umami?.pageviews?.enabled || !umami.shareId || !umami.hostUrl) return;
+	const nodes = document.querySelectorAll<HTMLElement>(
+		".article-views .umami-pageview-count",
+	);
+	if (nodes.length === 0) return;
 	let disposed = false;
-	import("@waline/client/pageview")
-		.then(({ pageviewCount }) => {
+	getUmamiPageviewLookup({ apiBase: umami.hostUrl, shareId: umami.shareId })
+		.then((lookup) => {
 			if (disposed) return;
-			// update: false —— 列表页只读浏览量，不把列表页访问计入文章计数
-			viewCountAbort = pageviewCount({
-				serverURL,
-				selector: ".article-views .waline-pageview-count",
-				update: false,
+			nodes.forEach((node) => {
+				const path = normalizeUmamiPageviewPath(node.dataset.path || "");
+				node.textContent = (lookup.get(path) || 0).toLocaleString();
 			});
 		})
-		.catch(() => undefined);
-	viewCountDisposers.push(() => {
-		disposed = true;
-	});
+		.catch(() => {
+			if (disposed) return;
+			nodes.forEach((node) => { node.textContent = "0"; });
+		});
+	viewCountDisposers.push(() => { disposed = true; });
 }
 
 function initCoverLifecycles() {
@@ -420,10 +414,10 @@ $effect(() => {
 </script>
 
 {#snippet articleViews(postId: string)}
-	{#if commentConfig.type === "waline" && commentConfig.waline?.visitorCount}
+	{#if siteConfig.analytics?.umamiAnalytics?.pageviews?.enabled}
 		<span class="article-views" aria-label={i18n(I18nKey.pageViews)}>
 			<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>
-			<span class="waline-pageview-count" data-path={`/posts/${removeFileExtension(postId)}`}></span>
+			<span class="umami-pageview-count" data-path={`/posts/${removeFileExtension(postId)}`}></span>
 		</span>
 	{/if}
 {/snippet}
