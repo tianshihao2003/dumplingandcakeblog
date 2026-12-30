@@ -276,9 +276,13 @@ function initViews() {
 		})
 		.catch(() => {
 			if (disposed) return;
-			nodes.forEach((node) => { node.textContent = "0"; });
+			nodes.forEach((node) => {
+				node.textContent = "0";
+			});
 		});
-	viewCountDisposers.push(() => { disposed = true; });
+	viewCountDisposers.push(() => {
+		disposed = true;
+	});
 }
 
 function initCoverLifecycles() {
